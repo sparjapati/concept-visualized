@@ -27,6 +27,12 @@
   --color-flow-failure: var(--flow-failure);
   --color-flow-primary: var(--flow-primary);
   --color-flow-side: var(--flow-side);
+  --color-entity-1: var(--entity-1);
+  --color-entity-2: var(--entity-2);
+  --color-entity-3: var(--entity-3);
+  --color-entity-4: var(--entity-4);
+  --color-entity-5: var(--entity-5);
+  --color-entity-6: var(--entity-6);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -90,6 +96,13 @@
   --flow-failure: oklch(0.58 0.22 27);
   --flow-primary: oklch(0.55 0.19 255);
   --flow-side: oklch(0.65 0.18 55);
+  /* entity identity colours (servers, replicas, services): categorical, no success/failure meaning */
+  --entity-1: oklch(0.6 0.16 255);
+  --entity-2: oklch(0.68 0.15 75);
+  --entity-3: oklch(0.58 0.18 315);
+  --entity-4: oklch(0.64 0.12 185);
+  --entity-5: oklch(0.62 0.19 355);
+  --entity-6: oklch(0.64 0.15 135);
 }
 
 .dark {
@@ -128,6 +141,12 @@
   --flow-failure: oklch(0.7 0.19 22);
   --flow-primary: oklch(0.72 0.14 255);
   --flow-side: oklch(0.78 0.15 60);
+  --entity-1: oklch(0.68 0.15 255);
+  --entity-2: oklch(0.76 0.14 75);
+  --entity-3: oklch(0.68 0.16 315);
+  --entity-4: oklch(0.74 0.12 185);
+  --entity-5: oklch(0.7 0.17 355);
+  --entity-6: oklch(0.75 0.15 135);
 }
 
 @layer base {

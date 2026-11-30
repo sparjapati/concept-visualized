@@ -6,23 +6,32 @@ A static Next.js + shadcn site of interactive system-design concept pages. Each 
 
 - Next.js (App Router), static export only: `output: "export"`, `trailingSlash: true`, `images: { unoptimized: true }`. No API routes, no basePath.
 - shadcn/ui components in `components/ui/`, Tailwind, `motion` for animation, `next-themes` for light/dark, Vitest for tests.
-- Site URL and notes URL live in one place: `lib/site.ts` (`SITE_URL`, `NOTES_BASE_URL`).
-- Colour tokens (light + dark, in `app/globals.css`): `--flow-success` green = success/happy path, `--flow-failure` red = failure/rollback, `--flow-primary` blue = neutral primary flow, `--flow-side` orange = side path.
+- Site URL lives in one place: `lib/site.ts` (`SITE_URL`).
+- Colour tokens (light + dark, in `app/globals.css`): `--flow-success` green = success/happy path, `--flow-failure` red = failure/rollback, `--flow-primary` blue = neutral primary flow, `--flow-side` orange = side path. `--entity-1…6` are categorical identity colours for servers, replicas or services (no success/failure meaning); use `entityColour(i)` / `entityColourOf(names, name)` from `components/viz/palette.ts`, never inline colour constants.
 - Controls must be keyboard-operable and respect `prefers-reduced-motion`.
 - Deploy: Netlify (`netlify.toml`, `npm run build` publishes `out/`).
 
 ## Adding a concept
 
-1. Add (or confirm) its entry in `lib/concepts.ts` (`CONCEPTS`): slug, title, tagline, area, `noteFile`, `related`.
+1. Add (or confirm) its entry in `lib/concepts.ts` (`CONCEPTS`): slug, title, tagline, area, `related`.
 2. Write the pure simulation logic in `lib/sim/<x>.ts` with its tests in `tests/sim/<x>.test.ts` (test first).
 3. Build the interactive UI in `components/sims/<x>/`.
-4. Add the page `app/concepts/<slug>/page.tsx`.
+4. Add the page `app/concepts/<slug>/page.tsx`, covering the whole source note (every section and fact; see Content rules), built from the shared blocks in `components/concept/`.
 5. Add the slug to `PUBLISHED` in `lib/concepts.ts`. The home page only lists published concepts, and `tests/build-output.test.ts` checks `out/concepts/<slug>/index.html` exists for each one.
+
+## Shared components (reuse before building)
+
+Before building a new visual or page section, reuse what exists; extract a new shared piece only once something is genuinely generic.
+
+- `components/concept/` (page content): `ConceptPage` (title, tagline, related links), `Section` (anchor-linked h2), `Analogy`, `DecisionTable`, `CheckMatrix` (criteria × options ticks), `Callout`, `InfoCard` + `InfoCardGrid`, `PitfallList` (common mistakes), `Takeaways`, `TermList`, `CodeBlock`.
+- `components/viz/` (interactive visuals): `SimFrame` (card with label, meta, controls area, footnote), `Legend`, `ShareBar`, `createSimStore` (one sim's reducer shared by the visual and the prose; gives `Provider`, `useSim` and a pre-wired `ShowMe` button), `ShowMeButton`, `useStepPlayer` + `StepPlayer` (prev / next / play / reset for sequenced explanations), `polar.ts` (circular SVG geometry), `palette.ts`.
+- `hooks/`: `useSimClock` (rAF tick that pauses when hidden or off-screen), `useReducedMotion`.
+- Keep a page's text and data in a colocated `content.tsx`, and its layout in `page.tsx`.
 
 ## Content rules
 
 - **Site and note must agree.** The page must say nothing the source note in `learning-things/system-design/` contradicts. If the site needs a correction, the note is fixed first (by Sanjay, in that repo); never edit `learning-things` from here.
-- **Core only, with a "go deeper" link.** Each page covers the core idea interactively; depth lives in the note. Every page links to `noteUrl(concept)` (`https://github.com/sparjapati/learning-things/blob/main/system-design/<noteFile>`).
+- **The whole note, and no references to it.** A page covers every section and fact of its source note, not just the core, without becoming a wall of pasted prose: the main sim carries the core, and each further section gets a lighter visual where it helps (a small static or animated SVG, a step-through, or the main sim put into a preset state by a "show me" button). Where the note compares options, use `DecisionTable` with a real-life example per option per row. The notes are only the source for writing the page text: the site never links to them or mentions them. A concept page ends with links to related published concepts.
 - **Analogies must keep the mapping to the original concept inline.** When giving a real-life analogy, label each element of the analogy with the technical thing it stands for, in the same sentence, e.g. "one key hangs by the door (**the object's monitor**); if someone has it you wait in the corridor (**the blocked queue**)". Don't tell a self-contained story and leave the reader to infer which part is the lock and which is incidental colour. If an element of the analogy has no counterpart in the real concept, drop it or mark it as incidental.
 - **When a concept involves choosing between two or more approaches/options** (e.g. CP vs AP, SQL vs NoSQL, orchestration vs choreography), always answer "when designing a system, how do you decide which one applies?" with its own section: a decision checklist/criteria (questions to ask about the system's requirements, not just a description of each option), plus named real-world examples for each option.
   - The decision checklist itself must include a concrete real-life example for each option, per question, not just a separate "worked examples" list at the end. For every row/question add a real-life scenario illustrating each option's answer (e.g. a "Real-life example (CP)" / "Real-life example (AP)" column per row).

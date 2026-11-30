@@ -26,7 +26,7 @@ export function Section({
           </span>
         </a>
       </h2>
-      <div className="space-y-4 leading-7 text-foreground/90 [&_code]:rounded [&_code]:bg-muted [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[0.875em]">
+      <div className="space-y-4 leading-7 text-foreground/90 [&_:not(pre)>code]:rounded [&_:not(pre)>code]:bg-muted [&_:not(pre)>code]:px-1.5 [&_:not(pre)>code]:py-0.5 [&_code]:font-mono [&_:not(pre)>code]:text-[0.875em]">
         {children}
       </div>
     </section>

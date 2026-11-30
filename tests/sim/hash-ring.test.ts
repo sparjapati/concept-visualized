@@ -3,11 +3,15 @@ import {
   RING_SIZE,
   addServer,
   assignKeys,
+  clockwiseNodes,
   createRing,
   hash,
+  modNOwner,
   movedKeys,
   ownerNodeOf,
   ownerOf,
+  preferenceList,
+  preferenceWalk,
   removeServer,
   setVnodesPerServer,
 } from "@/lib/sim/hash-ring";
@@ -129,5 +133,66 @@ describe("setVnodesPerServer", () => {
 
   it("throws RangeError for n < 1", () => {
     expect(() => setVnodesPerServer(createRing(["s1"], 2), 0)).toThrow(RangeError);
+  });
+});
+
+describe("modNOwner", () => {
+  it("is hash(key) mod n", () => {
+    for (const key of keys.slice(0, 100)) {
+      expect(modNOwner(key, 4)).toBe(hash(key) % 4);
+      expect(modNOwner(key, 5)).toBeLessThan(5);
+    }
+  });
+
+  it("moves about 4 in 5 keys going from 4 to 5 buckets", () => {
+    const moved = keys.filter((k) => modNOwner(k, 4) !== modNOwner(k, 5)).length;
+    expect(moved / keys.length).toBeGreaterThan(0.7);
+    expect(moved / keys.length).toBeLessThan(0.9);
+  });
+
+  it("throws RangeError for n < 1", () => {
+    expect(() => modNOwner("k", 0)).toThrow(RangeError);
+  });
+});
+
+describe("preferenceWalk", () => {
+  const ring = createRing(["s1", "s2", "s3"], 4);
+
+  it("starts at the owner and walks clockwise, wrapping, skipping vnodes of servers already chosen", () => {
+    for (const key of keys.slice(0, 200)) {
+      const { visited, replicas } = preferenceWalk(ring, key, 3);
+      expect(visited[0]).toBe(ownerNodeOf(ring, key));
+      const start = ring.nodes.indexOf(visited[0]);
+      visited.forEach((node, i) => expect(node).toBe(ring.nodes[(start + i) % ring.nodes.length]));
+      expect(replicas).toEqual([...new Set(visited.map((n) => n.server))]);
+      expect(replicas).toHaveLength(3);
+      expect(visited[visited.length - 1].server).toBe(replicas[2]);
+    }
+  });
+
+  it("caps replicas at the number of servers and stops after one lap", () => {
+    const { visited, replicas } = preferenceWalk(ring, "k", 5);
+    expect(replicas).toHaveLength(3);
+    expect(visited.length).toBeLessThanOrEqual(ring.nodes.length);
+  });
+
+  it("is empty on an empty ring or for replicas < 1", () => {
+    expect(preferenceWalk(createRing([], 4), "k", 3)).toEqual({ visited: [], replicas: [] });
+    expect(preferenceWalk(ring, "k", 0)).toEqual({ visited: [], replicas: [] });
+  });
+
+  it("preferenceList returns just the replicas", () => {
+    expect(preferenceList(ring, "user:8471", 2)).toEqual(preferenceWalk(ring, "user:8471", 2).replicas);
+  });
+});
+
+describe("clockwiseNodes", () => {
+  it("returns the first count vnodes clockwise from the key, without dedupe", () => {
+    const ring = createRing(["s1", "s2"], 4);
+    const nodes = clockwiseNodes(ring, "k", 3);
+    const start = ring.nodes.indexOf(ownerNodeOf(ring, "k")!);
+    expect(nodes).toEqual([0, 1, 2].map((i) => ring.nodes[(start + i) % ring.nodes.length]));
+    expect(clockwiseNodes(ring, "k", 100)).toHaveLength(ring.nodes.length);
+    expect(clockwiseNodes(createRing([], 1), "k", 3)).toEqual([]);
   });
 });

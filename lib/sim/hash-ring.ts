@@ -94,3 +94,46 @@ export function movedKeys(
 ): string[] {
   return Object.keys(after).filter((key) => before[key] !== after[key]);
 }
+
+/** The naive router: bucket `hash(key) mod n`, in [0, n). */
+export function modNOwner(key: string, n: number): number {
+  if (!Number.isInteger(n) || n < 1) {
+    throw new RangeError(`n must be an integer >= 1, got ${n}`);
+  }
+  return hash(key) % n;
+}
+
+/** The first `count` vnodes clockwise from the key (owner first), at most one full lap, no dedupe. */
+export function clockwiseNodes(ring: HashRing, key: string, count: number): VirtualNode[] {
+  const owner = ownerNodeOf(ring, key);
+  if (!owner) return [];
+  const start = ring.nodes.indexOf(owner);
+  const length = Math.min(Math.max(count, 0), ring.nodes.length);
+  return Array.from({ length }, (_, i) => ring.nodes[(start + i) % ring.nodes.length]);
+}
+
+/**
+ * Dynamo's preference list: walk clockwise from the key's owner and take the next `replicas`
+ * distinct physical servers. `visited` is every vnode stepped on, including the ones skipped
+ * because their server was already chosen.
+ */
+export function preferenceWalk(
+  ring: HashRing,
+  key: string,
+  replicas: number,
+): { visited: VirtualNode[]; replicas: string[] } {
+  const visited: VirtualNode[] = [];
+  const chosen: string[] = [];
+  const wanted = Math.min(replicas, ring.servers.length);
+  if (wanted < 1) return { visited, replicas: chosen };
+  for (const node of clockwiseNodes(ring, key, ring.nodes.length)) {
+    visited.push(node);
+    if (!chosen.includes(node.server)) chosen.push(node.server);
+    if (chosen.length === wanted) break;
+  }
+  return { visited, replicas: chosen };
+}
+
+export function preferenceList(ring: HashRing, key: string, replicas: number): string[] {
+  return preferenceWalk(ring, key, replicas).replicas;
+}
