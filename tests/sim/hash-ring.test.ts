@@ -6,6 +6,7 @@ import {
   createRing,
   hash,
   movedKeys,
+  ownerNodeOf,
   ownerOf,
   removeServer,
   setVnodesPerServer,
@@ -41,6 +42,23 @@ describe("createRing", () => {
     for (let i = 1; i < ring.nodes.length; i++) {
       expect(ring.nodes[i].position).toBeGreaterThanOrEqual(ring.nodes[i - 1].position);
     }
+  });
+});
+
+describe("ownerNodeOf", () => {
+  it("returns the first vnode clockwise from the key, consistent with ownerOf", () => {
+    const ring = createRing(["s1", "s2", "s3"], 8);
+    for (const key of keys.slice(0, 200)) {
+      const node = ownerNodeOf(ring, key)!;
+      expect(node.server).toBe(ownerOf(ring, key));
+      const target = hash(key);
+      const clockwise = ring.nodes.filter((n) => n.position >= target);
+      expect(node).toBe(clockwise.length > 0 ? clockwise[0] : ring.nodes[0]);
+    }
+  });
+
+  it("returns null on an empty ring", () => {
+    expect(ownerNodeOf(createRing([], 3), "k")).toBeNull();
   });
 });
 

@@ -62,8 +62,8 @@ export function setVnodesPerServer(ring: HashRing, n: number): HashRing {
   return createRing(ring.servers, n);
 }
 
-/** First node clockwise with position >= hash(key), wrapping past the end; null on an empty ring. */
-export function ownerOf(ring: HashRing, key: string): string | null {
+/** The first vnode clockwise with position >= hash(key), wrapping past the end; null on an empty ring. */
+export function ownerNodeOf(ring: HashRing, key: string): VirtualNode | null {
   const { nodes } = ring;
   if (nodes.length === 0) return null;
   const target = hash(key);
@@ -74,7 +74,12 @@ export function ownerOf(ring: HashRing, key: string): string | null {
     if (nodes[mid].position < target) lo = mid + 1;
     else hi = mid;
   }
-  return nodes[lo % nodes.length].server;
+  return nodes[lo % nodes.length];
+}
+
+/** The server owning the first vnode clockwise from the key; null on an empty ring. */
+export function ownerOf(ring: HashRing, key: string): string | null {
+  return ownerNodeOf(ring, key)?.server ?? null;
 }
 
 export function assignKeys(ring: HashRing, keys: string[]): Record<string, string | null> {
