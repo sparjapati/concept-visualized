@@ -63,23 +63,35 @@ export function fixedWindow(cfg: { limit: number; windowMs: number }): Limiter<F
 
 export type SlidingCounterState = { windowStart: number; prevCount: number; currCount: number };
 
+/** The sliding-window counter as seen at `nowMs`: the rolled counters and the weighted estimate. */
+export type SlidingWindowView = SlidingCounterState & {
+  /** Share of the previous window still inside the sliding view, from 1 (at a boundary) to 0. */
+  prevWeight: number;
+  /** prevCount * prevWeight + currCount. */
+  estimate: number;
+};
+
+/** Rolls `s` forward to `nowMs` (never backwards) and weights the previous window by its overlap. */
+export function slidingWindowView(s: SlidingCounterState, nowMs: number, windowMs: number): SlidingWindowView {
+  const start = Math.floor(Math.max(nowMs, s.windowStart) / windowMs) * windowMs;
+  const gap = start - s.windowStart;
+  const rolled: SlidingCounterState =
+    gap <= 0
+      ? s
+      : gap >= 2 * windowMs
+        ? { windowStart: start, prevCount: 0, currCount: 0 }
+        : { windowStart: start, prevCount: s.currCount, currCount: 0 };
+  const elapsed = Math.max(0, nowMs - rolled.windowStart);
+  const prevWeight = 1 - elapsed / windowMs;
+  return { ...rolled, prevWeight, estimate: rolled.prevCount * prevWeight + rolled.currCount };
+}
+
 /** Allow iff prevCount * (1 - elapsedInWindow / windowMs) + currCount < limit; then currCount++. */
 export function slidingWindowCounter(cfg: {
   limit: number;
   windowMs: number;
 }): Limiter<SlidingCounterState> {
   const { limit, windowMs } = cfg;
-  const roll = (s: SlidingCounterState, nowMs: number): SlidingCounterState => {
-    const start = Math.floor(Math.max(nowMs, s.windowStart) / windowMs) * windowMs;
-    const gap = start - s.windowStart;
-    if (gap <= 0) return s;
-    if (gap >= 2 * windowMs) return { windowStart: start, prevCount: 0, currCount: 0 };
-    return { windowStart: start, prevCount: s.currCount, currCount: 0 };
-  };
-  const estimate = (s: SlidingCounterState, nowMs: number) => {
-    const elapsed = Math.max(0, nowMs - s.windowStart);
-    return s.prevCount * (1 - elapsed / windowMs) + s.currCount;
-  };
   return {
     name: "Sliding-window counter",
     initial: (nowMs) => ({
@@ -88,12 +100,69 @@ export function slidingWindowCounter(cfg: {
       currCount: 0,
     }),
     tryAcquire(s, nowMs) {
-      const r = roll(s, nowMs);
-      if (estimate(r, nowMs) < limit) {
-        return { state: { ...r, currCount: r.currCount + 1 }, allowed: true };
-      }
+      const { windowStart, prevCount, currCount, estimate } = slidingWindowView(s, nowMs, windowMs);
+      const rolled = { windowStart, prevCount, currCount };
+      if (estimate < limit) return { state: { ...rolled, currCount: currCount + 1 }, allowed: true };
+      return { state: rolled, allowed: false };
+    },
+    level: (s, nowMs) => slidingWindowView(s, nowMs, windowMs).estimate,
+  };
+}
+
+export type SlidingLogState = { log: number[]; lastMs: number };
+
+/**
+ * Logs every allowed request's timestamp. On each request, timestamps older than
+ * now - windowMs are discarded and the rest are counted against the limit.
+ */
+export function slidingWindowLog(cfg: { limit: number; windowMs: number }): Limiter<SlidingLogState> {
+  const { limit, windowMs } = cfg;
+  const prune = (s: SlidingLogState, nowMs: number): SlidingLogState => {
+    const t = Math.max(nowMs, s.lastMs);
+    return { log: s.log.filter((x) => x >= t - windowMs), lastMs: t };
+  };
+  return {
+    name: "Sliding-window log",
+    initial: (nowMs) => ({ log: [], lastMs: nowMs }),
+    tryAcquire(s, nowMs) {
+      const r = prune(s, nowMs);
+      if (r.log.length < limit) return { state: { ...r, log: [...r.log, r.lastMs] }, allowed: true };
       return { state: r, allowed: false };
     },
-    level: (s, nowMs) => estimate(roll(s, nowMs), nowMs),
+    level: (s, nowMs) => prune(s, nowMs).log.length,
+  };
+}
+
+export type LeakyBucketState = {
+  /** When each accepted request still in the bucket leaves it, oldest first. */
+  departures: number[];
+  /** When the most recently accepted request leaves (or left) the bucket. */
+  lastDepartureMs: number;
+  lastMs: number;
+};
+
+/**
+ * A queue that leaks (passes requests on) at a constant `leakPerSec`. A request arriving to an
+ * idle bucket leaves at once; otherwise it leaves one leak interval after the request ahead of
+ * it. While `capacity` requests are waiting, new ones are dropped. `level` is the number waiting.
+ */
+export function leakyBucket(cfg: { capacity: number; leakPerSec: number }): Limiter<LeakyBucketState> {
+  const { capacity, leakPerSec } = cfg;
+  const intervalMs = 1000 / leakPerSec;
+  const drain = (s: LeakyBucketState, nowMs: number): LeakyBucketState => {
+    const t = Math.max(nowMs, s.lastMs);
+    return { ...s, departures: s.departures.filter((d) => d > t), lastMs: t };
+  };
+  return {
+    name: "Leaky bucket",
+    initial: (nowMs) => ({ departures: [], lastDepartureMs: -Infinity, lastMs: nowMs }),
+    tryAcquire(s, nowMs) {
+      const r = drain(s, nowMs);
+      if (r.departures.length >= capacity) return { state: r, allowed: false };
+      const departure = Math.max(r.lastMs, r.lastDepartureMs + intervalMs);
+      const departures = departure > r.lastMs ? [...r.departures, departure] : r.departures;
+      return { state: { ...r, departures, lastDepartureMs: departure }, allowed: true };
+    },
+    level: (s, nowMs) => drain(s, nowMs).departures.length,
   };
 }
