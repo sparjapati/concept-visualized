@@ -199,7 +199,7 @@ CREATE TABLE order_saga (
 export const TIMEOUT_SCAN_SQL = `
 SELECT saga_id, state
 FROM order_saga
-WHERE state NOT IN ('COMPLETED', 'COMPENSATED', 'COMPENSATION_FAILED')  -- not terminal
+WHERE state NOT IN ('COMPLETED', 'FAILED', 'COMPENSATED', 'COMPENSATION_FAILED')  -- not terminal
   AND deadline_at < now();`;
 
 export const EVENTS_ALONE: Pitfall[] = [

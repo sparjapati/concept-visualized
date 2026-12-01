@@ -46,7 +46,7 @@ const WHY: Record<TimeoutResponse, Record<TimeoutReality, string>> = {
     "still-processing": "The duplicate carries the same key p-42, so it isn’t charged again: one charge.",
   },
   "query-status": {
-    "never-arrived": "No payment p-42 exists, so nothing was charged: re-sending ChargePayment with p-42 is safe.",
+    "never-arrived": "No payment p-42 found, so nothing has been charged yet: re-sending ChargePayment with the same p-42 is safe either way.",
     "reply-lost": "The lookup shows p-42 charged: carry on with the saga.",
     "still-processing": "The lookup can’t settle it yet: the saga waits in PAYMENT_UNKNOWN for reconciliation, instead of guessing.",
   },

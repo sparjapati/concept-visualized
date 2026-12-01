@@ -17,7 +17,7 @@ import { TimeoutAmbiguity } from "@/components/sims/saga/timeout-ambiguity";
 import { FlowChain } from "@/components/viz/flow-chain";
 import { StickySim } from "@/components/viz/sticky-sim";
 import { getConcept } from "@/lib/concepts";
-import { ESCALATE_AFTER, TRANSIENT_FAILURES } from "@/lib/sim/saga";
+import { TRANSIENT_FAILURES } from "@/lib/sim/saga";
 import {
   CHOREOGRAPHY,
   CHOREOGRAPHY_CODE,
@@ -289,13 +289,14 @@ export default function SagaPatternPage() {
                   Show me: the release fails, then works
                 </ShowMeButton>
                 <ShowMeButton action={{ type: "preset", preset: "compensation-stuck" }}>
-                  Show me: the release keeps failing
+                  Show me: the release is rejected every time
                 </ShowMeButton>
               </div>
               <p>
-                In the sim, a release that fails {TRANSIENT_FAILURES} times is simply retried until it succeeds, and
-                the saga goes on to cancel the order. One that is still failing after {ESCALATE_AFTER} attempts stands
-                in for “keeps failing”: the saga stops at <code>COMPENSATION_FAILED</code> and waits for a person.
+                In the sim, a release that fails {TRANSIENT_FAILURES} times (Inventory is down for a while) is simply
+                retried until it succeeds, and the saga goes on to cancel the order. A release that is rejected every
+                time fails for a reason retrying can’t fix, like a refund that bounces because the card was closed:
+                the saga stops at <code>COMPENSATION_FAILED</code>, an alert fires, and it waits for a person.
               </p>
             </Section>
 
@@ -405,6 +406,11 @@ export default function SagaPatternPage() {
               <ShowMeButton action={{ type: "preset", preset: "choreography-declined" }}>
                 Show me: a declined card, choreographed
               </ShowMeButton>
+              <p>
+                In the sim, every service that did its part hears the same <code>PaymentFailed</code> event and undoes
+                its own work. The sim plays those reactions one at a time, but really they run independently, in no
+                fixed order.
+              </p>
               <CodeBlock language="pseudocode" caption="Each service only knows its own reaction" code={CHOREOGRAPHY_CODE} />
               <ProsCons pros={<BulletList items={CHOREOGRAPHY_PROS} />} cons={<BulletList items={CHOREOGRAPHY_CONS} />} />
               <Analogy items={RELAY_RACE} />

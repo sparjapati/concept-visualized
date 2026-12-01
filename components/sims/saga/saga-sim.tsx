@@ -9,7 +9,7 @@ import { Legend } from "@/components/viz/legend";
 import { SimFrame } from "@/components/viz/sim-frame";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { useSimClock } from "@/hooks/use-sim-clock";
-import { ESCALATE_AFTER, TRANSIENT_FAILURES, isTerminal, type SagaMode } from "@/lib/sim/saga";
+import { TRANSIENT_FAILURES, isTerminal, type SagaMode } from "@/lib/sim/saga";
 import { PLAY_INTERVAL_MS, STEPS, compensationTarget, orderStatus, sagaStateLabel, type CompFaultChoice } from "./state";
 import { useSaga } from "./store";
 import { SagaLanes } from "./saga-lanes";
@@ -25,7 +25,7 @@ const FAIL_OPTIONS: { value: string; label: string }[] = [
 const FAULT_OPTIONS: { value: CompFaultChoice; label: string }[] = [
   { value: "none", label: "Works" },
   { value: "transient", label: `Fails ${TRANSIENT_FAILURES}×, then works` },
-  { value: "persistent", label: "Keeps failing" },
+  { value: "persistent", label: "Rejected every time" },
 ];
 
 /** One checkout saga, run step by step as orchestration or choreography. */
@@ -117,7 +117,12 @@ export function SagaSim() {
           ))}
         </ToggleGroup>
       </div>
-      <div className="flex flex-wrap items-center gap-1.5">
+    </>
+  );
+
+  // The primary row sits right under the tabs, so it stays in view on short screens.
+  const primary = (
+      <div className="mt-3 flex flex-wrap items-center gap-1.5">
         <Button variant="ghost" size="icon-sm" aria-label="Reset" onClick={() => dispatch({ type: "reset" })}>
           <RotateCcw />
         </Button>
@@ -147,7 +152,6 @@ export function SagaSim() {
           </Button>
         )}
       </div>
-    </>
   );
 
   return (
@@ -156,11 +160,6 @@ export function SagaSim() {
       label="Checkout saga"
       meta="order 42"
       controls={controls}
-      footnote={
-        mode === "orchestration"
-          ? `Each participant commits its own local transaction. Shipping is retriable: a failure there is a transient 503, retried until it works. A compensation that has failed ${ESCALATE_AFTER} times is escalated.`
-          : "No coordinator: each service reacts to the events it hears. On a failure every service that did its part hears the same event and undoes its own work; the sim plays those reactions one at a time, but really they run independently, in no fixed order."
-      }
     >
       <Tabs
         className="mt-3"
@@ -171,6 +170,7 @@ export function SagaSim() {
           <TabsTrigger value="orchestration">Orchestration</TabsTrigger>
           <TabsTrigger value="choreography">Choreography</TabsTrigger>
         </TabsList>
+        {primary}
         {(["orchestration", "choreography"] as const).map((m) => (
           <TabsContent key={m} value={m}>
             <StatusLine />

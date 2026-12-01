@@ -12,7 +12,7 @@ const BOX_H = 36;
 const ROW0 = 66;
 const ROW_H = 26;
 /** Messages shown at once; older ones scroll off the top. */
-const MAX_ROWS = 6;
+const MAX_ROWS = 5;
 const H = ROW0 + MAX_ROWS * ROW_H + 4;
 
 type Tone = "primary" | "success" | "failure" | "side" | "muted";
@@ -89,8 +89,8 @@ function outcome(sim: SagaSimState): string | null {
         : "Each service undid its own work: order 42 is CANCELLED, not deleted. Steps that never ran need no undo.";
     case "compensation-failed":
       return mode === "orchestration"
-        ? "The compensation keeps failing: the saga moves to COMPENSATION_FAILED, an alert fires and it goes to a manual-review queue."
-        : "The compensation keeps failing and is escalated for manual review. With no saga state stored, nothing else records where this saga stopped.";
+        ? "The compensation keeps being rejected, for a reason retrying can’t fix: the saga moves to COMPENSATION_FAILED, an alert fires and it goes to a manual-review queue."
+        : "The compensation keeps being rejected, for a reason retrying can’t fix, and is escalated for manual review. With no saga state stored, nothing else records where this saga stopped.";
     default:
       return null;
   }

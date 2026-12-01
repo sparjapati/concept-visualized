@@ -9,6 +9,7 @@ import {
   type SagaSimState,
 } from "@/components/sims/saga/state";
 import { ORCHESTRATOR } from "@/lib/sim/saga";
+import { TIMEOUT_SCAN_SQL } from "@/app/concepts/saga-pattern/content";
 
 function run(state: SagaSimState, ...actions: SagaSimAction[]): SagaSimState {
   return actions.reduce(sagaReducer, state);
@@ -79,6 +80,13 @@ describe("sagaReducer", () => {
     expect(orderStatus(s.saga)).toBe("CANCELLED");
     const stuck = run(initialSagaSimState(), { type: "setFailAt", failAt: "payment" }, { type: "setCompFault", fault: "persistent" }, { type: "runToEnd" });
     expect(sagaStateLabel(stuck.saga)).toBe("COMPENSATION_FAILED");
+  });
+
+  it("a first-step failure ends in FAILED, a terminal state the timeout scanner skips", () => {
+    const s = run(initialSagaSimState(), { type: "setFailAt", failAt: "order" }, { type: "runToEnd" });
+    expect(s.saga.phase).toBe("aborted");
+    expect(sagaStateLabel(s.saga)).toBe("FAILED");
+    expect(TIMEOUT_SCAN_SQL).toContain("'FAILED'");
   });
 
   it("crash stops the run until the orchestrator restarts, which re-sends the in-flight command", () => {

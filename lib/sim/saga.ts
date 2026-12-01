@@ -43,7 +43,10 @@ export const CHECKOUT_STEPS: SagaStep[] = [
 
 /** A failing retriable step (or a transiently failing compensation) fails this many times, then succeeds. */
 export const TRANSIENT_FAILURES = 2;
-/** A compensation that has failed this many times is escalated: the saga moves to compensation-failed. */
+/**
+ * Sim mechanic for a persistent fault (one retrying can't fix, e.g. a refund that bounces): after this
+ * many rejected attempts the saga is escalated to compensation-failed. Not a "give up after N" policy.
+ */
 export const ESCALATE_AFTER = 3;
 
 export type StepStatus =
