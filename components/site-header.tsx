@@ -1,15 +1,45 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Waypoints } from "lucide-react";
+import { ConceptSwitcher } from "@/components/concept-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { PUBLISHED } from "@/lib/concepts";
 import { SITE_NAME } from "@/lib/site";
+import { cn } from "@/lib/utils";
+
+/** The slug of the published concept page at `pathname`, or null anywhere else. */
+function conceptSlugOf(pathname: string | null): string | null {
+  const slug = pathname?.match(/^\/concepts\/([^/]+)\/?$/)?.[1];
+  return slug && PUBLISHED.has(slug) ? slug : null;
+}
 
 export function SiteHeader() {
+  const slug = conceptSlugOf(usePathname());
+
   return (
     <header className="border-b">
-      <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
-        <Link href="/" className="font-semibold tracking-tight">
-          {SITE_NAME}
+      <div className="mx-auto flex h-14 max-w-5xl items-center gap-3 px-4">
+        <Link
+          href="/"
+          className="flex shrink-0 items-center gap-2 rounded-md font-semibold tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          <Waypoints aria-hidden className="size-5 text-flow-primary" />
+          {/* On a concept page the switcher needs the room on phones, so the name shrinks to the mark. */}
+          <span className={cn(slug && "sr-only sm:not-sr-only")}>{SITE_NAME}</span>
         </Link>
-        <ThemeToggle />
+        {slug && (
+          <>
+            <span aria-hidden className="text-muted-foreground/50">
+              /
+            </span>
+            <ConceptSwitcher currentSlug={slug} />
+          </>
+        )}
+        <div className="ml-auto">
+          <ThemeToggle />
+        </div>
       </div>
     </header>
   );

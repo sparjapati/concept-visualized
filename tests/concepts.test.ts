@@ -17,6 +17,10 @@ describe("concept registry", () => {
     }
   });
 
+  it("names what each concept's simulation lets you do", () => {
+    for (const c of CONCEPTS) expect(c.tryIt.trim(), c.slug).not.toBe("");
+  });
+
   it("throws on an unknown slug", () => {
     expect(() => getConcept("nope")).toThrow();
   });

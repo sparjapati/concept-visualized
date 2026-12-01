@@ -9,6 +9,8 @@ export type Concept = {
   title: string;
   tagline: string;
   area: ConceptArea;
+  /** What the page's main simulation lets you do, in a few words (shown on the home card). */
+  tryIt: string;
   related: string[];
 };
 
@@ -18,6 +20,7 @@ export const CONCEPTS: Concept[] = [
     title: "Consistent Hashing",
     tagline: "Add or remove a node and only a small slice of keys moves.",
     area: "Scaling & Partitioning",
+    tryIt: "Add or remove a server and watch which keys move, then add virtual nodes to even out the arcs.",
     related: [],
   },
   {
@@ -25,6 +28,7 @@ export const CONCEPTS: Concept[] = [
     title: "Rate Limiters",
     tagline: "Cap how fast clients can call you, and see what each algorithm lets through.",
     area: "Traffic Control",
+    tryIt: "Fire a burst or hit the window boundary and compare what three limiters let through.",
     related: [],
   },
   {
@@ -32,6 +36,7 @@ export const CONCEPTS: Concept[] = [
     title: "Saga Pattern",
     tagline: "A distributed transaction as local steps with compensations on failure.",
     area: "Distributed Transactions",
+    tryIt: "Fail a checkout step and watch compensations undo the earlier ones, orchestrated or choreographed.",
     related: [],
   },
   {
@@ -39,6 +44,7 @@ export const CONCEPTS: Concept[] = [
     title: "CAP Theorem",
     tagline: "During a network partition, choose consistency or availability.",
     area: "Distributed Data",
+    tryIt: "Split the cluster and write on the minority side: CP refuses the write, AP accepts it and the sides diverge.",
     related: ["saga-pattern"],
   },
 ];

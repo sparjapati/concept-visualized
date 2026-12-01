@@ -13,7 +13,7 @@ A static Next.js + shadcn site of interactive system-design concept pages. Each 
 
 ## Adding a concept
 
-1. Add (or confirm) its entry in `lib/concepts.ts` (`CONCEPTS`): slug, title, tagline, area, `related`.
+1. Add (or confirm) its entry in `lib/concepts.ts` (`CONCEPTS`): slug, title, tagline, area, `tryIt` (what the main sim lets you do, shown on the home card), `related`.
 2. Write the pure simulation logic in `lib/sim/<x>.ts` with its tests in `tests/sim/<x>.test.ts` (test first).
 3. Build the interactive UI in `components/sims/<x>/`.
 4. Add the page `app/concepts/<slug>/page.tsx`, covering the whole source note (every section and fact; see Content rules), built from the shared blocks in `components/concept/`.
