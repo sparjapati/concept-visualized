@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Analogy } from "@/components/concept/analogy";
+import { BulletList } from "@/components/concept/bullet-list";
 import { Callout } from "@/components/concept/callout";
 import { CodeBlock } from "@/components/concept/code-block";
 import { InfoCard, InfoCardGrid } from "@/components/concept/info-card";
@@ -13,6 +14,7 @@ import { RequestDecision } from "@/components/sims/rate-limiters/request-decisio
 import { ConceptPage } from "@/components/concept/concept-page";
 import { DecisionTable } from "@/components/concept/decision-table";
 import { Section } from "@/components/concept/section";
+import { SubHeading } from "@/components/concept/sub-heading";
 import { LeakyBucketViz } from "@/components/sims/rate-limiters/leaky-bucket-viz";
 import { RateLimiterSim } from "@/components/sims/rate-limiters/rate-limiter-sim";
 import { SlidingCounterExample } from "@/components/sims/rate-limiters/sliding-counter-example";
@@ -67,16 +69,6 @@ export const metadata: Metadata = {
 };
 
 const WINDOW_S = WINDOW_MS / 1000;
-
-function BulletList({ items }: { items: string[] }) {
-  return (
-    <ul className="mt-1 list-disc space-y-0.5 pl-5">
-      {items.map((item) => (
-        <li key={item}>{item}</li>
-      ))}
-    </ul>
-  );
-}
 
 /** Rates reported from below, added up into the one number passed on upward. */
 function RateSum({ rows, total }: { rows: { name: string; rps: number }[]; total: string }) {
@@ -288,7 +280,7 @@ Burst of 10 requests: allowed instantly (bucket had 10 tokens)
         </div>
 
         <Section id="how-to-decide" title="How to decide">
-          <h3 className="pt-2 text-lg font-semibold">Which algorithm for which limit?</h3>
+          <SubHeading>Which algorithm for which limit?</SubHeading>
           <DecisionTable options={ALGORITHMS} rows={ALGORITHM_ROWS} />
           <Callout tone="side">
             <strong>All five are per-key algorithms.</strong> Each answers “how much quota does <em>this one client</em>{" "}
@@ -315,7 +307,7 @@ Burst of 10 requests: allowed instantly (bucket had 10 tokens)
             </ol>
             <p>That works, and it has three drawbacks.</p>
 
-            <h3 className="pt-2 text-lg font-semibold">1. An additional network hop</h3>
+            <SubHeading>1. An additional network hop</SubHeading>
             <p>Every request has to talk to Redis before it reaches the application.</p>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-2 rounded-xl border p-3">
@@ -338,7 +330,7 @@ Burst of 10 requests: allowed instantly (bucket had 10 tokens)
               .
             </p>
 
-            <h3 className="pt-2 text-lg font-semibold">2. Redis becomes the bottleneck</h3>
+            <SubHeading>2. Redis becomes the bottleneck</SubHeading>
             <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 rounded-xl border p-4 text-center">
               <div>
                 <p className="text-2xl font-semibold tabular-nums">500 million</p>
@@ -354,7 +346,7 @@ Burst of 10 requests: allowed instantly (bucket had 10 tokens)
             </div>
             <p>Every request is a counter update, so the rate limiter itself becomes the scalability bottleneck.</p>
 
-            <h3 className="pt-2 text-lg font-semibold">3. Operational complexity</h3>
+            <SubHeading>3. Operational complexity</SubHeading>
             <p>Operating Redis clusters requires:</p>
             <ul className="flex flex-wrap gap-2">
               {REDIS_OPERATIONS.map((op) => (
@@ -421,7 +413,7 @@ Burst of 10 requests: allowed instantly (bucket had 10 tokens)
           </Section>
 
           <Section id="components" title="The three components">
-            <h3 className="pt-2 text-lg font-semibold">1. Service mesh client (proxy)</h3>
+            <SubHeading>1. Service mesh client (proxy)</SubHeading>
             <p>Every request passes through the service mesh. The proxy on each host has three jobs:</p>
             <ol className="list-decimal space-y-1 pl-5 marker:text-flow-primary">
               {PROXY_JOBS.map((j) => (
@@ -441,11 +433,11 @@ Burst of 10 requests: allowed instantly (bucket had 10 tokens)
               ]}
             />
 
-            <h3 className="pt-2 text-lg font-semibold">2. Zone aggregator</h3>
+            <SubHeading>2. Zone aggregator</SubHeading>
             <p>Each zone’s aggregator adds up the metrics from all of the zone’s hosts and forwards the total to the controller:</p>
             <RateSum rows={ZONE_A_HOSTS} total="Zone total" />
 
-            <h3 className="pt-2 text-lg font-semibold">3. Global controller</h3>
+            <SubHeading>3. Global controller</SubHeading>
             <p>
               The controller receives the traffic from every zone, adds it up, and from the configured limits computes
               the throttling policy needed:

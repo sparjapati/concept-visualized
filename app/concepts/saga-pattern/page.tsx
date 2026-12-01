@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Analogy } from "@/components/concept/analogy";
+import { BulletList } from "@/components/concept/bullet-list";
 import { Callout } from "@/components/concept/callout";
 import { CodeBlock } from "@/components/concept/code-block";
 import { ConceptPage } from "@/components/concept/concept-page";
@@ -8,6 +9,7 @@ import { InfoCard, InfoCardGrid } from "@/components/concept/info-card";
 import { PitfallList } from "@/components/concept/pitfall-list";
 import { ProsCons } from "@/components/concept/pros-cons";
 import { Section } from "@/components/concept/section";
+import { SubHeading } from "@/components/concept/sub-heading";
 import { TermList } from "@/components/concept/term-list";
 import { IdempotentRelease } from "@/components/sims/saga/idempotent-release";
 import { OutcomePicker } from "@/components/sims/saga/outcome-picker";
@@ -55,20 +57,6 @@ export const metadata: Metadata = {
   title: concept.title,
   description: concept.tagline,
 };
-
-function BulletList({ items }: { items: string[] }) {
-  return (
-    <ul className="mt-1 list-disc space-y-0.5 pl-5">
-      {items.map((item) => (
-        <li key={item}>{item}</li>
-      ))}
-    </ul>
-  );
-}
-
-function SubHeading({ children }: { children: React.ReactNode }) {
-  return <h3 className="pt-2 text-lg font-semibold">{children}</h3>;
-}
 
 /** Forward step, what a rollback would mean, and what the compensation really is. */
 function RollbackTable() {

@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Analogy } from "@/components/concept/analogy";
+import { BulletList } from "@/components/concept/bullet-list";
 import { Callout } from "@/components/concept/callout";
 import { CodeBlock } from "@/components/concept/code-block";
 import { ConceptPage } from "@/components/concept/concept-page";
 import { DataTable } from "@/components/concept/data-table";
 import { DecisionTable } from "@/components/concept/decision-table";
 import { Section } from "@/components/concept/section";
+import { SubHeading } from "@/components/concept/sub-heading";
 import { TermList } from "@/components/concept/term-list";
 import { CapSim } from "@/components/sims/cap/cap-sim";
 import { ConflictResolver } from "@/components/sims/cap/conflict-resolver";
@@ -60,20 +62,6 @@ export const metadata: Metadata = {
   title: concept.title,
   description: concept.tagline,
 };
-
-function SubHeading({ children }: { children: React.ReactNode }) {
-  return <h3 className="pt-2 text-lg font-semibold">{children}</h3>;
-}
-
-function BulletList({ items }: { items: React.ReactNode[] }) {
-  return (
-    <ul className="list-disc space-y-1.5 pl-5">
-      {items.map((item, i) => (
-        <li key={i}>{item}</li>
-      ))}
-    </ul>
-  );
-}
 
 export default function CapTheoremPage() {
   const sagaPublished = PUBLISHED.has("saga-pattern");
@@ -134,7 +122,7 @@ export default function CapTheoremPage() {
                 Two healthy groups of nodes, split apart by a broken link, each left to decide on its own whether to
                 keep answering with what it has, or to stop and wait until the link is restored. Other common causes:
               </p>
-              <BulletList items={PARTITION_CAUSES} />
+              <BulletList spacing="relaxed" items={PARTITION_CAUSES} />
             </Section>
 
             <Section id="analogy" title="A real-life analogy">
@@ -259,6 +247,7 @@ export default function CapTheoremPage() {
             <ShardGroups />
             <p>Two practical consequences that “is the database CP or AP?” hides:</p>
             <BulletList
+              spacing="relaxed"
               items={[
                 <>
                   <strong>Availability is per-key, not global.</strong> A CP system in a partition isn’t “down”: it’s
@@ -377,6 +366,7 @@ export default function CapTheoremPage() {
             <SubHeading>While we’re clearing up definitions</SubHeading>
             <p>Two things CAP is routinely misread as saying:</p>
             <BulletList
+              spacing="relaxed"
               items={[
                 <>
                   <strong>CAP’s “C” is linearizability</strong>, not the C in ACID. A single-node Postgres enforcing
@@ -416,6 +406,7 @@ export default function CapTheoremPage() {
             </p>
             <p>Read the definition closely and notice how little it promises:</p>
             <BulletList
+              spacing="relaxed"
               items={[
                 <>
                   <strong>“Eventually”</strong> has <strong>no bound</strong>. In practice convergence takes

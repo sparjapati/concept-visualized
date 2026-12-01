@@ -8,6 +8,7 @@ import { DecisionTable } from "@/components/concept/decision-table";
 import { InfoCard, InfoCardGrid } from "@/components/concept/info-card";
 import { PitfallList } from "@/components/concept/pitfall-list";
 import { Section } from "@/components/concept/section";
+import { SubHeading } from "@/components/concept/sub-heading";
 import { Takeaways } from "@/components/concept/takeaways";
 import { TermList } from "@/components/concept/term-list";
 import { HashRingSim } from "@/components/sims/hash-ring/hash-ring-sim";
@@ -339,9 +340,9 @@ export default function ConsistentHashingPage() {
         </div>
 
         <Section id="how-to-decide" title="How to decide">
-          <h3 className="pt-2 text-lg font-semibold">Consistent hashing, fixed partitions, or something else?</h3>
+          <SubHeading>Consistent hashing, fixed partitions, or something else?</SubHeading>
           <DecisionTable options={[CH, FP, RJ]} rows={STRATEGY_ROWS} />
-          <h3 className="pt-6 text-lg font-semibold">How many virtual nodes per physical node?</h3>
+          <SubHeading className="pt-6">How many virtual nodes per physical node?</SubHeading>
           <DecisionTable options={[LOW, HIGH]} rows={VNODE_ROWS} />
         </Section>
 
