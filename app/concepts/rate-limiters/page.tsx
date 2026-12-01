@@ -12,6 +12,7 @@ import { SlidingLogSteps } from "@/components/sims/rate-limiters/sliding-log-ste
 import { BURST_SIZE, LIMIT, REFILL_PER_SEC, WINDOW_MS } from "@/components/sims/rate-limiters/state";
 import { RateLimiterProvider, ShowMeButton } from "@/components/sims/rate-limiters/store";
 import { FlowChain } from "@/components/viz/flow-chain";
+import { StickySim } from "@/components/viz/sticky-sim";
 import { getConcept } from "@/lib/concepts";
 import {
   ALGORITHMS,
@@ -65,9 +66,9 @@ export default function RateLimitersPage() {
 
         <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-12">
           <div className="lg:order-2">
-            <div className="lg:sticky lg:top-6">
+            <StickySim>
               <RateLimiterSim />
-            </div>
+            </StickySim>
           </div>
 
           <div className="space-y-14 lg:order-1">
@@ -150,9 +151,9 @@ Window: 01:00 - 02:00   Counter: 0 / 100 (reset)`}
 
             <Section id="sliding-window-log" title="2. Sliding window log">
               <p>
-                Instead of a counter, <strong>log every request’s timestamp</strong>. On each new request, discard the
-                timestamps older than <code>now − window size</code>, then compare how many are left with the limit.
-                The window slides with the clock, so there are no boundaries to game.
+                Instead of a counter, <strong>log every request’s timestamp</strong>, rejected ones included. On each new
+                request, discard the timestamps older than <code>now − window size</code>, then compare how many are
+                left with the limit. The window slides with the clock, so there are no boundaries to game.
               </p>
               <SlidingLogSteps />
               <ProsCons

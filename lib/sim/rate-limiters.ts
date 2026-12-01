@@ -112,8 +112,9 @@ export function slidingWindowCounter(cfg: {
 export type SlidingLogState = { log: number[]; lastMs: number };
 
 /**
- * Logs every allowed request's timestamp. On each request, timestamps older than
- * now - windowMs are discarded and the rest are counted against the limit.
+ * Logs every request's timestamp, rejected ones included, so a client that keeps retrying
+ * stays blocked. On each request, timestamps older than now - windowMs are discarded and the
+ * rest are counted against the limit; then the new request is logged.
  */
 export function slidingWindowLog(cfg: { limit: number; windowMs: number }): Limiter<SlidingLogState> {
   const { limit, windowMs } = cfg;
@@ -126,8 +127,7 @@ export function slidingWindowLog(cfg: { limit: number; windowMs: number }): Limi
     initial: (nowMs) => ({ log: [], lastMs: nowMs }),
     tryAcquire(s, nowMs) {
       const r = prune(s, nowMs);
-      if (r.log.length < limit) return { state: { ...r, log: [...r.log, r.lastMs] }, allowed: true };
-      return { state: r, allowed: false };
+      return { state: { ...r, log: [...r.log, r.lastMs] }, allowed: r.log.length < limit };
     },
     level: (s, nowMs) => prune(s, nowMs).log.length,
   };

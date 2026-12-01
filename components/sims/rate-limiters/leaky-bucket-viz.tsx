@@ -7,10 +7,18 @@ import { Legend } from "@/components/viz/legend";
 import { SimFrame } from "@/components/viz/sim-frame";
 import { useSimClock } from "@/hooks/use-sim-clock";
 import { cn } from "@/lib/utils";
-import { LEAK_CAPACITY, LEAK_PER_SEC, LEAK_VIEW_MS, LEAKY, initialLeakyState, leakyReducer } from "./state";
-import { DOT_R, TIMELINE_W, stackY, timeX } from "./timeline";
+import {
+  LEAK_CAPACITY,
+  LEAK_PER_SEC,
+  LEAK_VIEW_MS,
+  LEAKY,
+  initialLeakyState,
+  isLeakyActive,
+  leakyReducer,
+} from "./state";
+import { DOT_R, TIMELINE_W, stackDx, stackY, timeX } from "./timeline";
 
-const STRIP_H = 50;
+const STRIP_H = 40;
 const BURST = 8;
 
 /** Bursty requests in, a constant-rate stream out, and the queue (the bucket) in between. */
@@ -26,7 +34,8 @@ export function LeakyBucketViz() {
       lastFrame.current = frameMs;
       if (prev !== null) dispatch({ type: "tick", dtMs: frameMs - prev });
     },
-    { running: state.running, target: frameRef },
+    // Only while something is in flight: an idle bucket stays still until the reader sends.
+    { running: state.running && isLeakyActive(state), target: frameRef },
   );
 
   const waiting = LEAKY.level(state.bucket, now);
@@ -65,7 +74,7 @@ export function LeakyBucketViz() {
           {arrivals.map((a) => (
             <circle
               key={a.id}
-              cx={x(a.t)}
+              cx={x(a.t) + stackDx(a.stack)}
               cy={stackY(a.stack, STRIP_H)}
               r={DOT_R}
               fill={a.accepted ? "var(--flow-primary)" : "var(--flow-failure)"}

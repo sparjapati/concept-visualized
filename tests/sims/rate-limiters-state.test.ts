@@ -9,6 +9,8 @@ import {
   LEAK_PER_SEC,
   initialLeakyState,
   initialLimiterState,
+  isLeakyActive,
+  isLimiterActive,
   leakyReducer,
   limiterReducer,
   type LimiterSimState,
@@ -138,5 +140,31 @@ describe("leakyReducer", () => {
     let s = leakyReducer(initialLeakyState(), { type: "send", count: 3 });
     for (let i = 0; i < 200; i++) s = leakyReducer(s, { type: "tick", dtMs: MAX_TICK_MS });
     expect(s.arrivals).toHaveLength(0);
+  });
+});
+
+describe("idle detection (stop the clock when nothing is moving)", () => {
+  it("a fresh limiter sim is idle, so nothing ticks until the first interaction", () => {
+    expect(isLimiterActive(initialLimiterState())).toBe(false);
+  });
+
+  it("is active while dots are on the timeline, a stream runs or a boundary burst is pending", () => {
+    expect(isLimiterActive(limiterReducer(initialLimiterState(), { type: "send", count: 1 }))).toBe(true);
+    expect(isLimiterActive(limiterReducer(initialLimiterState(), { type: "setStreaming", on: true }))).toBe(true);
+    expect(isLimiterActive(limiterReducer(initialLimiterState(), { type: "boundary" }))).toBe(true);
+  });
+
+  it("goes idle once the last dot has scrolled off, by which time every lane has settled", () => {
+    let s = limiterReducer(initialLimiterState(), { type: "send", count: BURST_SIZE });
+    s = advance(s, VIEW_MS + 1000);
+    expect(isLimiterActive(s)).toBe(false);
+  });
+
+  it("the leaky bucket is idle until something is sent, and again once it has all left and scrolled off", () => {
+    expect(isLeakyActive(initialLeakyState())).toBe(false);
+    let s = leakyReducer(initialLeakyState(), { type: "send", count: 3 });
+    expect(isLeakyActive(s)).toBe(true);
+    for (let i = 0; i < 200; i++) s = leakyReducer(s, { type: "tick", dtMs: MAX_TICK_MS });
+    expect(isLeakyActive(s)).toBe(false);
   });
 });

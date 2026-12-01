@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import { Pause, Play, RotateCcw, Send, Zap, Flag } from "lucide-react";
+import { Flag, Pause, Play, RotateCcw, Send, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
@@ -20,15 +20,15 @@ import {
   TOKEN,
   VIEW_MS,
   WINDOW_MS,
+  isLimiterActive,
   type BatchSummary,
   type LaneKey,
   type LimiterSimState,
-  type RequestDot,
 } from "./state";
 import { useRateLimiter } from "./store";
-import { DOT_R, Gridline, TIMELINE_W, gridTimes, stackY, timeX } from "./timeline";
+import { DOT_R, Gridline, TIMELINE_W, gridTimes, stackDx, stackY, timeX } from "./timeline";
 
-const LANE_H = 62;
+const LANE_H = 40;
 const WINDOW_S = WINDOW_MS / 1000;
 
 const LANE_TITLES: Record<LaneKey, string> = {
@@ -50,6 +50,8 @@ export function RateLimiterSim() {
   const streamId = useId();
   const rateId = useId();
 
+  // The clock only runs while something on the timeline is changing: a fresh or settled sim
+  // stays still (and costs no frames) until the reader acts.
   useSimClock(
     (frameMs) => {
       const prev = lastFrame.current;
@@ -57,7 +59,7 @@ export function RateLimiterSim() {
       // The reducer caps each step, so a frame after a long pause can't replay a backlog.
       if (prev !== null) dispatch({ type: "tick", dtMs: frameMs - prev });
     },
-    { running: state.running, target: simRef },
+    { running: state.running && isLimiterActive(state), target: simRef },
   );
 
   // The slider shows its value live while dragging; the stream changes rate when it's committed.
@@ -81,28 +83,24 @@ export function RateLimiterSim() {
         </Button>
         <Button variant="outline" size="sm" onClick={() => dispatch({ type: "boundary" })}>
           <Flag aria-hidden />
-          Hit the window boundary
+          Hit the boundary
         </Button>
       </div>
-      <div className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
-          <label htmlFor={streamId} className="flex items-center gap-2 font-medium">
-            <Switch
-              id={streamId}
-              checked={state.streaming}
-              onCheckedChange={(on) => dispatch({ type: "setStreaming", on })}
-            />
-            Steady stream
-          </label>
-          <span className="text-sm">
-            <span id={rateId} className="text-muted-foreground">
-              Rate{" "}
-            </span>
-            <span className="font-mono tabular-nums">{shownRate} req/s</span>
-          </span>
-        </div>
+      <div className="flex items-center gap-3 text-sm">
+        <label htmlFor={streamId} className="flex shrink-0 items-center gap-2 font-medium">
+          <Switch
+            id={streamId}
+            checked={state.streaming}
+            onCheckedChange={(on) => dispatch({ type: "setStreaming", on })}
+          />
+          Stream
+        </label>
+        <span id={rateId} className="sr-only">
+          Stream rate, requests per second
+        </span>
         <Slider
           aria-labelledby={rateId}
+          className="min-w-16 flex-1"
           min={MIN_RATE}
           max={MAX_RATE}
           step={1}
@@ -113,21 +111,22 @@ export function RateLimiterSim() {
             dispatch({ type: "setRate", perSec: sliderValue(value) });
           }}
         />
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <Button
-          variant="ghost"
-          size="sm"
-          aria-pressed={!state.running}
-          onClick={() => dispatch({ type: "setRunning", on: !state.running })}
-        >
-          {state.running ? <Pause aria-hidden /> : <Play aria-hidden />}
-          {state.running ? "Pause time" : "Resume time"}
-        </Button>
-        <Button variant="ghost" size="sm" onClick={() => dispatch({ type: "reset" })} className="ml-auto">
-          <RotateCcw aria-hidden />
-          Reset
-        </Button>
+        <span className="w-10 shrink-0 font-mono text-xs tabular-nums" aria-hidden>
+          {shownRate}/s
+        </span>
+        <span className="flex shrink-0">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={state.running ? "Pause time" : "Resume time"}
+            onClick={() => dispatch({ type: "setRunning", on: !state.running })}
+          >
+            {state.running ? <Pause /> : <Play />}
+          </Button>
+          <Button variant="ghost" size="icon-sm" aria-label="Reset" onClick={() => dispatch({ type: "reset" })}>
+            <RotateCcw />
+          </Button>
+        </span>
       </div>
     </>
   );
@@ -138,9 +137,9 @@ export function RateLimiterSim() {
       label="Three limiters, one stream"
       meta={`${LIMIT} per ${WINDOW_S} s each`}
       controls={controls}
-      footnote={`All three allow the same long-term rate, ${LIMIT} requests per ${WINDOW_S} s. The token bucket holds ${LIMIT} tokens and refills ${REFILL_PER_SEC} per second. Time pauses while the tab is hidden or the sim is off-screen.`}
+      footnote={`Each timeline shows the last ${VIEW_MS / 1000} s, ending now at the right; dashed lines are window boundaries. The bucket holds ${LIMIT} tokens and refills ${REFILL_PER_SEC}/s. Time stops when nothing is moving, the tab is hidden or the sim is off-screen.`}
     >
-      <div className="mt-3 space-y-3">
+      <div className="mt-3 space-y-2">
         <Lane
           title={LANE_TITLES.token}
           readout={`${tokens.toFixed(1)} / ${LIMIT} tokens`}
@@ -162,26 +161,21 @@ export function RateLimiterSim() {
           title={LANE_TITLES.sliding}
           readout={`${view.currCount} + ${view.prevCount} × ${view.prevWeight.toFixed(2)} = ${view.estimate.toFixed(1)} / ${LIMIT}`}
           fill={view.estimate / LIMIT}
-          exhausted={view.estimate + 1 > LIMIT}
+          exhausted={view.estimate >= LIMIT}
           state={state}
           lane="sliding"
           windows
           slidingView
         />
-        <div className="flex justify-between font-mono text-[0.7rem] text-muted-foreground" aria-hidden>
-          <span>−{VIEW_MS / 1000} s</span>
-          <span>now</span>
-        </div>
       </div>
 
       <Summary summary={state.summary} />
 
       <Legend
-        className="mt-3"
+        className="mt-2"
         items={[
           { label: "allowed", colour: "var(--flow-success)" },
           { label: "rejected", colour: "var(--flow-failure)" },
-          { label: "window boundary", colour: "var(--muted-foreground)", shape: "ring" },
           { label: "sliding view", colour: "color-mix(in oklch, var(--flow-primary) 25%, transparent)", shape: "square" },
         ]}
       />
@@ -210,27 +204,16 @@ function Lane({
 }) {
   const { now, requests, totals } = state;
   const x = (t: number) => timeX(t, now, VIEW_MS);
+  const meterW = Math.min(1, Math.max(0, fill)) * TIMELINE_W;
   return (
     <div>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
+      <div className="flex items-baseline justify-between gap-x-3 text-sm leading-5">
         <span className="font-medium">{title}</span>
-        <span className="font-mono text-xs tabular-nums text-muted-foreground">
-          <span className="text-flow-success">{totals[lane].allowed} ok</span> ·{" "}
-          <span className="text-flow-failure">{totals[lane].rejected} rejected</span>
-        </span>
-      </div>
-      <div className="mt-1 flex items-center gap-2">
-        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted" aria-hidden>
-          <div
-            className={cn("h-full rounded-full", exhausted ? "bg-flow-failure" : "bg-flow-primary")}
-            style={{ width: `${Math.min(1, Math.max(0, fill)) * 100}%` }}
-          />
-        </div>
         <span className="font-mono text-xs tabular-nums">{readout}</span>
       </div>
       <svg
         viewBox={`0 0 ${TIMELINE_W} ${LANE_H}`}
-        className="mt-1.5 block w-full rounded-md bg-muted/40"
+        className="mt-1 block w-full rounded-md bg-muted/40"
         role="img"
         aria-label={`${title}: ${totals[lane].allowed} allowed, ${totals[lane].rejected} rejected since reset. ${readout}.`}
       >
@@ -244,10 +227,18 @@ function Lane({
           />
         )}
         {windows && gridTimes(now, VIEW_MS, WINDOW_MS).map((t) => <Gridline key={t} x={x(t)} height={LANE_H} />)}
-        {requests.map((r: RequestDot) => (
+        {/* level meter along the top edge: tokens left, or the window's count */}
+        <rect x={0} y={0} width={TIMELINE_W} height={3} className="fill-muted" />
+        <rect x={0} y={0} width={meterW} height={3} className={cn(exhausted ? "fill-flow-failure" : "fill-flow-primary")} />
+        <text x={5} y={13} className="font-mono text-[9px]">
+          <tspan className="fill-flow-success">{totals[lane].allowed} ok</tspan>
+          <tspan className="fill-muted-foreground"> · </tspan>
+          <tspan className="fill-flow-failure">{totals[lane].rejected} rejected</tspan>
+        </text>
+        {requests.map((r) => (
           <circle
             key={r.id}
-            cx={x(r.t)}
+            cx={x(r.t) + stackDx(r.stack)}
             cy={stackY(r.stack, LANE_H)}
             r={DOT_R}
             fill={r.results[lane] ? "var(--flow-success)" : "var(--flow-failure)"}
@@ -261,7 +252,7 @@ function Lane({
 /** What the reader's last button press did, lane by lane; announced politely to screen readers. */
 function Summary({ summary }: { summary: BatchSummary | null }) {
   return (
-    <p className="mt-3 rounded-lg bg-muted p-2.5 text-sm" aria-live="polite">
+    <p className="mt-3 rounded-lg bg-muted px-2.5 py-2 text-xs leading-5" aria-live="polite">
       {summary === null ? (
         <span className="text-muted-foreground">Send a request, a burst, or a steady stream.</span>
       ) : summary.sent === 0 ? (

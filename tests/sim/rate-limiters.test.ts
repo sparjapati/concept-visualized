@@ -146,9 +146,18 @@ describe("slidingWindowLog", () => {
     expect(a.allowed + b.allowed).toBe(4);
   });
 
-  it("stores one timestamp per allowed request", () => {
-    const r = burst(l, l.initial(0), 0, 3);
-    expect(r.state.log).toHaveLength(3);
+  it("logs every request's timestamp, rejected ones too", () => {
+    const r = burst(l, l.initial(0), 0, 6);
+    expect(r.allowed).toBe(4);
+    expect(r.state.log).toHaveLength(6);
+  });
+
+  it("rejected requests keep counting, so a client that keeps retrying stays blocked", () => {
+    const full = burst(l, l.initial(0), 0, 4).state;
+    const retried = burst(l, full, 50_000, 4).state;
+    // At 61s the first four have aged out, but the four retries at 50s are still in the window.
+    expect(l.tryAcquire(retried, 61_000).allowed).toBe(false);
+    expect(l.tryAcquire(full, 61_000).allowed).toBe(true);
   });
 
   it("ignores time going backwards", () => {

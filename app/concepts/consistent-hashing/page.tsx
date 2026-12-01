@@ -14,6 +14,7 @@ import { HashRingSim } from "@/components/sims/hash-ring/hash-ring-sim";
 import { ModNComparison } from "@/components/sims/hash-ring/mod-n-comparison";
 import { ReplicaWalk } from "@/components/sims/hash-ring/replica-walk";
 import { HashRingProvider, ShowMeButton } from "@/components/sims/hash-ring/store";
+import { StickySim } from "@/components/viz/sticky-sim";
 import { getConcept } from "@/lib/concepts";
 import {
   REQUIREMENT_OPTIONS,
@@ -62,9 +63,9 @@ export default function ConsistentHashingPage() {
 
         <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-12">
           <div className="lg:order-2">
-            <div className="lg:sticky lg:top-6">
+            <StickySim>
               <HashRingSim />
-            </div>
+            </StickySim>
           </div>
 
           <div className="space-y-14 lg:order-1">

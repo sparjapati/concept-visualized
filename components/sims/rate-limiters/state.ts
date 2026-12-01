@@ -192,6 +192,15 @@ function tick(state: LimiterSimState, dtMs: number): LimiterSimState {
   return { ...next, now: end, requests };
 }
 
+/**
+ * Whether anything on the timeline is still changing. Once the last dot has scrolled off (and
+ * nothing is streaming or scheduled) every lane has settled, so the clock can stop: an idle sim,
+ * including a fresh one, uses no frames and doesn't move until the reader does something.
+ */
+export function isLimiterActive(state: LimiterSimState): boolean {
+  return state.streaming || state.scheduled.length > 0 || state.requests.length > 0;
+}
+
 const clampRate = (perSec: number) => Math.min(MAX_RATE, Math.max(MIN_RATE, Math.round(perSec)));
 
 export function limiterReducer(state: LimiterSimState, action: LimiterAction): LimiterSimState {
@@ -247,6 +256,11 @@ export type LeakyAction =
 
 export function initialLeakyState(now = 0): LeakyState {
   return { now, running: true, bucket: LEAKY.initial(now), arrivals: [], nextId: 1 };
+}
+
+/** Whether any request is still in the bucket or on screen; an idle bucket needs no clock. */
+export function isLeakyActive(state: LeakyState): boolean {
+  return state.arrivals.length > 0;
 }
 
 export function leakyReducer(state: LeakyState, action: LeakyAction): LeakyState {

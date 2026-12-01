@@ -9,9 +9,17 @@ export function timeX(t: number, now: number, viewMs: number): number {
   return PAD + ((t - (now - viewMs)) / viewMs) * (TIMELINE_W - 2 * PAD);
 }
 
+/** Simultaneous requests pile up in columns of this many dots, so a burst fits a short lane. */
+const STACK_ROWS = 6;
+
 /** y position of the `stack`-th of several simultaneous requests, piled up from the baseline. */
 export function stackY(stack: number, height: number): number {
-  return height - 5 - stack * DOT_STEP;
+  return height - 5 - (stack % STACK_ROWS) * DOT_STEP;
+}
+
+/** x offset of the `stack`-th simultaneous request: each further column sits one dot to the right. */
+export function stackDx(stack: number): number {
+  return Math.floor(stack / STACK_ROWS) * DOT_STEP;
 }
 
 /** Times of multiples of `everyMs` that fall inside the visible part of the timeline. */
