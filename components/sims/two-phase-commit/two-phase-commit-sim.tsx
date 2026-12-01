@@ -12,6 +12,7 @@ import { useSimClock } from "@/hooks/use-sim-clock";
 import {
   COORDINATOR,
   DEFAULT_PARTICIPANTS,
+  describeMessage,
   isBlocked,
   locksHeld,
   outcome,
@@ -20,7 +21,6 @@ import {
   type MessageKind,
   type Participant,
   type ParticipantFault,
-  type TwoPhaseMessage,
   type TwoPhaseState,
 } from "@/lib/sim/two-phase-commit";
 import { cn } from "@/lib/utils";
@@ -96,10 +96,6 @@ function participantLook(p: Participant, blocked: boolean): { tone: Tone; text: 
     case "aborted":
       return { tone: "failure", text: "aborted" };
   }
-}
-
-function describe(m: TwoPhaseMessage): string {
-  return m.from === m.to ? `${m.from} ${m.label}` : `${m.from} → ${m.to}: ${m.label}`;
 }
 
 function statusLine(txn: TwoPhaseState): { text: string; tone: Tone } {
@@ -262,19 +258,19 @@ export function TwoPhaseCommitSim() {
         {blocked && <span className="text-flow-failure">: other transactions wait</span>}
       </p>
 
-      <ol className="mt-2 h-[5.75rem] space-y-0 overflow-hidden rounded-lg border bg-muted/30 px-2 py-1.5 font-mono text-[0.7rem] leading-5" aria-label="Messages so far">
+      <ol className="mt-2 min-h-[5.75rem] space-y-0 rounded-lg lg:h-[5.75rem] lg:overflow-hidden border bg-muted/30 px-2 py-1.5 font-mono text-[0.7rem] leading-5" aria-label="Messages so far">
         {shown.length === 0 && <li className="text-muted-foreground">Press Next or Play to send PREPARE.</li>}
         {shown.map((m, i) => {
           const isLatest = firstShown + i >= state.lastMoveFrom;
           return (
-            <li key={firstShown + i} title={describe(m)} className={cn("truncate", TEXT[MESSAGE_TONE[m.kind]], !isLatest && "opacity-55")}>
-              {describe(m)}
+            <li key={firstShown + i} title={describeMessage(m)} className={cn("lg:truncate", TEXT[MESSAGE_TONE[m.kind]], !isLatest && "opacity-55")}>
+              {describeMessage(m)}
             </li>
           );
         })}
       </ol>
       <p className="sr-only" aria-live="polite">
-        {latest.map(describe).join(". ")}
+        {latest.map(describeMessage).join(". ")}
       </p>
 
       <Legend

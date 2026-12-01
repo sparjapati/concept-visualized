@@ -171,14 +171,14 @@ function stepPrepare(s: TwoPhaseState, index: number): TwoPhaseState {
       return after(
         { name: "timeout", waitingOn: p.name },
         { up: false, faulted: true },
-        self(p.name, "crash", "crashes before voting: its unprepared work rolls back"),
+        self(p.name, "crash", "crashes before voting: work rolls back"),
       );
     case "crash-after-vote":
       return after(
         following,
         { status: "prepared", vote: "yes", prepareRecord: true, locks: true, up: false, faulted: true },
         msg(p.name, COORDINATOR, "yes", "VOTE YES"),
-        self(p.name, "crash", "crashes while prepared: locks stay held"),
+        self(p.name, "crash", "crashes prepared: locks stay held"),
       );
     default:
       return after(following, { status: "prepared", vote: "yes", prepareRecord: true, locks: true }, msg(p.name, COORDINATOR, "yes", "VOTE YES"));
@@ -196,8 +196,8 @@ function stepDecide(s: TwoPhaseState): TwoPhaseState {
   }
   const decided =
     decision === "commit"
-      ? self(COORDINATOR, "log-commit", "writes COMMIT T to its log (fsync): T is committed")
-      : self(COORDINATOR, "decide-abort", "decides ABORT (presumed abort: nothing to log)");
+      ? self(COORDINATOR, "log-commit", "logs COMMIT T (fsync): committed")
+      : self(COORDINATOR, "decide-abort", "ABORT, not logged (presumed abort)");
   const coordinator: Coordinator = { ...c, decision, loggedDecision: decision === "commit" ? "commit" : c.loggedDecision };
   if (crashes) {
     return {
@@ -225,7 +225,7 @@ function stepAnnounce(s: TwoPhaseState, index: number): TwoPhaseState {
     return { ...s, participants, stage: afterAnnounce(participants, index), log: [...s.log, ...more] };
   };
 
-  if (!p.up) return moved({}, msg(COORDINATOR, p.name, "undelivered", `${word}: no answer, will retry`));
+  if (!p.up) return moved({}, msg(COORDINATOR, p.name, "undelivered", `${word}: no ACK, retry`));
   const sent = msg(COORDINATOR, p.name, decision, word);
   if (decision === "commit" && p.fault === "crash-after-commit" && !p.faulted) {
     return moved({ ...apply(p, decision), up: false, faulted: true }, sent, self(p.name, "crash", "commits, then crashes before its ACK"));
@@ -245,14 +245,14 @@ function stepRecover(s: TwoPhaseState): TwoPhaseState {
     return {
       ...s,
       participants: withParticipant(s, index, { up: true }),
-      log: [...s.log, msg(p.name, COORDINATOR, "ask", "restarts still prepared: outcome of T?")],
+      log: [...s.log, msg(p.name, COORDINATOR, "ask", "in doubt: outcome of T?")],
     };
   }
   if (!p.up && p.status === "committed") {
     return {
       ...s,
       participants: withParticipant(s, index, { up: true, acked: true }),
-      log: [...s.log, self(p.name, "reapply", "restarts, re-applies COMMIT from its log (idempotent)"), ack],
+      log: [...s.log, self(p.name, "reapply", "restarts, redoes COMMIT (idempotent)"), ack],
     };
   }
   if (!p.up) {
@@ -260,7 +260,7 @@ function stepRecover(s: TwoPhaseState): TwoPhaseState {
     return {
       ...s,
       participants: withParticipant(s, index, { up: true, status: "aborted", locks: false, acked: true }),
-      log: [...s.log, self(p.name, "restart", "restarts with no prepare record: nothing to keep"), msg(COORDINATOR, p.name, "abort", word), ack],
+      log: [...s.log, self(p.name, "restart", "restarts: no prepare record, aborted"), msg(COORDINATOR, p.name, "abort", word), ack],
     };
   }
   // Up again and asking: the coordinator answers with its decision.
@@ -302,8 +302,8 @@ export function recoverCoordinator(s: TwoPhaseState): TwoPhaseState {
   const decision: Decision = s.coordinator.loggedDecision ?? "abort";
   const note =
     decision === "commit"
-      ? self(COORDINATOR, "replay", "restarts, reads its log: COMMIT T found, re-sends it")
-      : self(COORDINATOR, "presumed-abort", "restarts, no decision in its log: presumed abort");
+      ? self(COORDINATOR, "replay", "restarts: log has COMMIT T, re-sends")
+      : self(COORDINATOR, "presumed-abort", "restarts: no log → presumed abort");
   return {
     ...s,
     coordinator: { ...s.coordinator, up: true, decision },
@@ -349,4 +349,9 @@ export function locksHeld(s: TwoPhaseState): number {
 /** Every participant must be up for the transaction to commit, so availabilities multiply. */
 export function combinedAvailability(perService: number, services: number): number {
   return perService ** services;
+}
+
+/** One log line: "from → to: label", or "who label" for something a node does on its own. */
+export function describeMessage(m: TwoPhaseMessage): string {
+  return m.from === m.to ? `${m.from} ${m.label}` : `${m.from} → ${m.to}: ${m.label}`;
 }

@@ -4,6 +4,7 @@ import {
   DEFAULT_PARTICIPANTS,
   combinedAvailability,
   createTransaction,
+  describeMessage,
   isBlocked,
   isDone,
   locksHeld,
@@ -11,6 +12,8 @@ import {
   outcome,
   phaseOf,
   recoverCoordinator,
+  type CoordinatorFault,
+  type ParticipantFault,
   type TwoPhaseState,
 } from "@/lib/sim/two-phase-commit";
 
@@ -191,5 +194,34 @@ describe("combinedAvailability", () => {
   it("multiplies availability down: five services at 99.9% give about 99.5%", () => {
     expect(combinedAvailability(0.999, 5)).toBeCloseTo(0.995, 3);
     expect(combinedAvailability(0.999, 1)).toBe(0.999);
+  });
+});
+
+describe("message log lines", () => {
+  const PARTICIPANT_FAULTS: ParticipantFault[] = ["none", "vote-no", "crash-before-vote", "crash-after-vote", "crash-after-commit"];
+  const COORDINATOR_FAULTS: CoordinatorFault[] = ["none", "crash-before-log", "crash-after-log"];
+
+  it("formats a message as 'from → to: label', or 'who label' for something a node does on its own", () => {
+    expect(describeMessage({ from: "Coordinator", to: "Order", kind: "prepare", label: "PREPARE T" })).toBe("Coordinator → Order: PREPARE T");
+    expect(describeMessage({ from: "Coordinator", to: "Coordinator", kind: "forget", label: "forgets T" })).toBe("Coordinator forgets T");
+  });
+
+  it("every line fits one row of the sim's log (48 characters) in every fault combination", () => {
+    for (const pf of PARTICIPANT_FAULTS) {
+      for (const cf of COORDINATOR_FAULTS) {
+        for (const faulty of DEFAULT_PARTICIPANTS) {
+          let s = createTransaction({ faults: { [faulty]: pf }, coordinatorFault: cf });
+          for (let i = 0; i < 40 && !isDone(s); i++) {
+            const moved = next(s);
+            s = moved === s ? recoverCoordinator(s) : moved;
+          }
+          expect(isDone(s), `${faulty}/${pf}/${cf}`).toBe(true);
+          for (const m of s.log) {
+            const line = describeMessage(m);
+            expect(line.length, `${faulty}/${pf}/${cf}: ${line}`).toBeLessThanOrEqual(48);
+          }
+        }
+      }
+    }
   });
 });
