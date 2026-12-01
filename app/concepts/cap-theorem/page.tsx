@@ -335,6 +335,13 @@ export default function CapTheoremPage() {
             <SubHeading>The four PACELC classes</SubHeading>
             <PacelcGrid />
             <p>
+              MongoDB moved classes when its defaults changed. Abadi’s original PACELC paper (2012) put it in PA/EC:
+              with the old <code>w: 1</code> default a primary acknowledged writes alone, and a primary cut off from the
+              majority could keep acknowledging writes that were rolled back after failover, so availability won. Since
+              5.0 the default is <code>w: majority</code> and a primary that loses the majority steps down, which makes
+              the default configuration PC/EC, and CP in the table above.
+            </p>
+            <p>
               CP/AP is only half a description. Two databases can both be “CP” and behave completely differently day to
               day, because one waits for a global quorum on every write and the other doesn’t.
             </p>

@@ -21,7 +21,7 @@ export const CONCEPTS: Concept[] = [
     tagline: "Add or remove a node and only a small slice of keys moves.",
     area: "Scaling & Partitioning",
     tryIt: "Add or remove a server and watch which keys move, then add virtual nodes to even out the arcs.",
-    related: [],
+    related: ["cap-theorem"],
   },
   {
     slug: "rate-limiters",
@@ -45,7 +45,7 @@ export const CONCEPTS: Concept[] = [
     tagline: "During a network partition, choose consistency or availability.",
     area: "Distributed Data",
     tryIt: "Split the cluster and write on the minority side: CP refuses the write, AP accepts it and the sides diverge.",
-    related: ["saga-pattern"],
+    related: ["saga-pattern", "consistent-hashing"],
   },
 ];
 

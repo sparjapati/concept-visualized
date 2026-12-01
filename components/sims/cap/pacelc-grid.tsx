@@ -1,9 +1,9 @@
 import { cn } from "@/lib/utils";
 
 const CLASSES = [
-  { p: "C", e: "C", name: "PC/EC", examples: "HBase, VoltDB, BigTable", gist: "consistent always, latency is the price" },
+  { p: "C", e: "C", name: "PC/EC", examples: "HBase, VoltDB, BigTable, MongoDB 5.0+ (default w: majority)", gist: "consistent always, latency is the price" },
   { p: "C", e: "L", name: "PC/EL", examples: "PNUTS (Yahoo)", gist: "rare" },
-  { p: "A", e: "C", name: "PA/EC", examples: "MongoDB (default config)", gist: "waits for consistency normally, favours availability when split" },
+  { p: "A", e: "C", name: "PA/EC", examples: "Hazelcast IMDG, MongoDB before 5.0 (default w: 1)", gist: "waits for consistency normally, favours availability when split" },
   { p: "A", e: "L", name: "PA/EL", examples: "Cassandra, Riak, DynamoDB (default mode)", gist: "fast and available, eventually consistent" },
 ];
 
