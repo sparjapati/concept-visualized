@@ -131,9 +131,16 @@ export function lostWrites(lineage: Lineage, winner: Versioned | null, overwritt
 }
 
 /**
- * True when the replicas `at` can reach hold different versions, e.g. after links come back
- * without a heal. A write there would copy one value over the others, converging them silently.
+ * Versions `at` can reach that were written concurrently with the newest one there (on another side
+ * of a split, never seen by its writer). Older versions the newest one superseded are only behind,
+ * not concurrent. Non-empty means a write here would silently settle a conflict only `heal` should.
  */
-export function componentDiverged(c: Cluster, at: number): boolean {
-  return new Set(reachable(c, at).map((i) => c.data[i]?.ts ?? 0)).size > 1;
+export function concurrentVersions(c: Cluster, lineage: Lineage, at: number): Versioned[] {
+  const held = reachable(c, at)
+    .map((i) => c.data[i])
+    .filter((v): v is Versioned => v !== null);
+  const newestHere = newest(held);
+  if (!newestHere) return [];
+  const others = held.filter((v, i) => v.ts !== newestHere.ts && held.findIndex((o) => o.ts === v.ts) === i);
+  return lostWrites(lineage, newestHere, others);
 }

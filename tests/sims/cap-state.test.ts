@@ -3,6 +3,7 @@ import {
   SPLIT_CUTS,
   capReducer,
   describeEvent,
+  hasConcurrentVersions,
   initialCapSimState,
   replicaName,
   type CapSimAction,
@@ -105,6 +106,41 @@ describe("capReducer", () => {
     expect(capReducer(allBack, { type: "write", at: 2 }).last).toMatchObject({ outcome: "needs-heal" });
   });
 
+  it("CP: after the partition is gone, the former minority writes normally and heal loses nothing", () => {
+    let s = run(initialCapSimState(), { type: "write", at: 0 }, { type: "split" }, { type: "write", at: 2 });
+    s = run(s, ...SPLIT_CUTS.map((k) => {
+      const [a, b] = k.split("-").map(Number);
+      return { type: "toggleLink", a, b } as CapSimAction;
+    }));
+    expect(s.cluster.cut).toEqual([]);
+    expect(run(s, { type: "read", at: 0 }).last).toMatchObject({ outcome: "ok", value: { value: "v2" } });
+    expect(hasConcurrentVersions(s)).toBe(false);
+    const healed = run(s, { type: "heal" });
+    expect(healed.last).toMatchObject({ kind: "heal", replaced: [{ value: "v1" }], lost: [] });
+    const written = run(s, { type: "write", at: 0 });
+    expect(written.last).toMatchObject({ outcome: "ok", value: "v3", appliedTo: [0, 1, 2, 3, 4] });
+  });
+
+  it("AP: a split where only one side wrote can be written to right after relinking", () => {
+    const s = run(
+      initialCapSimState(),
+      { type: "setMode", mode: "AP" },
+      { type: "write", at: 0 },
+      { type: "split" },
+      { type: "write", at: 3 },
+      { type: "toggleLink", a: 1, b: 2 },
+    );
+    expect(hasConcurrentVersions(s)).toBe(false);
+    expect(run(s, { type: "write", at: 0 }).last).toMatchObject({ outcome: "ok", value: "v3" });
+  });
+
+  it("hasConcurrentVersions is true once concurrent sides are relinked", () => {
+    const split = run(initialCapSimState(), { type: "preset", preset: "ap-split" });
+    expect(hasConcurrentVersions(split)).toBe(false);
+    expect(hasConcurrentVersions(run(split, { type: "toggleLink", a: 1, b: 2 }))).toBe(true);
+    expect(hasConcurrentVersions(run(split, { type: "heal" }))).toBe(false);
+  });
+
   it("presets set up the scenarios the prose describes", () => {
     const cp = run(initialCapSimState(), { type: "preset", preset: "cp-split" });
     expect(cp.cluster.mode).toBe("CP");
@@ -142,8 +178,8 @@ describe("describeEvent", () => {
     });
     expect(describeEvent({ kind: "write", at: 0, value: "v4", outcome: "needs-heal" })).toEqual({
       tone: "failure",
-      badge: "refused: replicas disagree, heal first",
-      text: "R1 can reach replicas holding different values; reconnecting doesn’t copy data, so press Heal before writing v4",
+      badge: "refused: concurrent values, heal first",
+      text: "R1 reaches values written on both sides of the split; press Heal before writing v4",
     });
     expect(describeEvent({ kind: "read", at: 4, outcome: "ok", value: null })).toMatchObject({ badge: "ok", text: "R5 answered: no value yet" });
     expect(describeEvent({ kind: "read", at: 0, outcome: "refused", reachableCount: 1 }).badge).toBe(

@@ -1,6 +1,6 @@
 import {
   QUORUM,
-  componentDiverged,
+  concurrentVersions,
   createCluster,
   heal,
   lostWrites,
@@ -26,7 +26,7 @@ export const replicaName = (i: number) => `R${i + 1}`;
 export type CapEvent =
   | { kind: "write"; at: number; value: string; outcome: "ok"; appliedTo: number[] }
   | { kind: "write"; at: number; value: string; outcome: "refused"; reachableCount: number }
-  /** The writer can reach replicas that still disagree (links restored, no heal yet): only Heal may converge them. */
+  /** The writer can reach concurrent versions (written on both sides of a split, no heal yet): only Heal may settle them. */
   | { kind: "write"; at: number; value: string; outcome: "needs-heal" }
   | { kind: "read"; at: number; outcome: "ok" | "stale"; value: Versioned | null }
   | { kind: "read"; at: number; outcome: "refused"; reachableCount: number }
@@ -88,7 +88,7 @@ export function capReducer(state: CapSimState, action: CapSimAction): CapSimStat
       return { ...state, cluster: { ...cluster, cut: [...SPLIT_CUTS] }, last: null };
     case "write": {
       const value = `v${state.nextValue}`;
-      if (componentDiverged(cluster, action.at)) {
+      if (concurrentVersions(cluster, state.lineage, action.at).length > 0) {
         return { ...state, last: { kind: "write", at: action.at, value, outcome: "needs-heal" } };
       }
       const { cluster: next, result } = write(cluster, action.at, value);
@@ -125,6 +125,13 @@ export function capReducer(state: CapSimState, action: CapSimAction): CapSimStat
   }
 }
 
+/** True when some replica can reach concurrent versions: relinked sides that both took writes and wait for Heal. */
+export function hasConcurrentVersions(state: CapSimState): boolean {
+  return Array.from({ length: state.cluster.size }, (_, i) => i).some(
+    (i) => concurrentVersions(state.cluster, state.lineage, i).length > 0,
+  );
+}
+
 export type EventTone = "success" | "failure" | "side";
 
 const refusedBadge = (reachableCount: number) =>
@@ -144,8 +151,8 @@ export function describeEvent(event: CapEvent): { tone: EventTone; badge: string
         case "needs-heal":
           return {
             tone: "failure",
-            badge: "refused: replicas disagree, heal first",
-            text: `${replicaName(event.at)} can reach replicas holding different values; reconnecting doesn’t copy data, so press Heal before writing ${event.value}`,
+            badge: "refused: concurrent values, heal first",
+            text: `${replicaName(event.at)} reaches values written on both sides of the split; press Heal before writing ${event.value}`,
           };
       }
     case "read": {

@@ -7,10 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Legend } from "@/components/viz/legend";
 import { SimFrame } from "@/components/viz/sim-frame";
-import { diverged, QUORUM } from "@/lib/sim/cap-cluster";
+import { QUORUM } from "@/lib/sim/cap-cluster";
 import { cn } from "@/lib/utils";
 import { ClusterDiagram } from "./cluster-diagram";
-import { describeEvent, replicaName, SPLIT_CUTS, type EventTone } from "./state";
+import { describeEvent, hasConcurrentVersions, replicaName, SPLIT_CUTS, type EventTone } from "./state";
 import { useCap } from "./store";
 
 const TONE_CLASS: Record<EventTone, string> = {
@@ -27,7 +27,7 @@ export function CapSim() {
   const result = last ? describeEvent(last) : null;
   const highlight = last && last.kind !== "heal" && result ? { at: last.at, tone: result.tone } : null;
   const isSplit = SPLIT_CUTS.every((k) => cluster.cut.includes(k)) && cluster.cut.length === SPLIT_CUTS.length;
-  const relinkedButDiverged = cluster.cut.length === 0 && diverged(cluster);
+  const awaitingHeal = hasConcurrentVersions(state);
 
   return (
     <SimFrame
@@ -104,9 +104,10 @@ export function CapSim() {
             </Badge>
             <p className="mt-1 text-xs leading-5 text-muted-foreground">{result.text}</p>
           </>
-        ) : relinkedButDiverged ? (
+        ) : awaitingHeal ? (
           <p className="text-xs leading-5 text-flow-side">
-            Every link is back, but the replicas still disagree: reconnecting doesn’t copy data. Press Heal to reconcile.
+            Replicas that took writes on different sides of the split can reach each other again, but reconnecting
+            doesn’t merge their values. Press Heal to reconcile.
           </p>
         ) : (
           <p className="text-xs leading-5 text-muted-foreground">

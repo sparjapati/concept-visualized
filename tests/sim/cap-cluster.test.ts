@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   QUORUM,
   createCluster,
-  componentDiverged,
+  concurrentVersions,
   diverged,
   hasQuorum,
   heal,
@@ -202,19 +202,43 @@ describe("cap-cluster: quorum, divergence and lineage", () => {
     expect(lostWrites(lineage, cluster.data[0], overwritten)).toEqual([]);
   });
 
-  it("componentDiverged only looks at the replicas a write from `at` would reach", () => {
+  it("concurrentVersions finds reachable versions the newest one never saw", () => {
     let c = write(createCluster("AP"), 0, "a").cluster;
+    let lineage: Lineage = { 1: [] };
     c = partition(c);
-    c = write(c, 0, "x").cluster;
-    c = write(c, 3, "y").cluster;
+    lineage = recordWrite(lineage, c, 0);
+    c = write(c, 0, "x").cluster; // ts 2
+    lineage = recordWrite(lineage, c, 3);
+    c = write(c, 3, "y").cluster; // ts 3, never saw x
     // Still split: each side agrees internally.
-    expect(componentDiverged(c, 0)).toBe(false);
-    expect(componentDiverged(c, 4)).toBe(false);
-    // One cross link restored: the merged component holds x and y.
+    expect(concurrentVersions(c, lineage, 0)).toEqual([]);
+    expect(concurrentVersions(c, lineage, 4)).toEqual([]);
+    // One cross link restored: x and y are concurrent.
     const relinked = toggleLink(c, 1, 2);
-    expect(componentDiverged(relinked, 0)).toBe(true);
-    expect(componentDiverged(relinked, 4)).toBe(true);
-    expect(componentDiverged(heal(c).cluster, 0)).toBe(false);
-    expect(componentDiverged(createCluster("CP"), 2)).toBe(false);
+    expect(concurrentVersions(relinked, lineage, 0)).toEqual([{ value: "x", ts: 2, writtenAt: 0 }]);
+    expect(concurrentVersions(relinked, lineage, 4)).toEqual([{ value: "x", ts: 2, writtenAt: 0 }]);
+    expect(concurrentVersions(heal(c).cluster, lineage, 0)).toEqual([]);
+    expect(concurrentVersions(createCluster("CP"), {}, 2)).toEqual([]);
+  });
+
+  it("an older value the newest write superseded is not concurrent, just behind", () => {
+    let c = write(createCluster("CP"), 0, "a").cluster;
+    let lineage: Lineage = { 1: [] };
+    c = partition(c);
+    lineage = recordWrite(lineage, c, 2);
+    c = write(c, 2, "b").cluster; // majority only
+    let relinked = c;
+    for (const a of [0, 1]) for (const b of [2, 3, 4]) relinked = toggleLink(relinked, a, b);
+    expect(diverged(relinked)).toBe(true);
+    expect(concurrentVersions(relinked, lineage, 0)).toEqual([]);
+  });
+
+  it("a CP read from the former minority, once it has quorum again, returns the newest value and is not stale", () => {
+    let c = write(createCluster("CP"), 0, "a").cluster;
+    c = partition(c);
+    c = write(c, 2, "b").cluster;
+    const relinked = toggleLink(c, 1, 2);
+    expect(c.data[0]?.value).toBe("a");
+    expect(read(relinked, 0)).toEqual({ ok: true, value: { value: "b", ts: 2, writtenAt: 2 }, stale: false });
   });
 });
