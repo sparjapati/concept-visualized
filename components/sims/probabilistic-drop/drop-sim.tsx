@@ -4,6 +4,7 @@ import { useId, useReducer } from "react";
 import { FastForward, RotateCcw, StepForward } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
+import { singleValue } from "@/components/ui/slider-value";
 import { Legend } from "@/components/viz/legend";
 import { SimFrame } from "@/components/viz/sim-frame";
 import { excessRps } from "@/lib/sim/probabilistic-drop";
@@ -29,9 +30,6 @@ const BAR_W = 20;
 
 const pct = (x: number) => `${(Math.round(x * 1000) / 10).toFixed(1)}%`;
 const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
-
-/** The Slider can hold a range too; these always have one thumb. */
-const one = (value: number | readonly number[]) => (typeof value === "number" ? value : value[0]);
 
 /**
  * Global traffic against a global capacity, spread over a fleet of proxies that each drop their
@@ -187,7 +185,7 @@ function RateSlider({
         max={max}
         step={RATE_STEP}
         value={[value]}
-        onValueChange={(v) => onChange(one(v))}
+        onValueChange={(v) => onChange(singleValue(v))}
       />
       <span className="w-20 shrink-0 text-right font-mono text-xs tabular-nums" aria-hidden>
         {value.toLocaleString("en-US")} RPS

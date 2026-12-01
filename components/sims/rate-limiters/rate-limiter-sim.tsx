@@ -4,6 +4,7 @@ import { useId, useRef, useState } from "react";
 import { Flag, Pause, Play, RotateCcw, Send, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
+import { singleValue } from "@/components/ui/slider-value";
 import { Switch } from "@/components/ui/switch";
 import { Legend } from "@/components/viz/legend";
 import { SimFrame } from "@/components/viz/sim-frame";
@@ -36,11 +37,6 @@ const LANE_TITLES: Record<LaneKey, string> = {
   fixed: "Fixed window",
   sliding: "Sliding-window counter",
 };
-
-/** The shared Slider is typed for ranges too; this one always has a single thumb. */
-function sliderValue(value: number | readonly number[]): number {
-  return typeof value === "number" ? value : value[0];
-}
 
 /** Three limiters with the same long-term rate, fed the same request stream. */
 export function RateLimiterSim() {
@@ -105,10 +101,10 @@ export function RateLimiterSim() {
           max={MAX_RATE}
           step={1}
           value={shownRate}
-          onValueChange={(value) => setDragRate(sliderValue(value))}
+          onValueChange={(value) => setDragRate(singleValue(value))}
           onValueCommitted={(value) => {
             setDragRate(null);
-            dispatch({ type: "setRate", perSec: sliderValue(value) });
+            dispatch({ type: "setRate", perSec: singleValue(value) });
           }}
         />
         <span className="w-10 shrink-0 font-mono text-xs tabular-nums" aria-hidden>

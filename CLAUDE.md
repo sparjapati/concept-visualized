@@ -25,6 +25,7 @@ Before building a new visual or page section, reuse what exists; extract a new s
 
 - `components/concept/` (page content): `ConceptPage` (title, tagline, related links), `Section` (anchor-linked h2), `Analogy`, `DecisionTable`, `CheckMatrix` (criteria × options ticks), `Callout`, `InfoCard` + `InfoCardGrid`, `PitfallList` (common mistakes), `Takeaways`, `TermList`, `CodeBlock`.
 - `components/viz/` (interactive visuals): `SimFrame` (card with label, meta, controls area, footnote), `Legend`, `ShareBar`, `createSimStore` (one sim's reducer shared by the visual and the prose; gives `Provider`, `useSim` and a pre-wired `ShowMe` button), `ShowMeButton`, `useStepPlayer` + `StepPlayer` (prev / next / play / reset for sequenced explanations), `FlowChain` (boxes joined by arrows, e.g. the hops a request takes), `StickySim` (keeps a page's main sim beside the prose from `lg` up, capped at the viewport height and scrolling inside if taller, so its controls stay reachable), `polar.ts` (circular SVG geometry), `palette.ts`.
+- `components/ui/slider-value.ts`: `singleValue(v)` reads a single-thumb `Slider` callback value (scalar or array); the Slider renders one thumb for a scalar `value`/`defaultValue`, so pass a plain number rather than `[n]` for single sliders.
 - `hooks/`: `useSimClock` (rAF tick that pauses when hidden or off-screen), `useReducedMotion`.
 - Keep a page's text and data in a colocated `content.tsx`, and its layout in `page.tsx`.
 

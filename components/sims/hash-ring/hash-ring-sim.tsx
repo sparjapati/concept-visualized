@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { Plus, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
+import { singleValue } from "@/components/ui/slider-value";
 import { clockwiseSweep } from "@/components/viz/polar";
 import { ShareBar } from "@/components/viz/share-bar";
 import { SimFrame } from "@/components/viz/sim-frame";
@@ -32,11 +33,6 @@ const FADE_MS = 400;
 const RING_R = 150;
 const KEY_R = 122;
 const LABEL_R = 177;
-
-/** The shared Slider is typed for ranges too; this one always has a single thumb. */
-function sliderValue(value: number | readonly number[]): number {
-  return typeof value === "number" ? value : value[0];
-}
 
 function easeInOutCubic(t: number): number {
   return t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
@@ -112,10 +108,10 @@ export function HashRingSim() {
           max={MAX_VNODES}
           step={1}
           value={shownVnodes}
-          onValueChange={(value) => setDragVnodes(sliderValue(value))}
+          onValueChange={(value) => setDragVnodes(singleValue(value))}
           onValueCommitted={(value) => {
             setDragVnodes(null);
-            dispatch({ type: "setVnodes", n: sliderValue(value) });
+            dispatch({ type: "setVnodes", n: singleValue(value) });
           }}
         />
         <div className="flex justify-between font-mono text-xs text-muted-foreground" aria-hidden>
