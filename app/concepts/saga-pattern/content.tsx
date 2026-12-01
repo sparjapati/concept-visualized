@@ -1,4 +1,5 @@
 /** Text and data for the saga pattern page, kept apart from its layout in page.tsx. */
+import Link from "next/link";
 import { Ban, Lock, RefreshCw, RotateCw, Siren, Sigma } from "lucide-react";
 import type { AnalogyItem } from "@/components/concept/analogy";
 import type { DecisionRow } from "@/components/concept/decision-table";
@@ -456,8 +457,16 @@ WHERE id = 'r-9' AND status = 'RESERVED';
 export const CONNECTIONS: Term[] = [
   {
     term: "Distributed transactions",
-    detail:
-      "Why local transactions don’t span services, two-phase commit and why sagas replace it, and the general taxonomy of failures a step can hit.",
+    detail: (
+      <>
+        Why local transactions don’t span services, two-phase commit and why sagas replace it, and the general
+        taxonomy of failures a step can hit. See{" "}
+        <Link href="/concepts/distributed-transactions/" className="underline underline-offset-4 hover:text-flow-primary">
+          Distributed Transactions
+        </Link>
+        .
+      </>
+    ),
   },
   {
     term: "Outbox and inbox patterns",

@@ -37,7 +37,15 @@ export const CONCEPTS: Concept[] = [
     tagline: "A distributed transaction as local steps with compensations on failure.",
     area: "Distributed Transactions",
     tryIt: "Fail a checkout step and watch compensations undo the earlier ones, orchestrated or choreographed.",
-    related: ["cap-theorem"],
+    related: ["distributed-transactions", "cap-theorem"],
+  },
+  {
+    slug: "distributed-transactions",
+    title: "Distributed Transactions",
+    tagline: "Make several services agree on one outcome, and cope when they can’t.",
+    area: "Distributed Transactions",
+    tryIt: "Run a two-phase commit, then crash a participant or the coordinator and watch prepared databases block on their locks.",
+    related: ["saga-pattern", "cap-theorem"],
   },
   {
     slug: "cap-theorem",
@@ -50,7 +58,13 @@ export const CONCEPTS: Concept[] = [
 ];
 
 /** Slugs whose interactive page is live; each page task adds its slug. */
-export const PUBLISHED: Set<string> = new Set(["consistent-hashing", "rate-limiters", "saga-pattern", "cap-theorem"]);
+export const PUBLISHED: Set<string> = new Set([
+  "consistent-hashing",
+  "rate-limiters",
+  "saga-pattern",
+  "cap-theorem",
+  "distributed-transactions",
+]);
 
 export function getConcept(slug: string): Concept {
   const concept = CONCEPTS.find((c) => c.slug === slug);
