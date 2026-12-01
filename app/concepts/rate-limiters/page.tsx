@@ -3,6 +3,7 @@ import { Analogy } from "@/components/concept/analogy";
 import { Callout } from "@/components/concept/callout";
 import { CodeBlock } from "@/components/concept/code-block";
 import { InfoCard, InfoCardGrid } from "@/components/concept/info-card";
+import { ProsCons } from "@/components/concept/pros-cons";
 import { Takeaways } from "@/components/concept/takeaways";
 import { ArrowDown, ArrowUp, ChevronRight, CircleCheck, Cpu, House, Server, X, Zap } from "lucide-react";
 import { ProbabilisticDropSim } from "@/components/sims/probabilistic-drop/drop-sim";
@@ -66,32 +67,6 @@ export const metadata: Metadata = {
 };
 
 const WINDOW_S = WINDOW_MS / 1000;
-
-/** Strengths and weaknesses side by side: one line each for an algorithm, or lists. */
-function ProsCons({
-  pros,
-  cons,
-  prosLabel = "Pros",
-  consLabel = "Cons",
-}: {
-  pros: React.ReactNode;
-  cons: React.ReactNode;
-  prosLabel?: string;
-  consLabel?: string;
-}) {
-  return (
-    <dl className="grid gap-3 text-sm leading-6 sm:grid-cols-2">
-      <div className="rounded-xl border border-l-4 border-l-flow-success p-3">
-        <dt className="font-medium text-flow-success">{prosLabel}</dt>
-        <dd className="text-muted-foreground">{pros}</dd>
-      </div>
-      <div className="rounded-xl border border-l-4 border-l-flow-failure p-3">
-        <dt className="font-medium text-flow-failure">{consLabel}</dt>
-        <dd className="text-muted-foreground">{cons}</dd>
-      </div>
-    </dl>
-  );
-}
 
 function BulletList({ items }: { items: string[] }) {
   return (
