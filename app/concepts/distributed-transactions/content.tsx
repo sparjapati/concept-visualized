@@ -130,9 +130,9 @@ fun placeOrder(cmd):
 
 export const WHEN_IT_THROWS: FlowStep[] = [
   { label: "placeOrder throws", tone: "failure" },
-  { label: "Order row", detail: "rolled back", tone: "success" },
-  { label: "Charge", detail: "committed in payments DB", tone: "failure" },
-  { label: "Reservation", detail: "committed in inventory DB", tone: "failure" },
+  { label: "Order row", detail: "rolled back", tone: "failure" },
+  { label: "Charge", detail: "committed in payments DB", tone: "side" },
+  { label: "Reservation", detail: "committed in inventory DB", tone: "side" },
 ];
 
 type Survival = { label: string; tone: "failure" | "side" | "success" };

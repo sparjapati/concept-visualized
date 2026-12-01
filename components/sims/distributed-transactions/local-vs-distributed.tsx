@@ -61,7 +61,7 @@ export function LocalVsDistributed() {
           <p
             className={cn(
               "flex items-center gap-1.5 rounded-lg border border-dashed px-2.5 py-1.5 font-mono text-xs",
-              step >= 3 ? ROW.success : "text-muted-foreground",
+              step >= 3 ? ROW.failure : "text-muted-foreground",
             )}
           >
             <Database aria-hidden className="size-3.5" />

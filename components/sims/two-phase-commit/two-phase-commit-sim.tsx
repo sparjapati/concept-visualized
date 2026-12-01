@@ -38,7 +38,7 @@ const PARTICIPANT_OPTIONS: { value: ParticipantFault; label: string }[] = [
 const COORDINATOR_OPTIONS: { value: CoordinatorFault; label: string }[] = [
   { value: "none", label: "Works" },
   { value: "crash-before-log", label: "Crash before log" },
-  { value: "crash-after-log", label: "Crash after logging" },
+  { value: "crash-after-log", label: "Crash after deciding" },
 ];
 
 type Tone = "primary" | "success" | "failure" | "side" | "muted";
@@ -88,7 +88,7 @@ function participantLook(p: Participant, blocked: boolean): { tone: Tone; text: 
       return { tone: "muted", text: p.up ? "not prepared" : "down" };
     case "prepared":
       if (!p.up) return { tone: "side", text: "down, prepared" };
-      return blocked ? { tone: "failure", text: "BLOCKED" } : { tone: "primary", text: "prepared · in doubt" };
+      return blocked ? { tone: "failure", text: "BLOCKED" } : { tone: "primary", text: "in doubt" };
     case "refused":
       return { tone: "failure", text: "voted NO" };
     case "committed":
@@ -103,7 +103,7 @@ function describe(m: TwoPhaseMessage): string {
 }
 
 function statusLine(txn: TwoPhaseState): { text: string; tone: Tone } {
-  if (isBlocked(txn)) return { text: "BLOCKED: in-doubt participants wait for the coordinator", tone: "failure" };
+  if (isBlocked(txn)) return { text: "BLOCKED: in doubt until the coordinator returns", tone: "failure" };
   const result = outcome(txn);
   if (result) return result === "commit" ? { text: "Done: T committed everywhere", tone: "success" } : { text: "Done: T aborted everywhere", tone: "failure" };
   if (!txn.coordinator.up) return { text: "Coordinator down", tone: "failure" };
@@ -202,7 +202,7 @@ export function TwoPhaseCommitSim() {
         </Button>
       </div>
 
-      <p className={cn("mt-3 font-mono text-xs font-medium", TEXT[status.tone])} aria-live="polite">
+      <p className={cn("mt-3 truncate font-mono text-xs font-medium", TEXT[status.tone])} aria-live="polite">
         {status.text}
       </p>
 
@@ -232,13 +232,15 @@ export function TwoPhaseCommitSim() {
           return (
             <li
               key={p.name}
-              className={cn("rounded-lg border px-2 py-1.5 text-xs", CARD[look.tone], (!p.up || blocked) && p.status === "prepared" && "border-dashed")}
+              className={cn("min-w-0 rounded-lg border px-1.5 py-1.5 text-xs", CARD[look.tone], (!p.up || blocked) && p.status === "prepared" && "border-dashed")}
             >
               <p className="flex items-center gap-1.5 text-sm font-medium">
                 <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ backgroundColor: entityColourOf(DEFAULT_PARTICIPANTS, p.name) }} />
                 {p.name}
               </p>
-              <p className={cn("mt-0.5 font-mono text-[0.7rem] leading-4", TEXT[look.tone])}>{look.text}</p>
+              <p title={look.text} className={cn("mt-0.5 truncate font-mono text-[0.7rem] leading-4", TEXT[look.tone])}>
+                {look.text}
+              </p>
               <p className="mt-1 flex items-center gap-2 text-muted-foreground">
                 <span className={cn("flex items-center gap-0.5", p.locks ? "text-flow-side" : "opacity-40")}>
                   <Lock aria-hidden className="size-3" />
@@ -255,17 +257,17 @@ export function TwoPhaseCommitSim() {
         })}
       </ul>
 
-      <p className="mt-2 font-mono text-[0.7rem] text-muted-foreground">
-        rows locked in {locksHeld(txn)} of {txn.participants.length} databases
-        {blocked && <span className="text-flow-failure">: other transactions on those rows wait</span>}
+      <p className="mt-2 truncate font-mono text-[0.7rem] text-muted-foreground">
+        rows locked in {locksHeld(txn)} of {txn.participants.length} DBs
+        {blocked && <span className="text-flow-failure">: other transactions wait</span>}
       </p>
 
-      <ol className="mt-2 min-h-[5.75rem] space-y-0.5 rounded-lg border bg-muted/30 p-2 font-mono text-[0.7rem] leading-5" aria-label="Messages so far">
+      <ol className="mt-2 h-[5.75rem] space-y-0 overflow-hidden rounded-lg border bg-muted/30 px-2 py-1.5 font-mono text-[0.7rem] leading-5" aria-label="Messages so far">
         {shown.length === 0 && <li className="text-muted-foreground">Press Next or Play to send PREPARE.</li>}
         {shown.map((m, i) => {
           const isLatest = firstShown + i >= state.lastMoveFrom;
           return (
-            <li key={firstShown + i} className={cn(TEXT[MESSAGE_TONE[m.kind]], !isLatest && "opacity-55")}>
+            <li key={firstShown + i} title={describe(m)} className={cn("truncate", TEXT[MESSAGE_TONE[m.kind]], !isLatest && "opacity-55")}>
               {describe(m)}
             </li>
           );
@@ -276,7 +278,7 @@ export function TwoPhaseCommitSim() {
       </p>
 
       <Legend
-        className="mt-3"
+        className="mt-2"
         items={[
           { label: "prepare", colour: "var(--flow-primary)", shape: "square" },
           { label: "commit", colour: "var(--flow-success)", shape: "square" },

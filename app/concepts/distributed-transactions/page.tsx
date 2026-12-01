@@ -60,12 +60,20 @@ export const metadata: Metadata = {
   description: concept.tagline,
 };
 
-/** Opens a chapter: a numbered divider the chapter map links to. Each chapter's topics are `Section`s after it. */
+/**
+ * Opens a chapter: a numbered h2 the chapter map links to. Its topics follow as `<Section level={3}>`
+ * (and `<SubHeading level={4}>`), so the heading outline nests chapter → topic.
+ */
 function ChapterHeading({ number, title }: { number: number; title: string }) {
   return (
     <div id={`chapter-${number}`} className="scroll-mt-20 border-t pt-8">
-      <p className="font-mono text-xs font-medium tracking-widest text-flow-primary uppercase">Chapter {number}</p>
-      <p className="mt-1 text-3xl font-semibold tracking-tight text-balance">{title}</p>
+      <h2 className="text-3xl font-semibold tracking-tight text-balance">
+        <span className="mb-1 block font-mono text-xs font-medium tracking-widest text-flow-primary uppercase">
+          Chapter {number}
+        </span>
+        <span className="sr-only">: </span>
+        {title}
+      </h2>
     </div>
   );
 }
@@ -170,7 +178,7 @@ export default function DistributedTransactionsPage() {
 
           <ChapterHeading number={1} title="Understanding distributed transactions" />
 
-          <Section id="what-is-a-transaction" title="What a transaction is">
+          <Section level={3} id="what-is-a-transaction" title="What a transaction is">
             <p>
               A <strong>transaction</strong> is a group of operations that the database treats as one indivisible
               unit: either all of them take effect, or none of them do. “Transfer ₹500 from A to B” is two writes
@@ -186,7 +194,7 @@ export default function DistributedTransactionsPage() {
             <FlowChain label="The transaction boundary" steps={BOUNDARY} />
           </Section>
 
-          <Section id="acid" title="ACID, briefly">
+          <Section level={3} id="acid" title="ACID, briefly">
             <DataTable
               caption="ACID inside one database"
               columns={["Property", "Meaning inside one database", "How the database delivers it"]}
@@ -198,7 +206,7 @@ export default function DistributedTransactionsPage() {
             </Callout>
           </Section>
 
-          <Section id="local-vs-distributed" title="Local vs distributed transactions">
+          <Section level={3} id="local-vs-distributed" title="Local vs distributed transactions">
             <p>
               A <strong>local transaction</strong> touches exactly one resource manager: one database. One process,
               one connection, one commit record. Atomicity is easy because there is a single place where “it
@@ -220,7 +228,7 @@ export default function DistributedTransactionsPage() {
             <Analogy items={TRAVEL_AGENT} />
           </Section>
 
-          <Section id="transactional-annotation" title="Why @Transactional can’t coordinate microservice databases">
+          <Section level={3} id="transactional-annotation" title="Why @Transactional can’t coordinate microservice databases">
             <p>
               <code>@Transactional</code> is not magic glue for “everything this method does”. It asks a{" "}
               <code>PlatformTransactionManager</code> to open a transaction on <strong>one</strong> resource,
@@ -243,7 +251,7 @@ export default function DistributedTransactionsPage() {
             </Callout>
           </Section>
 
-          <Section id="acid-across-services" title="ACID across services: what survives">
+          <Section level={3} id="acid-across-services" title="ACID across services: what survives">
             <DataTable
               caption="What survives of ACID across services"
               columns={["Property", "In a single database", "Across services"]}
@@ -251,7 +259,7 @@ export default function DistributedTransactionsPage() {
             />
           </Section>
 
-          <Section id="eventual-consistency" title="Distributed transactions and eventual consistency">
+          <Section level={3} id="eventual-consistency" title="Distributed transactions and eventual consistency">
             <p>
               Once you give up a single global commit, the system is necessarily <strong>inconsistent for a
               while</strong>: the order exists but payment hasn’t run; payment succeeded but stock isn’t confirmed.{" "}
@@ -271,7 +279,7 @@ export default function DistributedTransactionsPage() {
             </p>
           </Section>
 
-          <Section id="four-failures" title="Four kinds of failure, and why the fourth is the hard one">
+          <Section level={3} id="four-failures" title="Four kinds of failure, and why the fourth is the hard one">
             <p>
               When a call to another service doesn’t come back with success, it can be one of four things, and they
               differ in how much the caller actually knows:
@@ -299,7 +307,7 @@ export default function DistributedTransactionsPage() {
           </div>
 
           <div className="space-y-14 lg:order-1">
-            <Section id="what-2pc-solves" title="What it solves">
+            <Section level={3} id="what-2pc-solves" title="What it solves">
               <p>
                 2PC is a protocol that makes several independent resource managers (<strong>participants</strong>)
                 all commit or all abort a single distributed transaction, coordinated by one{" "}
@@ -312,7 +320,7 @@ export default function DistributedTransactionsPage() {
               <ShowMeButton action={{ type: "preset", preset: "happy" }}>Show me: everyone votes YES</ShowMeButton>
             </Section>
 
-            <Section id="two-phases" title="The two phases">
+            <Section level={3} id="two-phases" title="The two phases">
               <p>
                 <strong>Phase 1: Prepare (voting).</strong> The coordinator asks every participant: <em>“Can you
                 commit transaction T?”</em> Each participant:
@@ -356,7 +364,7 @@ export default function DistributedTransactionsPage() {
               <ShowMeButton action={{ type: "preset", preset: "vote-no" }}>Show me: Payment votes NO</ShowMeButton>
             </Section>
 
-            <Section id="locks-while-prepared" title="Locks and resources held while prepared">
+            <Section level={3} id="locks-while-prepared" title="Locks and resources held while prepared">
               <p>
                 Between voting YES and hearing the decision, a participant is <strong>in doubt</strong>. During that
                 window it holds:
@@ -368,7 +376,7 @@ export default function DistributedTransactionsPage() {
               </p>
             </Section>
 
-            <Section id="blocking-problem" title="Coordinator failure: the blocking problem">
+            <Section level={3} id="blocking-problem" title="Coordinator failure: the blocking problem">
               <p>
                 Every participant has voted YES, and the coordinator crashes before sending (or even logging) the
                 decision. Each participant is in doubt, holding row locks. It can’t commit (did the coordinator hear
@@ -393,11 +401,11 @@ export default function DistributedTransactionsPage() {
                 participants and decide manually. In PostgreSQL:
               </p>
               <CodeBlock language="sql" caption="Settling orphaned prepared transactions in PostgreSQL" code={PG_RECOVERY_SQL} />
-              <SubHeading>Recovery requirements that fall out of this</SubHeading>
+              <SubHeading level={4}>Recovery requirements that fall out of this</SubHeading>
               <BulletList spacing="relaxed" items={RECOVERY_RULES} />
             </Section>
 
-            <Section id="participant-failure" title="Participant failure">
+            <Section level={3} id="participant-failure" title="Participant failure">
               <p>Less dramatic, because the coordinator is still alive to decide:</p>
               <DataTable caption="Participant failure in 2PC" columns={["When the participant fails", "What happens"]} rows={PARTICIPANT_FAILURE_ROWS} />
               <div className="flex flex-wrap gap-2">
@@ -417,7 +425,7 @@ export default function DistributedTransactionsPage() {
         </div>
 
         <div className="max-w-3xl space-y-14">
-          <Section id="why-not-between-microservices" title="Why 2PC is usually wrong between microservices">
+          <Section level={3} id="why-not-between-microservices" title="Why 2PC is usually wrong between microservices">
             <p>
               <strong>Availability multiplies down.</strong> The transaction commits only if <em>every</em>{" "}
               participant and the coordinator are up. Five services each at 99.9% give roughly 99.5% for the whole,
@@ -427,7 +435,7 @@ export default function DistributedTransactionsPage() {
             <IconCards cards={WHY_NOT} />
           </Section>
 
-          <Section id="when-2pc-fits" title="When 2PC is still appropriate">
+          <Section level={3} id="when-2pc-fits" title="When 2PC is still appropriate">
             <IconCards cards={STILL_APPROPRIATE} />
             <Callout tone="side">
               Three-Phase Commit adds a pre-commit round to avoid blocking, but only under timing assumptions real
@@ -436,7 +444,7 @@ export default function DistributedTransactionsPage() {
           </Section>
         </div>
 
-        <Section id="2pc-vs-alternatives" title="2PC vs local transactions vs application-level orchestration">
+        <Section level={3} id="2pc-vs-alternatives" title="2PC vs local transactions vs application-level orchestration">
           <p className="max-w-3xl">
             Ask these questions about the work in front of you. Where the answers land tells you whether it fits in
             one local transaction, needs 2PC, or needs a saga (see the{" "}

@@ -44,7 +44,8 @@ export const CONCEPTS: Concept[] = [
     title: "Distributed Transactions",
     tagline: "Make several services agree on one outcome, and cope when they can’t.",
     area: "Distributed Transactions",
-    tryIt: "Run a two-phase commit, then crash a participant or the coordinator and watch prepared databases block on their locks.",
+    tryIt:
+      "Run a two-phase commit, then crash a participant (abort or recovery) or the coordinator (prepared databases block on their locks).",
     related: ["saga-pattern", "cap-theorem"],
   },
   {

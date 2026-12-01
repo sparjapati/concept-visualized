@@ -245,7 +245,7 @@ function stepRecover(s: TwoPhaseState): TwoPhaseState {
     return {
       ...s,
       participants: withParticipant(s, index, { up: true }),
-      log: [...s.log, msg(p.name, COORDINATOR, "ask", "restarts, finds its prepare record, still in doubt: outcome of T?")],
+      log: [...s.log, msg(p.name, COORDINATOR, "ask", "restarts still prepared: outcome of T?")],
     };
   }
   if (!p.up && p.status === "committed") {
