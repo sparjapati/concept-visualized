@@ -58,7 +58,12 @@ const hostCx = (z: number, h: number) => z * ZONE_W + 20 + h * 40;
 export function ControlPlaneTopology() {
   const frameRef = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<Mode>("request");
-  const player = useStepPlayer(METRIC_STEPS.length - 1, { target: frameRef, initialStep: 0, intervalMs: 1600 });
+  const player = useStepPlayer(METRIC_STEPS.length - 1, {
+    sequence: mode,
+    target: frameRef,
+    initialStep: 0,
+    intervalMs: 1600,
+  });
   const step = mode === "metrics" ? player.step : -1;
   const markerId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const up = `${markerId}-up`;

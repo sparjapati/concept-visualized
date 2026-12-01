@@ -29,7 +29,7 @@ export default function Home() {
           change the inputs, break something, and watch how the system responds.
         </p>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1">
-          <span className="text-xs font-medium">Colour key on every page</span>
+          <span className="text-xs font-medium">The same colours mean the same thing on every page</span>
           <Legend items={COLOUR_KEY} />
         </div>
       </section>

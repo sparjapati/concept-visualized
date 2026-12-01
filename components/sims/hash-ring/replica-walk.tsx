@@ -168,7 +168,7 @@ function WalkStep({
   reached: boolean;
 }) {
   return (
-    <li className={`flex items-center gap-2 transition-opacity ${reached ? "" : "opacity-30"}`}>
+    <li className={`flex items-center gap-2 transition-opacity motion-reduce:transition-none ${reached ? "" : "opacity-30"}`}>
       <span className="w-12 text-muted-foreground">Step {index + 1}</span>
       <span
         aria-hidden

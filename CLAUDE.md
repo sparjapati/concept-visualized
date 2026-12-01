@@ -5,7 +5,7 @@ A static Next.js + shadcn site of interactive system-design concept pages. Each 
 ## Stack and constraints
 
 - Next.js (App Router), static export only: `output: "export"`, `trailingSlash: true`, `images: { unoptimized: true }`. No API routes, no basePath.
-- shadcn/ui components in `components/ui/`, Tailwind, `motion` for animation, `next-themes` for light/dark, Vitest for tests.
+- shadcn/ui components in `components/ui/`, Tailwind, animation via `requestAnimationFrame` (`useSimClock` in `hooks/use-sim-clock.ts`) and CSS transitions (`motion` is installed but not used so far), `next-themes` for light/dark, Vitest for tests.
 - Site URL lives in one place: `lib/site.ts` (`SITE_URL`).
 - Colour tokens (light + dark, in `app/globals.css`): `--flow-success` green = success/happy path, `--flow-failure` red = failure/rollback, `--flow-primary` blue = neutral primary flow, `--flow-side` orange = side path. `--entity-1…6` are categorical identity colours for servers, replicas or services (no success/failure meaning); use `entityColour(i)` / `entityColourOf(names, name)` from `components/viz/palette.ts`, never inline colour constants.
 - Controls must be keyboard-operable and respect `prefers-reduced-motion`.
@@ -23,7 +23,7 @@ A static Next.js + shadcn site of interactive system-design concept pages. Each 
 
 Before building a new visual or page section, reuse what exists; extract a new shared piece only once something is genuinely generic.
 
-- `components/concept/` (page content): `ConceptPage` (title, tagline, related links), `Section` (anchor-linked h2), `Analogy`, `DecisionTable`, `CheckMatrix` (criteria × options ticks), `Callout`, `InfoCard` + `InfoCardGrid`, `PitfallList` (common mistakes), `ProsCons` (strengths vs weaknesses side by side), `DataTable` (plain reference table: headers plus rows of cells), `Takeaways`, `TermList`, `CodeBlock`.
+- `components/concept/` (page content): `ConceptPage` (title, tagline, related links), `Section` (anchor-linked h2), `SubHeading` (h3 inside a section), `BulletList` (plain bullets; `spacing` tight for short points such as inside `ProsCons`, relaxed for sentence-length points in prose), `Analogy`, `DecisionTable`, `CheckMatrix` (criteria × options ticks), `Callout`, `InfoCard` + `InfoCardGrid`, `PitfallList` (common mistakes), `ProsCons` (strengths vs weaknesses side by side), `DataTable` (plain reference table: headers plus rows of cells), `Takeaways`, `TermList`, `CodeBlock`.
 - `components/viz/` (interactive visuals): `SimFrame` (card with label, meta, controls area, footnote), `Legend`, `ShareBar`, `createSimStore` (one sim's reducer shared by the visual and the prose; gives `Provider`, `useSim` and a pre-wired `ShowMe` button), `ShowMeButton`, `useStepPlayer` + `StepPlayer` (prev / next / play / reset for sequenced explanations), `FlowChain` (boxes joined by arrows, e.g. the hops a request takes), `StickySim` (keeps a page's main sim beside the prose from `lg` up, capped at the viewport height and scrolling inside if taller, so its controls stay reachable), `polar.ts` (circular SVG geometry), `palette.ts`.
 - `components/ui/slider-value.ts`: `singleValue(v)` reads a single-thumb `Slider` callback value (scalar or array); the Slider renders one thumb for a scalar `value`/`defaultValue`, so pass a plain number rather than `[n]` for single sliders.
 - `hooks/`: `useSimClock` (rAF tick that pauses when hidden or off-screen), `useReducedMotion`.

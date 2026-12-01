@@ -18,6 +18,14 @@ export const TOKEN = tokenBucket({ capacity: LIMIT, refillPerSec: REFILL_PER_SEC
 export const FIXED = fixedWindow({ limit: LIMIT, windowMs: WINDOW_MS });
 export const SLIDING = slidingWindowCounter({ limit: LIMIT, windowMs: WINDOW_MS });
 
+/** Capacity in the control-loop timelines (probabilistic drop), in requests/sec. */
+export const CONTROL_LOOP_CAPACITY = 1000;
+/**
+ * Requests/sec per second in the "traffic spike" timeline: a modest spike (+25% over capacity),
+ * so only "a small amount of excess traffic" passes before the new policy arrives.
+ */
+export const SPIKE_TRAFFIC = [800, 800, 800, 1250, 1250, 1250, 800, 800];
+
 export const LANE_KEYS = ["token", "fixed", "sliding"] as const;
 export type LaneKey = (typeof LANE_KEYS)[number];
 

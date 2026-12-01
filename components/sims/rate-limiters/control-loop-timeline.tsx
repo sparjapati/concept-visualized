@@ -5,8 +5,7 @@ import { Legend } from "@/components/viz/legend";
 import { SimFrame } from "@/components/viz/sim-frame";
 import { StepPlayer, useStepPlayer } from "@/components/viz/step-player";
 import { dropRatio, simulateControlLoop, type ControlSecond } from "@/lib/sim/probabilistic-drop";
-
-const CAPACITY = 1000;
+import { CONTROL_LOOP_CAPACITY as CAPACITY, SPIKE_TRAFFIC } from "./state";
 
 type Scenario = {
   label: string;
@@ -21,11 +20,11 @@ const SCENARIOS = {
   spike: {
     label: "A traffic spike",
     intro: "Traffic is steady at 800 RPS, under the 1,000 RPS capacity, so the policy in force is drop 0%.",
-    seconds: simulateControlLoop({ traffic: [800, 800, 800, 1500, 1500, 1500, 800, 800], capacity: CAPACITY }),
+    seconds: simulateControlLoop({ traffic: SPIKE_TRAFFIC, capacity: CAPACITY }),
     notes: {
-      3: "The spike reaches the proxies before any new policy does: they still apply drop 0%, so 500 RPS over capacity get through.",
-      4: "One reporting interval later, the controller has seen the spike and pushed drop 33.3% (500 / 1,500): traffic is back at capacity.",
-      6: "Traffic falls back, but the proxies hold the old drop 33.3% until the next update, so some requests that were within capacity are rejected.",
+      3: "The spike reaches the proxies before any new policy does: they still apply drop 0%, so 250 RPS over capacity get through.",
+      4: "One reporting interval later, the controller has seen the spike and pushed drop 20% (250 / 1,250): traffic is back at capacity.",
+      6: "Traffic falls back, but the proxies hold the old drop 20% until the next update, so some requests that were within capacity are rejected.",
       7: "The next update arrives: drop 0% again.",
     },
     summary:

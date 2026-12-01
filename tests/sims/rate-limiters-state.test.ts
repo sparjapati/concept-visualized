@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { simulateControlLoop } from "@/lib/sim/probabilistic-drop";
 import {
+  CONTROL_LOOP_CAPACITY,
+  SPIKE_TRAFFIC,
   BURST_SIZE,
   LIMIT,
   MAX_TICK_MS,
@@ -166,5 +169,17 @@ describe("idle detection (stop the clock when nothing is moving)", () => {
     expect(isLeakyActive(s)).toBe(true);
     for (let i = 0; i < 200; i++) s = leakyReducer(s, { type: "tick", dtMs: MAX_TICK_MS });
     expect(isLeakyActive(s)).toBe(false);
+  });
+});
+
+describe("control-loop spike scenario", () => {
+  it("lets only a small excess through before the new policy arrives, then drops 20%", () => {
+    const r = simulateControlLoop({ traffic: SPIKE_TRAFFIC, capacity: CONTROL_LOOP_CAPACITY });
+    const firstSpike = r.find((s) => s.incoming > CONTROL_LOOP_CAPACITY)!;
+    expect(firstSpike.ratio).toBe(0);
+    expect(firstSpike.overCapacity).toBe(250);
+    expect(firstSpike.overCapacity / CONTROL_LOOP_CAPACITY).toBeLessThanOrEqual(0.25);
+    expect(r[firstSpike.second + 1].ratio).toBeCloseTo(0.2, 10);
+    expect(r[firstSpike.second + 1].admitted).toBeCloseTo(CONTROL_LOOP_CAPACITY, 6);
   });
 });

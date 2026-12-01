@@ -37,7 +37,7 @@ export const CONCEPTS: Concept[] = [
     tagline: "A distributed transaction as local steps with compensations on failure.",
     area: "Distributed Transactions",
     tryIt: "Fail a checkout step and watch compensations undo the earlier ones, orchestrated or choreographed.",
-    related: [],
+    related: ["cap-theorem"],
   },
   {
     slug: "cap-theorem",

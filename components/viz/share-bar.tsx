@@ -7,7 +7,7 @@ export function ShareBar({ segments, total }: { segments: ShareSegment[]; total:
       {segments.map((s) => (
         <div
           key={s.id}
-          className="h-full transition-[width] duration-500 ease-out"
+          className="h-full transition-[width] duration-500 ease-out motion-reduce:transition-none"
           style={{ width: `${total > 0 ? (s.value / total) * 100 : 0}%`, backgroundColor: s.colour }}
         />
       ))}
