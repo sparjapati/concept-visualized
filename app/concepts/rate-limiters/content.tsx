@@ -1,5 +1,30 @@
 /** Text and data for the rate limiters page, kept apart from its layout in page.tsx. */
-import { Cylinder, Gauge, Network, Scale, ShieldCheck, Timer, Unplug, User, Server, Split } from "lucide-react";
+import {
+  Activity,
+  Ban,
+  Calculator,
+  ChartLine,
+  Check,
+  Cpu,
+  Cylinder,
+  FileCog,
+  Gauge,
+  History,
+  Inbox,
+  Layers,
+  Network,
+  Percent,
+  Radio,
+  Scale,
+  Server,
+  ShieldCheck,
+  Split,
+  Timer,
+  Unplug,
+  Upload,
+  User,
+  Zap,
+} from "lucide-react";
 import type { AnalogyItem } from "@/components/concept/analogy";
 import type { DecisionRow } from "@/components/concept/decision-table";
 import type { FlowStep } from "@/components/viz/flow-chain";
@@ -175,3 +200,219 @@ export const WITHOUT_HOP: FlowStep[] = [
 export const HOP_COSTS = ["Request latency", "Network traffic", "CPU usage"];
 
 export const REDIS_OPERATIONS = ["Sharding", "Replication", "Failover", "Monitoring", "Capacity planning", "Scaling"];
+
+// ── Uber's control-plane design ──────────────────────────────────────────────
+
+export const DATA_PLANE_NEEDS = ["Extremely fast", "No remote dependency", "No Redis", "No centralized coordination"];
+
+export const CONTROL_PLANE_JOBS = ["Collecting traffic metrics", "Computing rate limits", "Distributing updated policies"];
+
+export const PROXY_JOBS = ["Count requests.", "Apply the current rate limiting policy.", "Report traffic statistics periodically."];
+
+export const ZONE_A_HOSTS = [
+  { name: "Host A", rps: 120 },
+  { name: "Host B", rps: 180 },
+  { name: "Host C", rps: 100 },
+];
+
+export const ZONE_TOTALS = [
+  { name: "Zone A", rps: 400 },
+  { name: "Zone B", rps: 700 },
+  { name: "Zone C", rps: 300 },
+];
+
+export const DROP_EXAMPLE: FlowStep[] = [
+  { label: "Incoming", detail: "100 requests", icon: Inbox },
+  { label: "Reject 17", icon: Ban, tone: "failure" },
+  { label: "Allow 83", icon: Check, tone: "success" },
+];
+
+export const WHY_PROBABILISTIC = [
+  "No synchronization between proxies.",
+  "No distributed counters.",
+  "No global locks.",
+  "Extremely scalable.",
+  "Constant-time decision for every request.",
+];
+
+export const TOKEN_BUCKET_SYNC = [
+  "Token refill rates must be synchronized.",
+  "Configuration must be pushed continuously.",
+  "Distributed coordination becomes more complicated.",
+];
+
+export const SINGLE_POLICY: FlowStep[] = [
+  { label: "Single policy", icon: Radio, tone: "side" },
+  { label: "Drop percentage", icon: Percent, tone: "primary" },
+];
+
+export const METRIC_FLOW: FlowStep[] = [
+  { label: "Proxy", icon: Network },
+  { label: "Traffic statistics", icon: Activity, tone: "primary" },
+  { label: "Zone aggregator", icon: Layers, tone: "primary" },
+  { label: "Global controller", icon: Cpu, tone: "primary" },
+  { label: "Updated drop ratio", icon: Percent, tone: "side" },
+  { label: "Zone aggregator", icon: Layers, tone: "side" },
+  { label: "Proxy", icon: Network, tone: "side" },
+];
+
+export const SPIKE_FLOW: FlowStep[] = [
+  { label: "Traffic spike", icon: Zap, tone: "failure" },
+  { label: "Proxy", icon: Network },
+  { label: "Aggregator", icon: Layers },
+  { label: "Controller", icon: Cpu },
+  { label: "Updated policy", icon: Percent, tone: "side" },
+  { label: "Proxies", icon: Network, tone: "side" },
+];
+
+export const FAILURE_BEHAVIOUR = [
+  "Existing policies continue to be used.",
+  "No new policies are distributed.",
+  "The system fails open instead of blocking all traffic.",
+];
+
+export const MANUAL_CONFIG = `
+caller: pricing-service
+target: maps-service
+limit: 5000 RPS`;
+
+export const CONFIGURATOR: FlowStep[] = [
+  { label: "Collect historical traffic", icon: History },
+  { label: "Analyze usage patterns", icon: ChartLine },
+  { label: "Compute safe rate limits", icon: Calculator },
+  { label: "Generate updated configurations", icon: FileCog },
+  { label: "Push them to controllers", icon: Upload, tone: "side" },
+];
+
+export const ADVANTAGES = [
+  "No Redis dependency in the request path.",
+  "Extremely low request latency.",
+  "Horizontally scalable.",
+  "No centralized request bottleneck.",
+  "Simple local decision making.",
+  "Global visibility through aggregated metrics.",
+  "Automatic policy updates.",
+  "Easy integration with service mesh proxies.",
+];
+
+export const LIMITATIONS = [
+  "Decisions are eventually consistent.",
+  "Sudden spikes are handled with a small delay.",
+  "Accuracy depends on metric reporting frequency.",
+  "Random dropping may reject some otherwise acceptable requests.",
+  "Requires a control plane infrastructure.",
+];
+
+export const TRADITIONAL_PATH: FlowStep[] = [
+  { label: "Request", icon: User },
+  { label: "Redis", icon: Cylinder, tone: "side" },
+  { label: "Decision", icon: Split },
+  { label: "Application", icon: Server },
+];
+
+export const UBER_REQUEST_PATH: FlowStep[] = [
+  { label: "Request", icon: User },
+  { label: "Local decision", icon: Split, tone: "success" },
+  { label: "Application", icon: Server },
+];
+
+export const UBER_BACKGROUND: FlowStep[] = [
+  { label: "Collect metrics", icon: Activity, tone: "primary" },
+  { label: "Global controller", icon: Cpu, tone: "primary" },
+  { label: "Compute policy", icon: Calculator, tone: "primary" },
+  { label: "Distribute policy", icon: Upload, tone: "side" },
+];
+
+export const TRAD = "Traditional Redis limiter";
+export const UBER = "Uber’s architecture";
+
+export const ARCHITECTURE_ROWS: DecisionRow[] = [
+  {
+    question: "Can every request afford a round trip to a shared store?",
+    answers: {
+      [TRAD]: "Yes: a per-request Redis lookup",
+      [UBER]: "No: a local decision, with no network call",
+    },
+    examples: {
+      [TRAD]: "A B2B API limiting each customer to 100 requests a minute, where a Redis round trip is small next to the request itself",
+      [UBER]: "A pricing service calling a maps service inside a large service mesh, on a tight latency budget",
+    },
+  },
+  {
+    question: "How much latency can the limiter add?",
+    answers: {
+      [TRAD]: "Some: high latency, from the extra hop",
+      [UBER]: "Almost none: very low latency",
+    },
+    examples: {
+      [TRAD]: "A report-export endpoint that takes seconds anyway",
+      [UBER]: "One user action that fans out into dozens of internal calls, each of which would pay the limiter’s cost again",
+    },
+  },
+  {
+    question: "Can one shared component absorb an update for every request?",
+    answers: {
+      [TRAD]: "It must: every request updates Redis, so Redis is the bottleneck",
+      [UBER]: "It can’t: only aggregated metrics are shared, so there is no centralized bottleneck",
+    },
+    examples: {
+      [TRAD]: "A few thousand requests a second, which one Redis cluster handles comfortably",
+      [UBER]: "500 million requests a second, which would mean 500 million Redis counter updates a second",
+    },
+  },
+  {
+    question: "Must the count be exact at every moment?",
+    answers: {
+      [TRAD]: "Yes: strongly consistent counters",
+      [UBER]: "No: eventually consistent metrics are enough",
+    },
+    examples: {
+      [TRAD]: "A paid plan that must block at exactly 10,000 calls a day",
+      [UBER]: "Shedding excess load to protect a downstream service, where running a little over for a second is fine",
+    },
+  },
+  {
+    question: "What infrastructure are you prepared to run?",
+    answers: {
+      [TRAD]: "Redis clusters, with their operational overhead",
+      [UBER]: "A lightweight data plane, plus a control plane behind it",
+    },
+    examples: {
+      [TRAD]: "A small team that already operates Redis for caching",
+      [UBER]: "A company that already runs a service mesh proxy on every host",
+    },
+  },
+  {
+    question: "How far must it scale?",
+    answers: {
+      [TRAD]: "Only so far: it is difficult to scale",
+      [UBER]: "Hyperscale: it is designed for it",
+    },
+    examples: {
+      [TRAD]: "One product’s public API",
+      [UBER]: "Every service-to-service call across a company’s zones, at hundreds of millions of requests a second",
+    },
+  },
+];
+
+export const SUMMARY: React.ReactNode[] = [
+  <>
+    Uber’s distributed rate limiter replaces <strong>centralized request coordination</strong> with a{" "}
+    <strong>control-plane architecture</strong>.
+  </>,
+  <>
+    Instead of querying Redis for every request, each proxy makes a <strong>local decision</strong> using the latest
+    policy the controller distributed.
+  </>,
+  <>
+    Traffic statistics are <strong>periodically aggregated</strong> to compute new global policies, which are then
+    propagated back to the proxies.
+  </>,
+  <>
+    That cuts request latency, removes centralized bottlenecks, and scales to{" "}
+    <strong>hundreds of millions of requests per second</strong> while still enforcing global rate limits.
+  </>,
+  <>
+    The price: decisions are <strong>eventually consistent</strong>, so a sudden spike is reined in after a small delay.
+  </>,
+];
