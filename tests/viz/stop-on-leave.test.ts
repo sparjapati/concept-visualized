@@ -4,6 +4,7 @@ import {
   decideOnPresence,
   forgetSim,
   isAway,
+  nextPresence,
   type LeaveState,
   type Presence,
 } from "@/lib/stop-on-leave";
@@ -96,5 +97,42 @@ describe("forgetSim", () => {
   it("returns the same state when the sim was not interrupted", () => {
     const s: LeaveState = { away: true, interrupted: ["b"] };
     expect(forgetSim(s, "a")).toBe(s);
+  });
+});
+
+describe("nextPresence", () => {
+  const fold = (start: Presence, steps: [Parameters<typeof nextPresence>[1], boolean][]) =>
+    steps.reduce<Presence[]>((seen, [event, hasFocus]) => [...seen, nextPresence(seen[seen.length - 1], event, hasFocus)], [start]);
+
+  it("tracks a tab switch that blurs first: blur, hidden, visible, focus", () => {
+    const seen = fold(HERE, [
+      [{ type: "blur" }, false],
+      [{ type: "visibility", hidden: true }, false],
+      [{ type: "visibility", hidden: false }, false],
+      [{ type: "focus" }, true],
+    ]);
+    expect(seen.map(isAway)).toEqual([false, true, true, true, false]);
+    expect(seen[4]).toEqual(HERE);
+  });
+
+  it("tracks a tab switch that hides first: hidden, blur, focus, visible", () => {
+    const seen = fold(HERE, [
+      [{ type: "visibility", hidden: true }, true],
+      [{ type: "blur" }, false],
+      [{ type: "focus" }, true],
+      [{ type: "visibility", hidden: false }, true],
+    ]);
+    // Focus while still hidden is not a return; only becoming visible again completes it.
+    expect(seen.map(isAway)).toEqual([false, true, true, true, false]);
+  });
+
+  it("counts a tab that becomes visible with focus as back even without a focus event", () => {
+    const away: Presence = { hidden: true, focused: false };
+    expect(nextPresence(away, { type: "visibility", hidden: false }, true)).toEqual(HERE);
+  });
+
+  it("stays away when the tab becomes visible but the page has no focus", () => {
+    const away: Presence = { hidden: true, focused: false };
+    expect(nextPresence(away, { type: "visibility", hidden: false }, false)).toEqual(OTHER_APP);
   });
 });

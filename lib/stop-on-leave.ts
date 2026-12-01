@@ -22,6 +22,23 @@ export type LeaveDecision = {
   settle: string[];
 };
 
+export type PresenceEvent = { type: "visibility"; hidden: boolean } | { type: "blur" } | { type: "focus" };
+
+/**
+ * Folds one browser event into the reader's presence. `hasFocus` is `document.hasFocus()` at the
+ * time: a tab that becomes visible with focus counts as back without waiting for a `focus` event.
+ */
+export function nextPresence(prev: Presence, event: PresenceEvent, hasFocus: boolean): Presence {
+  switch (event.type) {
+    case "visibility":
+      return { hidden: event.hidden, focused: prev.focused || (!event.hidden && hasFocus) };
+    case "blur":
+      return { ...prev, focused: false };
+    case "focus":
+      return { ...prev, focused: true };
+  }
+}
+
 /** Away once the tab is hidden or the window has lost focus; back only when both hold again. */
 export function isAway(presence: Presence): boolean {
   return presence.hidden || !presence.focused;

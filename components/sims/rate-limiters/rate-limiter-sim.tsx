@@ -133,10 +133,10 @@ export function RateLimiterSim() {
             aria-label={state.running ? "Pause time" : "Resume time"}
             onClick={() => dispatch({ type: "setRunning", on: !state.running })}
           >
-            {state.running ? <Pause /> : <Play />}
+            {state.running ? <Pause aria-hidden /> : <Play aria-hidden />}
           </Button>
           <Button variant="ghost" size="icon-sm" aria-label="Reset" onClick={() => dispatch({ type: "reset" })}>
-            <RotateCcw />
+            <RotateCcw aria-hidden />
           </Button>
         </span>
       </div>
@@ -149,7 +149,7 @@ export function RateLimiterSim() {
       label="Three limiters, one stream"
       meta={`${LIMIT} per ${WINDOW_S} s each`}
       controls={controls}
-      footnote={`Each timeline shows the last ${VIEW_MS / 1000} s, ending now at the right; dashed lines are window boundaries. The bucket holds ${LIMIT} tokens and refills ${REFILL_PER_SEC}/s. Time stops when nothing is moving or the sim is off-screen; leaving the tab or app pauses it and turns the stream off.`}
+      footnote={`Each timeline shows the last ${VIEW_MS / 1000} s, ending now at the right; dashed lines are window boundaries. The bucket holds ${LIMIT} tokens and refills ${REFILL_PER_SEC}/s. Time stops when nothing is moving or the sim is off-screen; leaving the tab or app pauses it and turns the stream off, until you start it again or, with “Resume simulations when I come back” on in settings, until you return.`}
     >
       <div className="mt-3 space-y-2">
         <Lane

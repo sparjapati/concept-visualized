@@ -2,7 +2,14 @@
 
 import { useEffect, useId, useLayoutEffect, useRef } from "react";
 import { resumeSetting } from "@/lib/resume-setting";
-import { INITIAL_LEAVE_STATE, decideOnPresence, forgetSim, type Presence } from "@/lib/stop-on-leave";
+import {
+  INITIAL_LEAVE_STATE,
+  decideOnPresence,
+  forgetSim,
+  nextPresence,
+  type Presence,
+  type PresenceEvent,
+} from "@/lib/stop-on-leave";
 
 export type StopOnLeave = {
   /** Whether the sim is animating right now (playing, streaming, mid-transition). */
@@ -39,20 +46,14 @@ function evaluate() {
 }
 
 function attach() {
-  presence = { hidden: document.hidden, focused: true };
-  const onVisibility = () => {
-    // Coming back to a tab normally also fires `focus`, but don't rely on it when the page has focus.
-    presence = { hidden: document.hidden, focused: presence.focused || (!document.hidden && document.hasFocus()) };
+  presence = { hidden: document.hidden, focused: document.hasFocus() };
+  const apply = (event: PresenceEvent) => {
+    presence = nextPresence(presence, event, document.hasFocus());
     evaluate();
   };
-  const onBlur = () => {
-    presence = { ...presence, focused: false };
-    evaluate();
-  };
-  const onFocus = () => {
-    presence = { ...presence, focused: true };
-    evaluate();
-  };
+  const onVisibility = () => apply({ type: "visibility", hidden: document.hidden });
+  const onBlur = () => apply({ type: "blur" });
+  const onFocus = () => apply({ type: "focus" });
   document.addEventListener("visibilitychange", onVisibility);
   window.addEventListener("blur", onBlur);
   window.addEventListener("focus", onFocus);

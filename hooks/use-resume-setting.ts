@@ -1,14 +1,17 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { resumeSetting } from "@/lib/resume-setting";
+import { createResumeSetting, resumeSetting } from "@/lib/resume-setting";
 
 let listeningToOtherTabs = false;
 
 function subscribe(onChange: () => void) {
   if (!listeningToOtherTabs) {
     listeningToOtherTabs = true;
-    window.addEventListener("storage", () => resumeSetting.reload());
+    window.addEventListener("storage", (e) => {
+      // `key` is null when another tab cleared all of storage, which can include this setting.
+      if (e.key === null || e.key === createResumeSetting.KEY) resumeSetting.reload();
+    });
   }
   return resumeSetting.subscribe(onChange);
 }

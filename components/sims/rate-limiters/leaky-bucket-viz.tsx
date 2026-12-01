@@ -68,7 +68,7 @@ export function LeakyBucketViz() {
           aria-label={state.running ? "Pause time" : "Resume time"}
           onClick={() => dispatch({ type: "setRunning", on: !state.running })}
         >
-          {state.running ? <Pause /> : <Play />}
+          {state.running ? <Pause aria-hidden /> : <Play aria-hidden />}
         </Button>
         <Button variant="ghost" size="sm" onClick={() => dispatch({ type: "reset" })}>
           <RotateCcw aria-hidden />
