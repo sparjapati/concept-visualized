@@ -129,3 +129,11 @@ export function lostWrites(lineage: Lineage, winner: Versioned | null, overwritt
   const seen = new Set(lineage[winner.ts] ?? []);
   return overwritten.filter((v) => !seen.has(v.ts));
 }
+
+/**
+ * True when the replicas `at` can reach hold different versions, e.g. after links come back
+ * without a heal. A write there would copy one value over the others, converging them silently.
+ */
+export function componentDiverged(c: Cluster, at: number): boolean {
+  return new Set(reachable(c, at).map((i) => c.data[i]?.ts ?? 0)).size > 1;
+}

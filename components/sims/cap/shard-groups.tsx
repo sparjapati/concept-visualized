@@ -50,13 +50,13 @@ export function ShardGroups() {
               <span className="flex items-center gap-1 font-mono text-xs">
                 {replicas.map((r, i) => (
                   <span key={r} className="flex items-center gap-1">
-                    {hit && i === 1 && <span aria-hidden className="h-4 border-l-2 border-dashed border-flow-failure" />}
+                    {hit && i > 0 && <span aria-hidden className="h-4 border-l-2 border-dashed border-flow-failure" />}
                     <span className="rounded border px-1.5 py-0.5">{r}</span>
                   </span>
                 ))}
               </span>
               <span className={cn("ml-auto text-xs", hit ? "text-flow-failure" : "text-flow-success")}>
-                {hit ? `CP stall: shard ${s}’s keys refuse writes` : "serving normally"}
+                {hit ? `CP stall: no replica reaches a quorum, so shard ${s}’s keys refuse writes` : "serving normally"}
               </span>
             </li>
           );

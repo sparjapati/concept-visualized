@@ -6,7 +6,7 @@ const RUNGS = [
   {
     name: "Causal",
     detail: "causally-related operations are seen in order by everyone",
-    note: "the ceiling for staying available",
+    note: "essentially the strongest that stays available",
   },
   { name: "Session guarantees", detail: "per-client promises: read-your-writes, monotonic reads, consistent prefix" },
   { name: "Eventual", detail: "replicas converge, with no bound and no ordering promise" },
@@ -25,7 +25,7 @@ export function ConsistencyLadder() {
             {rung.name === "Causal" && (
               <p className="my-2 flex items-center gap-2 text-xs text-flow-side">
                 <span aria-hidden className="h-px flex-1 border-t border-dashed border-flow-side" />
-                above: unavailable during a partition · from here down: can stay available
+                above: can’t stay available during a partition · causal is essentially the ceiling
                 <span aria-hidden className="h-px flex-1 border-t border-dashed border-flow-side" />
               </p>
             )}

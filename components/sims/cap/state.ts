@@ -1,5 +1,6 @@
 import {
   QUORUM,
+  componentDiverged,
   createCluster,
   heal,
   lostWrites,
@@ -25,6 +26,8 @@ export const replicaName = (i: number) => `R${i + 1}`;
 export type CapEvent =
   | { kind: "write"; at: number; value: string; outcome: "ok"; appliedTo: number[] }
   | { kind: "write"; at: number; value: string; outcome: "refused"; reachableCount: number }
+  /** The writer can reach replicas that still disagree (links restored, no heal yet): only Heal may converge them. */
+  | { kind: "write"; at: number; value: string; outcome: "needs-heal" }
   | { kind: "read"; at: number; outcome: "ok" | "stale"; value: Versioned | null }
   | { kind: "read"; at: number; outcome: "refused"; reachableCount: number }
   /** `replaced`: older values the winner had already superseded. `lost`: writes the winner never saw. */
@@ -85,6 +88,9 @@ export function capReducer(state: CapSimState, action: CapSimAction): CapSimStat
       return { ...state, cluster: { ...cluster, cut: [...SPLIT_CUTS] }, last: null };
     case "write": {
       const value = `v${state.nextValue}`;
+      if (componentDiverged(cluster, action.at)) {
+        return { ...state, last: { kind: "write", at: action.at, value, outcome: "needs-heal" } };
+      }
       const { cluster: next, result } = write(cluster, action.at, value);
       if (!result.ok) {
         return { ...state, last: { kind: "write", at: action.at, value, outcome: "refused", reachableCount: result.reachableCount } };
@@ -130,15 +136,24 @@ const describeValue = (v: Versioned) => `${v.value} (ts ${v.ts})`;
 export function describeEvent(event: CapEvent): { tone: EventTone; badge: string; text: string } {
   switch (event.kind) {
     case "write":
-      return event.outcome === "ok"
-        ? { tone: "success", badge: "ok", text: `${replicaName(event.at)} wrote ${event.value} to ${event.appliedTo.map(replicaName).join(", ")}` }
-        : { tone: "failure", badge: refusedBadge(event.reachableCount), text: `${replicaName(event.at)} would not write ${event.value}` };
+      switch (event.outcome) {
+        case "ok":
+          return { tone: "success", badge: "ok", text: `${replicaName(event.at)} wrote ${event.value} to ${event.appliedTo.map(replicaName).join(", ")}` };
+        case "refused":
+          return { tone: "failure", badge: refusedBadge(event.reachableCount), text: `${replicaName(event.at)} would not write ${event.value}` };
+        case "needs-heal":
+          return {
+            tone: "failure",
+            badge: "refused: replicas disagree, heal first",
+            text: `${replicaName(event.at)} can reach replicas holding different values; reconnecting doesn’t copy data, so press Heal before writing ${event.value}`,
+          };
+      }
     case "read": {
       const who = replicaName(event.at);
       if (event.outcome === "refused") return { tone: "failure", badge: refusedBadge(event.reachableCount), text: `${who} would not answer` };
       const what = event.value ? `${who} answered ${describeValue(event.value)}` : `${who} answered: no value yet`;
       return event.outcome === "stale"
-        ? { tone: "side", badge: "stale read", text: `${what}; a newer value exists on the other side` }
+        ? { tone: "side", badge: "stale read", text: `${what}; a newer value exists on another replica` }
         : { tone: "success", badge: "ok", text: what };
     }
     case "heal": {

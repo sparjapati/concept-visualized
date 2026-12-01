@@ -84,6 +84,27 @@ describe("capReducer", () => {
     expect(cp.last).toMatchObject({ kind: "heal", replaced: [{ value: "v1" }], lost: [] });
   });
 
+  it("after re-linking a diverged split, a write is refused until heal, so nothing converges silently", () => {
+    const relinked = run(initialCapSimState(), { type: "preset", preset: "ap-split" }, { type: "toggleLink", a: 1, b: 2 });
+    for (const at of [0, 3]) {
+      const s = capReducer(relinked, { type: "write", at });
+      expect(s.last).toEqual({ kind: "write", at, value: "v4", outcome: "needs-heal" });
+      expect(s.cluster).toBe(relinked.cluster);
+      expect(s.nextValue).toBe(4);
+    }
+    // Heal still reports v2 lost, then writes work again.
+    const healed = run(relinked, { type: "write", at: 0 }, { type: "heal" });
+    expect(healed.last).toMatchObject({ kind: "heal", lost: [{ value: "v2" }] });
+    expect(run(healed, { type: "write", at: 0 }).last).toMatchObject({ outcome: "ok", value: "v4" });
+    // Restoring every link by hand behaves the same.
+    const allBack = run(initialCapSimState(), { type: "preset", preset: "ap-split" }, ...SPLIT_CUTS.map((k) => {
+      const [a, b] = k.split("-").map(Number);
+      return { type: "toggleLink", a, b } as CapSimAction;
+    }));
+    expect(allBack.cluster.cut).toEqual([]);
+    expect(capReducer(allBack, { type: "write", at: 2 }).last).toMatchObject({ outcome: "needs-heal" });
+  });
+
   it("presets set up the scenarios the prose describes", () => {
     const cp = run(initialCapSimState(), { type: "preset", preset: "cp-split" });
     expect(cp.cluster.mode).toBe("CP");
@@ -117,7 +138,12 @@ describe("describeEvent", () => {
     expect(describeEvent({ kind: "read", at: 1, outcome: "stale", value: { value: "v1", ts: 1, writtenAt: 0 } })).toEqual({
       tone: "side",
       badge: "stale read",
-      text: "R2 answered v1 (ts 1); a newer value exists on the other side",
+      text: "R2 answered v1 (ts 1); a newer value exists on another replica",
+    });
+    expect(describeEvent({ kind: "write", at: 0, value: "v4", outcome: "needs-heal" })).toEqual({
+      tone: "failure",
+      badge: "refused: replicas disagree, heal first",
+      text: "R1 can reach replicas holding different values; reconnecting doesn’t copy data, so press Heal before writing v4",
     });
     expect(describeEvent({ kind: "read", at: 4, outcome: "ok", value: null })).toMatchObject({ badge: "ok", text: "R5 answered: no value yet" });
     expect(describeEvent({ kind: "read", at: 0, outcome: "refused", reachableCount: 1 }).badge).toBe(

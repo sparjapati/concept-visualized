@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   QUORUM,
   createCluster,
+  componentDiverged,
   diverged,
   hasQuorum,
   heal,
@@ -199,5 +200,21 @@ describe("cap-cluster: quorum, divergence and lineage", () => {
     const { cluster, overwritten } = heal(c);
     expect(overwritten.map((v) => v.value)).toEqual(["a"]);
     expect(lostWrites(lineage, cluster.data[0], overwritten)).toEqual([]);
+  });
+
+  it("componentDiverged only looks at the replicas a write from `at` would reach", () => {
+    let c = write(createCluster("AP"), 0, "a").cluster;
+    c = partition(c);
+    c = write(c, 0, "x").cluster;
+    c = write(c, 3, "y").cluster;
+    // Still split: each side agrees internally.
+    expect(componentDiverged(c, 0)).toBe(false);
+    expect(componentDiverged(c, 4)).toBe(false);
+    // One cross link restored: the merged component holds x and y.
+    const relinked = toggleLink(c, 1, 2);
+    expect(componentDiverged(relinked, 0)).toBe(true);
+    expect(componentDiverged(relinked, 4)).toBe(true);
+    expect(componentDiverged(heal(c).cluster, 0)).toBe(false);
+    expect(componentDiverged(createCluster("CP"), 2)).toBe(false);
   });
 });
