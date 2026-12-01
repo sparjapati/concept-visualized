@@ -93,3 +93,39 @@ export function heal(c: Cluster): { cluster: Cluster; overwritten: Versioned[] }
   const data = c.data.map(() => winner);
   return { cluster: { ...c, data, cut: [] }, overwritten };
 }
+
+/** True when `at` can reach a majority of the cluster (itself included). */
+export function hasQuorum(c: Cluster, at: number): boolean {
+  return reachable(c, at).length >= QUORUM(c.size);
+}
+
+/** True when replicas hold different versions. Restoring links does not change this; only `heal` converges. */
+export function diverged(c: Cluster): boolean {
+  return new Set(c.data.map((d) => d?.ts ?? 0)).size > 1;
+}
+
+/**
+ * For each version (by ts), the versions its writer deliberately replaced: everything the writer's
+ * side held at the time, plus what those had replaced. A version outside the winner's lineage was
+ * written without the winner ever seeing it, so overwriting it on heal loses a write.
+ */
+export type Lineage = Record<number, number[]>;
+
+/** Lineage after a successful `write(before, at, …)`, which creates version ts `before.clock + 1`. */
+export function recordWrite(lineage: Lineage, before: Cluster, at: number): Lineage {
+  const seen = new Set<number>();
+  for (const i of reachable(before, at)) {
+    const held = before.data[i];
+    if (!held) continue;
+    seen.add(held.ts);
+    for (const ancestor of lineage[held.ts] ?? []) seen.add(ancestor);
+  }
+  return { ...lineage, [before.clock + 1]: [...seen].sort((a, b) => a - b) };
+}
+
+/** Of the versions `heal` overwrote, those its winner never saw: writes silently lost to last-write-wins. */
+export function lostWrites(lineage: Lineage, winner: Versioned | null, overwritten: Versioned[]): Versioned[] {
+  if (!winner) return [];
+  const seen = new Set(lineage[winner.ts] ?? []);
+  return overwritten.filter((v) => !seen.has(v.ts));
+}

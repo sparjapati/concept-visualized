@@ -44,7 +44,7 @@ export const CONCEPTS: Concept[] = [
 ];
 
 /** Slugs whose interactive page is live; each page task adds its slug. */
-export const PUBLISHED: Set<string> = new Set(["consistent-hashing", "rate-limiters", "saga-pattern"]);
+export const PUBLISHED: Set<string> = new Set(["consistent-hashing", "rate-limiters", "saga-pattern", "cap-theorem"]);
 
 export function getConcept(slug: string): Concept {
   const concept = CONCEPTS.find((c) => c.slug === slug);
