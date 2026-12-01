@@ -197,7 +197,7 @@ function stepDecide(s: TwoPhaseState): TwoPhaseState {
   const decided =
     decision === "commit"
       ? self(COORDINATOR, "log-commit", "logs COMMIT T (fsync): committed")
-      : self(COORDINATOR, "decide-abort", "ABORT, not logged (presumed abort)");
+      : self(COORDINATOR, "decide-abort", "decides ABORT (presumed abort)");
   const coordinator: Coordinator = { ...c, decision, loggedDecision: decision === "commit" ? "commit" : c.loggedDecision };
   if (crashes) {
     return {

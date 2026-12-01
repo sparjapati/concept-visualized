@@ -198,7 +198,7 @@ export function TwoPhaseCommitSim() {
         </Button>
       </div>
 
-      <p className={cn("mt-3 truncate font-mono text-xs font-medium", TEXT[status.tone])} aria-live="polite">
+      <p className={cn("mt-3 font-mono lg:truncate text-xs font-medium", TEXT[status.tone])} aria-live="polite">
         {status.text}
       </p>
 
@@ -234,7 +234,7 @@ export function TwoPhaseCommitSim() {
                 <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ backgroundColor: entityColourOf(DEFAULT_PARTICIPANTS, p.name) }} />
                 {p.name}
               </p>
-              <p title={look.text} className={cn("mt-0.5 truncate font-mono text-[0.7rem] leading-4", TEXT[look.tone])}>
+              <p title={look.text} className={cn("mt-0.5 font-mono lg:truncate text-[0.7rem] leading-4", TEXT[look.tone])}>
                 {look.text}
               </p>
               <p className="mt-1 flex items-center gap-2 text-muted-foreground">
@@ -253,7 +253,7 @@ export function TwoPhaseCommitSim() {
         })}
       </ul>
 
-      <p className="mt-2 truncate font-mono text-[0.7rem] text-muted-foreground">
+      <p className="mt-2 font-mono lg:truncate text-[0.7rem] text-muted-foreground">
         rows locked in {locksHeld(txn)} of {txn.participants.length} DBs
         {blocked && <span className="text-flow-failure">: other transactions wait</span>}
       </p>
