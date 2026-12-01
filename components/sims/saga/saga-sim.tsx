@@ -9,6 +9,7 @@ import { Legend } from "@/components/viz/legend";
 import { SimFrame } from "@/components/viz/sim-frame";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { useSimClock } from "@/hooks/use-sim-clock";
+import { useStopOnLeave } from "@/hooks/use-stop-on-leave";
 import { TRANSIENT_FAILURES, isTerminal, type SagaMode } from "@/lib/sim/saga";
 import { PLAY_INTERVAL_MS, STEPS, compensationTarget, orderStatus, sagaStateLabel, type CompFaultChoice } from "./state";
 import { useSaga } from "./store";
@@ -53,6 +54,15 @@ export function SagaSim() {
     },
     { running: state.playing, target: simRef },
   );
+
+  useStopOnLeave({
+    running: state.playing,
+    stop: () => dispatch({ type: "setPlaying", on: false }),
+    resume: () => {
+      lastAdvance.current = null;
+      dispatch({ type: "setPlaying", on: true });
+    },
+  });
 
   const togglePlay = () => {
     if (state.playing) {

@@ -10,6 +10,7 @@ import { ShareBar } from "@/components/viz/share-bar";
 import { SimFrame } from "@/components/viz/sim-frame";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { useSimClock } from "@/hooks/use-sim-clock";
+import { useStopOnLeave } from "@/hooks/use-stop-on-leave";
 import { hash, ownerNodeOf, type HashRing } from "@/lib/sim/hash-ring";
 import { CENTRE, VIEW, angleOf, arcPath, colourOf, point } from "./geometry";
 import { MoveSummary } from "./move-summary";
@@ -44,6 +45,8 @@ function countByServer(ring: HashRing, assignment: Assignment): Record<string, n
   return counts;
 }
 
+type AnimClock = { changeId: number; start: number | null; elapsed: number; frozen: boolean };
+
 const KEY_ANGLES: Record<string, number> = Object.fromEntries(KEYS.map((k) => [k, angleOf(hash(k))]));
 
 export function HashRingSim() {
@@ -54,21 +57,40 @@ export function HashRingSim() {
   const addButtonRef = useRef<HTMLButtonElement>(null);
 
   // Elapsed time of the current change's animation, tagged with the change it belongs to.
-  const [clock, setClock] = useState<{ changeId: number; start: number; elapsed: number } | null>(null);
-  const elapsed = change && clock?.changeId === change.id ? clock.elapsed : 0;
+  // `frozen` holds it mid-way after the reader left; `start: null` re-anchors it on the next frame.
+  const [clock, setClock] = useState<AnimClock | null>(null);
+  const ownClock = change && clock?.changeId === change.id ? clock : null;
+  const elapsed = ownClock?.elapsed ?? 0;
   const animating = change !== null && elapsed < HIGHLIGHT_MS;
+  const ticking = animating && !ownClock?.frozen;
 
   useSimClock(
     (now) => {
       if (!change) return;
-      setClock((prev) =>
-        prev?.changeId === change.id
-          ? { ...prev, elapsed: now - prev.start }
-          : { changeId: change.id, start: now, elapsed: 0 },
-      );
+      setClock((prev) => {
+        if (prev?.changeId !== change.id) return { changeId: change.id, start: now, elapsed: 0, frozen: false };
+        if (prev.start === null) return { ...prev, start: now - prev.elapsed };
+        return { ...prev, elapsed: now - prev.start };
+      });
     },
-    { running: animating, target: simRef },
+    { running: ticking, target: simRef },
   );
+
+  // Leaving the page freezes the keys' move; coming back finishes it (resume off) or continues it (on).
+  useStopOnLeave({
+    running: ticking,
+    stop: () => {
+      if (!change) return;
+      setClock((prev) => ({
+        changeId: change.id,
+        start: null,
+        elapsed: prev?.changeId === change.id ? prev.elapsed : 0,
+        frozen: true,
+      }));
+    },
+    resume: () => setClock((prev) => prev && { ...prev, start: null, frozen: false }),
+    settle: () => setClock((prev) => prev && { ...prev, elapsed: HIGHLIGHT_MS, frozen: false }),
+  });
 
   // Slider shows its value live while dragging; the ring is rebuilt when the value is committed.
   const [dragVnodes, setDragVnodes] = useState<number | null>(null);

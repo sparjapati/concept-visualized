@@ -192,6 +192,35 @@ function DropdownMenuCheckboxItem({
   )
 }
 
+/**
+ * A checkbox menu item drawn as an on/off switch at its end, for a setting that applies at once.
+ * Keyboard and screen readers treat it as a `menuitemcheckbox`, like `DropdownMenuCheckboxItem`.
+ */
+function DropdownMenuSwitchItem({
+  className,
+  children,
+  ...props
+}: MenuPrimitive.CheckboxItem.Props) {
+  return (
+    <MenuPrimitive.CheckboxItem
+      data-slot="dropdown-menu-switch-item"
+      className={cn(
+        "group/switch-item relative flex cursor-default items-center gap-3 rounded-md px-1.5 py-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50",
+        className
+      )}
+      {...props}
+    >
+      <span className="min-w-0 flex-1">{children}</span>
+      <span
+        aria-hidden
+        className="relative inline-flex h-[18.4px] w-[32px] shrink-0 items-center rounded-full bg-input ring-1 ring-foreground/15 ring-inset transition-colors group-data-checked/switch-item:ring-transparent group-data-checked/switch-item:bg-primary dark:bg-input/80 dark:group-data-checked/switch-item:bg-primary"
+      >
+        <span className="block size-4 translate-x-px rounded-full bg-background transition-transform group-data-checked/switch-item:translate-x-[calc(100%-1px)] motion-reduce:transition-none dark:bg-foreground dark:group-data-checked/switch-item:bg-primary-foreground" />
+      </span>
+    </MenuPrimitive.CheckboxItem>
+  )
+}
+
 function DropdownMenuRadioGroup({ ...props }: MenuPrimitive.RadioGroup.Props) {
   return (
     <MenuPrimitive.RadioGroup
@@ -272,6 +301,7 @@ export {
   DropdownMenuItem,
   DropdownMenuLinkItem,
   DropdownMenuCheckboxItem,
+  DropdownMenuSwitchItem,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,

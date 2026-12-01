@@ -9,6 +9,7 @@ import { Switch } from "@/components/ui/switch";
 import { Legend } from "@/components/viz/legend";
 import { SimFrame } from "@/components/viz/sim-frame";
 import { useSimClock } from "@/hooks/use-sim-clock";
+import { useStopOnLeave } from "@/hooks/use-stop-on-leave";
 import { slidingWindowView } from "@/lib/sim/rate-limiters";
 import { cn } from "@/lib/utils";
 import {
@@ -57,6 +58,21 @@ export function RateLimiterSim() {
     },
     { running: state.running && isLimiterActive(state), target: simRef },
   );
+
+  // Leaving the page turns the stream off and pauses time; resuming puts back what was on.
+  const wasStreaming = useRef(false);
+  useStopOnLeave({
+    running: state.running && isLimiterActive(state),
+    stop: () => {
+      wasStreaming.current = state.streaming;
+      dispatch({ type: "setStreaming", on: false });
+      dispatch({ type: "setRunning", on: false });
+    },
+    resume: () => {
+      dispatch({ type: "setRunning", on: true });
+      if (wasStreaming.current) dispatch({ type: "setStreaming", on: true });
+    },
+  });
 
   // The slider shows its value live while dragging; the stream changes rate when it's committed.
   const [dragRate, setDragRate] = useState<number | null>(null);
@@ -133,7 +149,7 @@ export function RateLimiterSim() {
       label="Three limiters, one stream"
       meta={`${LIMIT} per ${WINDOW_S} s each`}
       controls={controls}
-      footnote={`Each timeline shows the last ${VIEW_MS / 1000} s, ending now at the right; dashed lines are window boundaries. The bucket holds ${LIMIT} tokens and refills ${REFILL_PER_SEC}/s. Time stops when nothing is moving, the tab is hidden or the sim is off-screen.`}
+      footnote={`Each timeline shows the last ${VIEW_MS / 1000} s, ending now at the right; dashed lines are window boundaries. The bucket holds ${LIMIT} tokens and refills ${REFILL_PER_SEC}/s. Time stops when nothing is moving or the sim is off-screen; leaving the tab or app pauses it and turns the stream off.`}
     >
       <div className="mt-3 space-y-2">
         <Lane

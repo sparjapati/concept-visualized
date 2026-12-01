@@ -1,11 +1,12 @@
 "use client";
 
 import { useReducer, useRef } from "react";
-import { RotateCcw, Send, Zap } from "lucide-react";
+import { Pause, Play, RotateCcw, Send, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Legend } from "@/components/viz/legend";
 import { SimFrame } from "@/components/viz/sim-frame";
 import { useSimClock } from "@/hooks/use-sim-clock";
+import { useStopOnLeave } from "@/hooks/use-stop-on-leave";
 import { cn } from "@/lib/utils";
 import {
   LEAK_CAPACITY,
@@ -38,6 +39,12 @@ export function LeakyBucketViz() {
     { running: state.running && isLeakyActive(state), target: frameRef },
   );
 
+  useStopOnLeave({
+    running: state.running && isLeakyActive(state),
+    stop: () => dispatch({ type: "setRunning", on: false }),
+    resume: () => dispatch({ type: "setRunning", on: true }),
+  });
+
   const waiting = LEAKY.level(state.bucket, now);
   const x = (t: number) => timeX(t, now, LEAK_VIEW_MS);
   const accepted = arrivals.filter((a) => a.accepted).length;
@@ -54,10 +61,20 @@ export function LeakyBucketViz() {
         <Zap aria-hidden />
         Burst of {BURST}
       </Button>
-      <Button variant="ghost" size="sm" className="ml-auto" onClick={() => dispatch({ type: "reset" })}>
-        <RotateCcw aria-hidden />
-        Reset
-      </Button>
+      <span className="ml-auto flex">
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label={state.running ? "Pause time" : "Resume time"}
+          onClick={() => dispatch({ type: "setRunning", on: !state.running })}
+        >
+          {state.running ? <Pause /> : <Play />}
+        </Button>
+        <Button variant="ghost" size="sm" onClick={() => dispatch({ type: "reset" })}>
+          <RotateCcw aria-hidden />
+          Reset
+        </Button>
+      </span>
     </div>
   );
 

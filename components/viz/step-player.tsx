@@ -4,6 +4,7 @@ import { useState, type RefObject } from "react";
 import { Pause, Play, RotateCcw, SkipBack, SkipForward } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useSimClock } from "@/hooks/use-sim-clock";
+import { useStopOnLeave } from "@/hooks/use-stop-on-leave";
 
 export type StepPlayerState = {
   /** 0 = nothing shown yet, `total` = every step shown. */
@@ -16,7 +17,8 @@ export type StepPlayerState = {
 
 /**
  * State for a sequenced explanation: a step index in [0, total] plus auto-play that advances
- * one step every `intervalMs`, driven by `useSimClock` (so it pauses when hidden or off-screen).
+ * one step every `intervalMs`, driven by `useSimClock` (so it pauses while off-screen). Leaving the
+ * tab or app stops auto-play (`useStopOnLeave`): the button shows Play again.
  * Starts on `initialStep` (default: everything shown), and starts over (stopped, on
  * `initialStep`) whenever `sequence` changes, e.g. when the reader picks a different input.
  */
@@ -51,6 +53,15 @@ export function useStepPlayer(
     },
     { running: playing, target },
   );
+
+  useStopOnLeave({
+    running: playing,
+    stop: () => setPlaying(false),
+    resume: () => {
+      setLastAdvance(null);
+      setPlaying(true);
+    },
+  });
 
   return {
     step: clamped,

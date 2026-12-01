@@ -9,6 +9,7 @@ import { entityColourOf } from "@/components/viz/palette";
 import { SimFrame } from "@/components/viz/sim-frame";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { useSimClock } from "@/hooks/use-sim-clock";
+import { useStopOnLeave } from "@/hooks/use-stop-on-leave";
 import {
   COORDINATOR,
   DEFAULT_PARTICIPANTS,
@@ -133,6 +134,15 @@ export function TwoPhaseCommitSim() {
     },
     { running: state.playing, target: simRef },
   );
+
+  useStopOnLeave({
+    running: state.playing,
+    stop: () => dispatch({ type: "setPlaying", on: false }),
+    resume: () => {
+      lastAdvance.current = null;
+      dispatch({ type: "setPlaying", on: true });
+    },
+  });
 
   const togglePlay = () => {
     if (state.playing) {

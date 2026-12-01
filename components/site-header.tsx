@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Waypoints } from "lucide-react";
 import { ConceptSwitcher } from "@/components/concept-switcher";
+import { SettingsMenu } from "@/components/settings-menu";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { PUBLISHED } from "@/lib/concepts";
 import { SITE_NAME } from "@/lib/site";
@@ -37,7 +38,8 @@ export function SiteHeader() {
             <ConceptSwitcher currentSlug={slug} />
           </>
         )}
-        <div className="ml-auto">
+        <div className="ml-auto flex shrink-0 items-center gap-1">
+          <SettingsMenu />
           <ThemeToggle />
         </div>
       </div>
