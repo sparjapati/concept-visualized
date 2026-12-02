@@ -9,15 +9,24 @@ import { ConceptPage } from "@/components/concept/concept-page";
 import { DataTable } from "@/components/concept/data-table";
 import { DecisionTable } from "@/components/concept/decision-table";
 import { InfoCard, InfoCardGrid } from "@/components/concept/info-card";
+import { ProsCons } from "@/components/concept/pros-cons";
 import { Section } from "@/components/concept/section";
 import { SubHeading } from "@/components/concept/sub-heading";
+import { Takeaways } from "@/components/concept/takeaways";
 import { TermList } from "@/components/concept/term-list";
 import { AmbiguousTimeout } from "@/components/sims/distributed-transactions/ambiguous-timeout";
 import { FailureKinds } from "@/components/sims/distributed-transactions/failure-kinds";
 import { LocalVsDistributed } from "@/components/sims/distributed-transactions/local-vs-distributed";
+import { LeaseFencingSim } from "@/components/sims/lease-fencing/lease-fencing-sim";
+import { LEASE_PRESETS } from "@/components/sims/lease-fencing/state";
+import { LeaseProvider, ShowMeLease } from "@/components/sims/lease-fencing/store";
+import { OutboxInboxSim } from "@/components/sims/outbox-inbox/outbox-inbox-sim";
+import { OutboxProvider, ShowMeOutbox } from "@/components/sims/outbox-inbox/store";
 import { AvailabilityCalculator } from "@/components/sims/two-phase-commit/availability-calculator";
 import { ShowMeButton, TwoPhaseCommitProvider } from "@/components/sims/two-phase-commit/store";
 import { TwoPhaseCommitSim } from "@/components/sims/two-phase-commit/two-phase-commit-sim";
+import { ClaimingProvider, ShowMeClaiming } from "@/components/sims/work-claiming/store";
+import { WorkClaimingSim } from "@/components/sims/work-claiming/work-claiming-sim";
 import { FlowChain } from "@/components/viz/flow-chain";
 import { entityColour } from "@/components/viz/palette";
 import { StickySim } from "@/components/viz/sticky-sim";
@@ -25,25 +34,63 @@ import { getConcept } from "@/lib/concepts";
 import {
   ACID_ROWS,
   ACROSS_SERVICES_ROWS,
+  AFTER_CLAIM_CODE,
+  ATOMIC_CLAIM_SQL,
+  ATOMIC_INSERT_ROWS,
   BOUNDARY,
   CHAPTERS,
+  CHECK_THEN_INSERT_ROWS,
   CHEQUE,
+  CLAIM_DECISION_ROWS,
+  CLAIM_STEPS,
+  CLERKS,
+  COMMIT_THEN_PUBLISH,
   COMPARISON_ROWS,
+  CONNECTIONS,
+  CONSISTENCY_REFINEMENTS,
+  CONSISTENCY_ROWS,
+  CONVERGENCE_MACHINERY,
   CONVERGE_CANCELLED,
   CONVERGE_COMPLETED,
-  CONVERGENCE_MACHINERY,
+  DB_NATIVE_LOCKS,
+  DEDUP_LEVELS,
+  EFFECTIVELY_ONCE,
+  EXTERNAL_LOCK,
   FAILURE_KINDS,
+  FOR_UPDATE_SQL,
+  HOTEL,
+  INBOX_PAIRING_ROWS,
+  INBOX_SQL,
+  LEASE_COLUMN_ROWS,
+  LEASE_RULES,
   LOCAL,
+  OUTBOX_RULES,
   PARTICIPANT_FAILURE_ROWS,
   PG_RECOVERY_SQL,
+  PLAIN_FOR_UPDATE,
+  POLLING_VS_CDC_ROWS,
   PREPARED_HOLDS,
+  PUBLISH_THEN_COMMIT,
   RECOVERY_RULES,
+  REDIS_LOCK_CODE,
   SAGA,
+  SAGA_COMPENSATE,
+  SAGA_ESSENTIALS,
+  SAGA_FAILURE_ROWS,
+  SAGA_FORWARD,
+  SAGA_OPTION,
   SERVICES,
+  SKIP_LOCKED_LEASE,
+  SKIP_LOCKED_SQL,
+  SKIP_LOCKED_SUPPORT_ROWS,
   STILL_APPROPRIATE,
+  TAKEAWAYS,
   TRANSACTIONAL_CODE,
   TRANSFER_SQL,
   TRAVEL_AGENT,
+  TWO_PC,
+  TWO_PC_OR_SAGA_ROWS,
+  VAULT_RELAY,
   WEDDING,
   WHEN_IT_THROWS,
   WHY_NOT,
@@ -455,6 +502,437 @@ export default function DistributedTransactionsPage() {
           </p>
           <DecisionTable options={[LOCAL, XA, SAGA]} rows={COMPARISON_ROWS} />
         </Section>
+
+        <ClaimingProvider>
+          <LeaseProvider>
+            <OutboxProvider>
+              <div className="max-w-3xl space-y-14">
+                <ChapterHeading number={3} title="Saga pattern (essentials)" />
+
+                <Section level={3} id="saga-essentials" title="Local steps, compensated in reverse">
+                  <p>
+                    A <strong>saga</strong> replaces one distributed transaction with a <strong>sequence of local
+                    transactions</strong>, one per service, each committing on its own. Every step that can succeed and
+                    later need undoing has a paired <strong>compensating transaction</strong>. If step <em>n</em> fails,
+                    compensations for steps <em>n−1 … 1</em> run in reverse.
+                  </p>
+                  <FlowChain label="Forward steps, until step 3 fails" steps={SAGA_FORWARD} />
+                  <FlowChain label="Compensations, in reverse" steps={SAGA_COMPENSATE} />
+                  <p className="text-sm text-muted-foreground">
+                    The full treatment (the complete order, payment and inventory example with success and failure
+                    paths, timeouts, failing compensations, saga state persistence and recovery) is on the{" "}
+                    <Link href="/concepts/saga-pattern/" className={LINK}>
+                      Saga Pattern
+                    </Link>{" "}
+                    page. The ideas that matter most:
+                  </p>
+                  <IconCards cards={SAGA_ESSENTIALS} />
+                  <SubHeading level={4}>Transient vs permanent failure</SubHeading>
+                  <DataTable
+                    caption="Which failure means retry, compensate or find out"
+                    columns={["Failure", "Looks like", "Means"]}
+                    rows={SAGA_FAILURE_ROWS}
+                  />
+                </Section>
+
+                <ChapterHeading number={4} title="Idempotency (essentials)" />
+
+                <Section level={3} id="idempotency-essentials" title="At-least-once delivery needs idempotent effects">
+                  <p>
+                    Brokers like Kafka and retrying clients give you <strong>at-least-once</strong> delivery: losing a
+                    message is unacceptable, so any uncertainty is resolved by sending again. Every consumer and every API
+                    that matters must therefore be <strong>idempotent</strong>: applying the same logical operation twice
+                    must leave the same end state as applying it once.
+                  </p>
+                  <SubHeading level={4}>Two levels of dedup</SubHeading>
+                  <IconCards cards={DEDUP_LEVELS} />
+                  <p>
+                    You usually need both. The event ID alone can’t stop <em>two different events</em> (a producer bug, a
+                    user’s double-click, a republished event with a fresh ID) from causing the same business effect.
+                  </p>
+                  <SubHeading level={4}>Check-then-insert is a race</SubHeading>
+                  <p>
+                    “<code>SELECT</code> → not found → <code>INSERT</code>” lets two concurrent requests both see “not
+                    found”. The database’s <strong>unique constraint</strong>, used with an atomic{" "}
+                    <code>INSERT … ON CONFLICT DO NOTHING</code>, is the only reliable arbiter.
+                  </p>
+                  <div className="grid gap-3 md:grid-cols-2">
+                    <DataTable caption="Check, then insert: both requests charge" columns={["t", "Request 1", "Request 2"]} rows={CHECK_THEN_INSERT_ROWS} />
+                    <DataTable caption="Atomic insert: the constraint decides" columns={["t", "Request 1", "Request 2"]} rows={ATOMIC_INSERT_ROWS} />
+                  </div>
+                  <SubHeading level={4}>Lost responses after a successful commit</SubHeading>
+                  <p>
+                    These are the normal case idempotency exists for (the{" "}
+                    <a href="#four-failures" className={LINK}>
+                      ambiguous outcome
+                    </a>{" "}
+                    in Chapter 1). A retry with the same key must return the <em>original</em> result, not run again and
+                    not be rejected.
+                  </p>
+                  <SubHeading level={4}>Exactly-once across independent systems isn’t available</SubHeading>
+                  <p>
+                    No message can be both acknowledged and acted on atomically across two systems without a shared
+                    transaction. What you can build is at-least-once delivery plus idempotent effects:
+                  </p>
+                  <FlowChain label="Effectively-once" steps={EFFECTIVELY_ONCE} />
+                </Section>
+
+                <ChapterHeading number={5} title="Transactional inbox (essentials)" />
+
+                <Section level={3} id="inbox" title="Record the event ID with the work it causes">
+                  <p>
+                    The consumer records each processed event ID in an <code>inbox</code> table{" "}
+                    <strong>in the same local transaction</strong> as the business change it causes:
+                  </p>
+                  <CodeBlock language="sql" caption="Inventory Service consuming OrderPlaced e-77" code={INBOX_SQL} />
+                  <BulletList
+                    spacing="relaxed"
+                    items={[
+                      <>
+                        Crash <strong>before</strong> <code>COMMIT</code> → nothing persisted, offset not committed →
+                        Kafka redelivers → processed for real.
+                      </>,
+                      <>
+                        <code>COMMIT</code> succeeds but the <strong>Kafka offset commit fails</strong> → Kafka redelivers
+                        → the inbox insert conflicts → skipped, offset committed.
+                      </>,
+                    ]}
+                  />
+                  <div className="flex flex-wrap gap-2">
+                    <ShowMeOutbox action={{ type: "setVariant", variant: "consumer-crash", play: true }}>
+                      Show me: the consumer crashes before COMMIT
+                    </ShowMeOutbox>
+                    <ShowMeOutbox action={{ type: "setVariant", variant: "offset-fail", play: true }}>
+                      Show me: the offset commit fails
+                    </ShowMeOutbox>
+                  </div>
+                  <p>The pairing is the whole point:</p>
+                  <DataTable caption="Why the inbox record and the work share one transaction" columns={["Order", "Outcome on a crash"]} rows={INBOX_PAIRING_ROWS} />
+                  <Callout tone="side">
+                    A separate <code>RECEIVED → PROCESSING → PROCESSED</code> status lifecycle is only worth it when
+                    processing can’t fit in one DB transaction, for example when it calls an external API. It then needs{" "}
+                    <a href="#leases" className={LINK}>
+                      leases
+                    </a>{" "}
+                    (Chapter 7) for crash recovery, and it gives up the atomic pairing.
+                  </Callout>
+                </Section>
+
+                <ChapterHeading number={6} title="Transactional outbox (essentials)" />
+
+                <Section level={3} id="dual-write" title="The dual write">
+                  <p>
+                    Saving the order and publishing <code>OrderPlaced</code> are writes to two systems with no
+                    transaction between them. Publish-then-commit produces <em>phantom events</em>; commit-then-publish{" "}
+                    <em>loses</em> events on a crash in the gap.
+                  </p>
+                  <FlowChain label="Publish, then commit" steps={PUBLISH_THEN_COMMIT} />
+                  <FlowChain label="Commit, then publish" steps={COMMIT_THEN_PUBLISH} />
+                  <p>
+                    Calling <code>kafkaTemplate.send()</code> inside <code>@Transactional</code> doesn’t help: Kafka
+                    isn’t enrolled in the DB transaction, so the message can go out and the DB can still roll back.
+                    Kafka’s own transactions make writes <em>within Kafka</em> atomic (multiple partitions + consumer
+                    offsets), not Kafka and PostgreSQL together.
+                  </p>
+                </Section>
+
+                <Section level={3} id="outbox-lifecycle" title="The fix, and its full lifecycle">
+                  <p>
+                    Write the event into an <code>outbox</code> table in the <strong>same local transaction</strong> as
+                    the business change, and let a separate publisher deliver it afterwards. The publisher claims rows
+                    with the short claim transaction from{" "}
+                    <a href="#atomic-claiming" className={LINK}>
+                      Chapter 7
+                    </a>
+                    , produces to Kafka outside any DB transaction, and on an error or timeout puts the row back to{" "}
+                    <code>PENDING</code> with <code>attempts + 1</code> and <code>next_attempt_at = now() + backoff</code>{" "}
+                    (or <code>DEAD</code> after N attempts). Step through one order, end to end:
+                  </p>
+                  <OutboxInboxSim />
+                  <ShowMeOutbox action={{ type: "setVariant", variant: "relay-crash", play: true }}>
+                    Show me: the publisher crashes after the Kafka ack
+                  </ShowMeOutbox>
+                  <p>
+                    A crash between the Kafka ack and the <code>PUBLISHED</code> update means the lease expires, the row
+                    is re-claimed and published again: <strong>at-least-once, never lost</strong>.
+                  </p>
+                  <IconCards cards={OUTBOX_RULES} />
+                  <SubHeading level={4}>Polling vs CDC</SubHeading>
+                  <DataTable caption="Two ways to drain the outbox" columns={["Publisher", "How", "Trade-off"]} rows={POLLING_VS_CDC_ROWS} />
+                </Section>
+
+                <ChapterHeading number={7} title="Concurrency control and distributed claiming" />
+
+                <Section level={3} id="table-as-queue" title="A table used as a work queue">
+                  <p>
+                    The outbox publisher, an inbox worker and a saga timeout scanner are all the same thing:{" "}
+                    <strong>a database table used as a work queue, drained by several instances of a service at
+                    once.</strong> This chapter is about making sure two instances don’t take the same row, and that a
+                    row taken by an instance which then dies doesn’t stay taken forever.
+                  </p>
+                </Section>
+              </div>
+
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-12">
+                <div className="lg:order-2">
+                  <StickySim>
+                    <WorkClaimingSim />
+                  </StickySim>
+                </div>
+
+                <div className="space-y-14 lg:order-1">
+                  <Section level={3} id="for-update" title="Pessimistic row locking: SELECT … FOR UPDATE">
+                    <CodeBlock language="sql" caption="Lock one row for the length of a transaction" code={FOR_UPDATE_SQL} />
+                    <BulletList
+                      spacing="relaxed"
+                      items={[
+                        <>
+                          <code>FOR UPDATE</code> takes an <strong>exclusive row-level lock</strong> on each row the
+                          query returns, as if you were about to update them.
+                        </>,
+                        <>
+                          Another transaction that tries to <code>UPDATE</code>, <code>DELETE</code> or{" "}
+                          <code>SELECT … FOR UPDATE</code> the same row <strong>blocks</strong> until the first one
+                          commits or rolls back. Plain <code>SELECT</code>s are not blocked in PostgreSQL (MVCC readers
+                          don’t take row locks): they just see the last committed version.
+                        </>,
+                        <>
+                          <strong>The lock lives exactly as long as the transaction.</strong> There is no “unlock”
+                          statement. <code>COMMIT</code> or <code>ROLLBACK</code> releases it, and so does a dropped
+                          connection, because the server aborts that transaction. So you can’t use a row lock to protect
+                          work done <em>after</em> commit.
+                        </>,
+                        <>
+                          Variants: <code>NOWAIT</code> fails immediately instead of waiting.{" "}
+                          <code>FOR NO KEY UPDATE</code> / <code>FOR SHARE</code> are weaker modes that conflict with
+                          fewer operations.
+                        </>,
+                      ]}
+                    />
+                    <p>
+                      The problem for a work queue: if publisher A runs{" "}
+                      <code>SELECT … WHERE status = &apos;PENDING&apos; ORDER BY id LIMIT 100 FOR UPDATE</code>,
+                      publisher B’s identical query <strong>waits on the same first rows</strong>. Then, once A commits,
+                      B re-evaluates them, finds they’re no longer <code>PENDING</code>, and moves on. You get N
+                      instances that queue behind each other instead of working in parallel.
+                    </p>
+                    <p>
+                      In the sim, publisher A is the slow one (its Kafka call takes three ticks), and it holds its
+                      transaction and locks the whole time.
+                    </p>
+                    <ShowMeClaiming action={{ type: "setVariant", variant: "for-update", play: true }}>
+                      Show me: B queues behind A
+                    </ShowMeClaiming>
+                  </Section>
+
+                  <Section level={3} id="skip-locked" title="SKIP LOCKED">
+                    <CodeBlock language="sql" caption="Take some work nobody else holds" code={SKIP_LOCKED_SQL} />
+                    <p>
+                      <code>SKIP LOCKED</code> changes “row is locked by someone else → wait” into{" "}
+                      <strong>“row is locked by someone else → pretend it isn’t there”</strong>. Publisher A locks rows
+                      1–100. Publisher B’s identical query skips straight past them and locks rows 101–200. Nobody waits,
+                      and no row is handed to two instances at once.
+                    </p>
+                    <SubHeading level={4}>Why selecting locked rows isn’t enough on its own</SubHeading>
+                    <p>
+                      The locks disappear at <code>COMMIT</code>. If A’s transaction only <em>selects</em> rows with{" "}
+                      <code>SKIP LOCKED</code>, commits, and then publishes them, those rows are unlocked and still{" "}
+                      <code>PENDING</code> during the publish. B’s next poll happily takes them too.
+                    </p>
+                    <ShowMeClaiming action={{ type: "setVariant", variant: "skip-locked", play: true }}>
+                      Show me: SKIP LOCKED alone, then a duplicate
+                    </ShowMeClaiming>
+                    <p>You have two options:</p>
+                    <ol className="list-decimal space-y-1.5 pl-5">
+                      <li>
+                        Keep the transaction (and the locks) open for the whole publish. This is simple, but it holds a
+                        DB connection and row locks across a Kafka network call.
+                      </li>
+                      <li>
+                        <strong>Change the row’s state inside the locking transaction</strong> so the claim outlives the
+                        lock. This is atomic claiming, below.
+                      </li>
+                    </ol>
+                    <SubHeading level={4}>Database support and semantics</SubHeading>
+                    <DataTable caption="SKIP LOCKED by database" columns={["Database", "Syntax", "Notes"]} rows={SKIP_LOCKED_SUPPORT_ROWS} />
+                    <Callout tone="side">
+                      <strong>Not for consistent reads.</strong> <code>SKIP LOCKED</code> deliberately returns an{" "}
+                      <strong>inconsistent view</strong>: the result silently omits whatever happens to be locked right
+                      now. That is exactly right for “give me <em>some</em> work nobody else has”, and exactly wrong for
+                      “how many orders are pending?”, a report, or any query whose answer must be complete. A dashboard
+                      counting pending outbox rows with <code>SKIP LOCKED</code> would under-count whenever publishers are
+                      busy: watch the sim’s <code>COUNT</code> line while rows are locked.
+                    </Callout>
+                    <Analogy items={CLERKS} />
+                  </Section>
+
+                  <Section level={3} id="atomic-claiming" title="Atomic claiming">
+                    <p>
+                      The claim pattern is a short transaction that does five things at once: it <strong>selects</strong>{" "}
+                      eligible rows, <strong>locks</strong> them (skipping rows others hold), <strong>updates</strong>{" "}
+                      them to <code>PROCESSING</code>, <strong>records ownership</strong>, and <strong>commits</strong>.
+                      Publishing happens afterwards, outside the transaction.
+                    </p>
+                    <FlowChain label="One claim" steps={CLAIM_STEPS} />
+                    <CodeBlock language="sql" caption="Claim a batch in one statement" code={ATOMIC_CLAIM_SQL} />
+                    <CodeBlock language="pseudocode" caption="Then, outside any transaction" code={AFTER_CLAIM_CODE} />
+                    <p>
+                      The lock is now held for a few milliseconds per batch, regardless of how slow Kafka is. The claim
+                      itself lives in the data, where it survives commits, and it stays visible to monitoring as long as
+                      it’s held.
+                    </p>
+                    <ShowMeClaiming action={{ type: "setVariant", variant: "atomic", play: true }}>
+                      Show me: atomic claiming, in parallel with no duplicates
+                    </ShowMeClaiming>
+                  </Section>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-12">
+                <div className="lg:order-2">
+                  <StickySim>
+                    <LeaseFencingSim />
+                  </StickySim>
+                </div>
+
+                <div className="space-y-14 lg:order-1">
+                  <Section level={3} id="leases" title="Leases">
+                    <p>
+                      A <code>PROCESSING</code> status alone has a fatal flaw. If <code>publisher-pod-3</code> is killed
+                      after claiming, its 100 rows stay <code>PROCESSING</code> <strong>forever</strong>, because nobody
+                      else will touch them. Claims need an <strong>expiry</strong>: a lease.
+                    </p>
+                    <DataTable caption="The columns behind a lease" columns={["Column", "Purpose"]} rows={LEASE_COLUMN_ROWS} />
+                    <ShowMeLease action={{ type: "setVariant", variant: LEASE_PRESETS.crash, play: true }}>
+                      Show me: a publisher crashes holding a claim
+                    </ShowMeLease>
+                    <IconCards cards={LEASE_RULES} />
+                  </Section>
+
+                  <Section level={3} id="fencing-tokens" title="Stale publishers and fencing tokens">
+                    <p>
+                      The dangerous case isn’t a publisher that crashes. It’s one that <strong>pauses</strong> (a 40 s GC
+                      pause, a network partition) and then wakes up still believing it holds the claim. Meanwhile its lease
+                      expired, B claimed the row with token 2, published it and marked it <code>PUBLISHED</code>.
+                    </p>
+                    <ShowMeLease action={{ type: "setVariant", variant: LEASE_PRESETS.fenced, play: true }}>
+                      Show me: A wakes up, with fencing
+                    </ShowMeLease>
+                    <p>
+                      The ownership check (<code>WHERE claimed_by = me AND claim_token = myToken</code>){" "}
+                      <strong>fences</strong> the stale publisher out of the <em>database</em>. It can’t overwrite B’s
+                      state, reset the row to <code>PENDING</code>, or bump attempt counters. Turn fencing off to see each
+                      of those happen:
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      <ShowMeLease action={{ type: "setVariant", variant: LEASE_PRESETS.unfenced, play: true }}>
+                        Show me: no fencing, A overwrites B’s row
+                      </ShowMeLease>
+                      <ShowMeLease action={{ type: "setVariant", variant: LEASE_PRESETS.unfencedReset, play: true }}>
+                        Show me: no fencing, A resets the row to PENDING
+                      </ShowMeLease>
+                    </div>
+                    <p>
+                      The same idea appears in lock services as the ZooKeeper fencing token, which works because the
+                      resource being protected checks the token.
+                    </p>
+                  </Section>
+
+                  <Section level={3} id="leases-not-exactly-once" title="Why leases can’t give exactly-once side effects">
+                    <p>
+                      Notice what the fencing <em>didn’t</em> stop: <strong>A’s duplicate publish to Kafka.</strong> Kafka
+                      doesn’t know about <code>claim_token</code> and accepts both sends. In general, a lease guarantees
+                      that <strong>at most one holder is valid at a time</strong>. It can’t guarantee that an{" "}
+                      <em>invalid</em> holder does nothing. Between “my lease expired” and “I noticed it”, a paused process
+                      can still act on the outside world. Every external side effect done under a lease (Kafka publish,
+                      HTTP call, email) can therefore happen more than once. The only complete defences are:
+                    </p>
+                    <BulletList
+                      spacing="relaxed"
+                      items={[
+                        "the external system checking a fencing token itself (rare; most don’t), or",
+                        <>
+                          the external effect being <strong>idempotent at the receiver</strong>: an inbox keyed by event
+                          ID, or a payment API with idempotency keys.
+                        </>,
+                      ]}
+                    />
+                    <p>
+                      That’s why the outbox is honestly described as <em>at-least-once</em>, and why{" "}
+                      <a href="#chapter-4" className={LINK}>
+                        Chapters 4
+                      </a>{" "}
+                      and{" "}
+                      <a href="#chapter-5" className={LINK}>
+                        5
+                      </a>{" "}
+                      aren’t optional.
+                    </p>
+                    <Analogy items={HOTEL} />
+                  </Section>
+                </div>
+              </div>
+
+              <div className="max-w-3xl space-y-14">
+                <Section level={3} id="alternatives" title="Alternative approaches">
+                  <SubHeading level={4}>Redis distributed locks</SubHeading>
+                  <p>
+                    <code>SET lock:outbox-publisher &lt;uniqueValue&gt; NX PX 30000</code> acquires a key only if it
+                    doesn’t exist, with a 30 s expiry. Release it with a Lua script that deletes the key only if the value
+                    still matches.
+                  </p>
+                  <CodeBlock language="redis" caption="Acquire, and release only your own lock" code={REDIS_LOCK_CODE} />
+                  <ProsCons
+                    prosLabel="Good for: efficiency locks"
+                    consLabel="Weak for: correctness locks"
+                    pros="You want to avoid two schedulers doing the same expensive work twice, and an occasional duplicate is harmless. A single Redis lock is fast, simple and has nothing to do with the database’s load."
+                    cons="The same pause problem as any lease, plus Redis-specific risks: with asynchronous replication, a failover can lose a just-acquired lock, and two holders appear. Plain SET NX hands out no fencing token. Redlock (acquire on a majority of independent Redis nodes) addresses failover, but still depends on timing assumptions; Martin Kleppmann’s critique (“How to do distributed locking”, 2016) argues it is unsafe for correctness without fencing."
+                  />
+                  <Callout tone="side">
+                    <strong>Granularity mismatch.</strong> A Redis lock usually guards “one publisher runs at a time”,
+                    which throws away parallelism. Per-row claiming in the database scales with instances.
+                  </Callout>
+                  <SubHeading level={4}>Database-native locking</SubHeading>
+                  <TermList items={DB_NATIVE_LOCKS} />
+                </Section>
+
+                <ChapterHeading number={8} title="How to decide" />
+
+                <Section level={3} id="consistency-model" title="Consistency model: what 2PC and sagas each actually give you">
+                  <p>
+                    A useful one-line summary is “2PC for strong consistency, sagas (choreographed or orchestrated) for
+                    eventual consistency”. Three refinements make it precise:
+                  </p>
+                  <DataTable
+                    caption="What 2PC and each saga variant give you"
+                    columns={["", "2PC", "Saga: choreography", "Saga: orchestration"]}
+                    rows={CONSISTENCY_ROWS}
+                  />
+                  <BulletList spacing="relaxed" items={CONSISTENCY_REFINEMENTS} />
+                  <Analogy items={VAULT_RELAY} />
+                </Section>
+              </div>
+
+              <Section level={3} id="2pc-or-saga" title="2PC or saga?">
+                <DecisionTable options={[TWO_PC, SAGA_OPTION]} rows={TWO_PC_OR_SAGA_ROWS} />
+              </Section>
+
+              <Section level={3} id="how-to-claim" title="How should workers claim work from a table?">
+                <DecisionTable options={[PLAIN_FOR_UPDATE, SKIP_LOCKED_LEASE, EXTERNAL_LOCK]} rows={CLAIM_DECISION_ROWS} />
+              </Section>
+
+              <div className="max-w-3xl space-y-14">
+                <Section level={3} id="takeaways" title="Key takeaways">
+                  <Takeaways items={TAKEAWAYS} />
+                </Section>
+
+                <Section level={3} id="connections" title="Where it connects">
+                  <TermList items={CONNECTIONS} />
+                </Section>
+              </div>
+            </OutboxProvider>
+          </LeaseProvider>
+        </ClaimingProvider>
       </TwoPhaseCommitProvider>
     </ConceptPage>
   );

@@ -1,10 +1,10 @@
 "use client";
 
-import { useId, useRef } from "react";
+import { useRef } from "react";
 import { FileCheck2, Lock, Pause, Play, Power, PowerOff, RotateCcw, ScrollText, SkipForward } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Legend } from "@/components/viz/legend";
+import { OptionPicker } from "@/components/viz/option-picker";
 import { entityColourOf } from "@/components/viz/palette";
 import { SimFrame } from "@/components/viz/sim-frame";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
@@ -115,8 +115,6 @@ export function TwoPhaseCommitSim() {
   const { txn } = state;
   const reducedMotion = useReducedMotion();
   const lastAdvance = useRef<number | null>(null);
-  const participantId = useId();
-  const coordinatorId = useId();
   const stopped = isStopped(txn);
   const blocked = isBlocked(txn);
   const status = statusLine(txn);
@@ -166,15 +164,13 @@ export function TwoPhaseCommitSim() {
       meta="transaction T"
       controls={
         <>
-          <FaultPicker
-            id={participantId}
+          <OptionPicker
             label={`${FAULTY_PARTICIPANT} votes or crashes`}
             options={PARTICIPANT_OPTIONS}
             value={state.participantFault}
             onChange={(fault) => dispatch({ type: "setParticipantFault", fault })}
           />
-          <FaultPicker
-            id={coordinatorId}
+          <OptionPicker
             label="Coordinator, once the votes are in"
             options={COORDINATOR_OPTIONS}
             value={state.coordinatorFault}
@@ -293,44 +289,5 @@ export function TwoPhaseCommitSim() {
         ]}
       />
     </SimFrame>
-  );
-}
-
-function FaultPicker<T extends string>({
-  id,
-  label,
-  options,
-  value,
-  onChange,
-}: {
-  id: string;
-  label: string;
-  options: { value: T; label: string }[];
-  value: T;
-  onChange: (value: T) => void;
-}) {
-  return (
-    <div className="space-y-1.5">
-      <p className="text-xs font-medium" id={id}>
-        {label}
-      </p>
-      <ToggleGroup
-        aria-labelledby={id}
-        variant="outline"
-        size="sm"
-        className="flex-wrap"
-        value={[value]}
-        onValueChange={(picked) => {
-          const v = picked[0] as T | undefined;
-          if (v) onChange(v);
-        }}
-      >
-        {options.map((o) => (
-          <ToggleGroupItem key={o.value} value={o.value}>
-            {o.label}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
-    </div>
   );
 }

@@ -1,6 +1,25 @@
 /** Text and data for the distributed transactions page, kept apart from its layout in page.tsx. */
 import Link from "next/link";
-import { Ban, Building2, Database, HardDrive, Layers, Link2, Lock, Plug, Unplug } from "lucide-react";
+import {
+  Ban,
+  Building2,
+  Clock,
+  Database,
+  Eye,
+  HardDrive,
+  Layers,
+  Link2,
+  Lock,
+  Plug,
+  RefreshCw,
+  RotateCcw,
+  ScrollText,
+  Send,
+  Skull,
+  Undo2,
+  Unplug,
+  Workflow,
+} from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { AnalogyItem } from "@/components/concept/analogy";
 import type { DataTableRow } from "@/components/concept/data-table";
@@ -29,13 +48,14 @@ export const CHAPTERS: Chapter[] = [
     number: 3,
     title: "Saga pattern",
     coverage: "Essentials",
+    href: "#chapter-3",
     deepDive: { title: "Saga Pattern", href: "/concepts/saga-pattern/" },
   },
-  { number: 4, title: "Idempotency", coverage: "Essentials" },
-  { number: 5, title: "Transactional Inbox", coverage: "Essentials" },
-  { number: 6, title: "Transactional Outbox", coverage: "Essentials + full lifecycle" },
-  { number: 7, title: "Concurrency control, claiming and leases", coverage: "In full" },
-  { number: 8, title: "How to decide", coverage: "Decision checklists" },
+  { number: 4, title: "Idempotency", coverage: "Essentials", href: "#chapter-4" },
+  { number: 5, title: "Transactional Inbox", coverage: "Essentials", href: "#chapter-5" },
+  { number: 6, title: "Transactional Outbox", coverage: "Essentials + full lifecycle", href: "#chapter-6" },
+  { number: 7, title: "Concurrency control, claiming and leases", coverage: "In full", href: "#chapter-7" },
+  { number: 8, title: "How to decide", coverage: "Decision checklists", href: "#chapter-8" },
 ];
 
 /** The running example's services, each owning its own PostgreSQL database. */
@@ -528,5 +548,711 @@ export const COMPARISON_ROWS: DecisionRow[] = [
       [XA]: "A legacy system where XA between a database and a JMS broker is already established.",
       [SAGA]: "E-commerce checkout spanning several teams’ services.",
     },
+  },
+];
+
+// ── Chapter 3: Saga essentials ───────────────────────────────────────────────
+
+export const SAGA_FORWARD: FlowStep[] = [
+  { label: "T1 Create order", detail: "commits locally", tone: "primary" },
+  { label: "T2 Reserve stock", detail: "commits locally", tone: "primary" },
+  { label: "T3 Charge payment", detail: "fails", tone: "failure" },
+];
+
+export const SAGA_COMPENSATE: FlowStep[] = [
+  { label: "C2 Release stock", detail: "compensates T2", tone: "side" },
+  { label: "C1 Cancel order", detail: "compensates T1", tone: "side" },
+  { label: "Order CANCELLED", tone: "failure" },
+];
+
+export const SAGA_ESSENTIALS: IconCard[] = [
+  {
+    icon: Undo2,
+    title: "Compensation is not rollback",
+    body: (
+      <>
+        A rollback erases; a compensation is a <em>new</em>, forward business action that semantically cancels the old
+        one: a refund, not an un-charge; <code>CANCELLED</code>, not a deleted row. Other services may already have seen
+        and acted on the intermediate state (an email went out), and the compensation must cope with that.
+      </>
+    ),
+  },
+  {
+    icon: Eye,
+    title: "No isolation",
+    body: (
+      <>
+        While a saga runs, other requests see <code>PENDING</code> orders and reserved stock. Pending states (
+        <em>semantic locks</em>) are how you design for that.
+      </>
+    ),
+  },
+  {
+    icon: Workflow,
+    title: "Orchestration vs choreography",
+    body: "A central orchestrator drives the steps explicitly and keeps durable saga state, or each service reacts to the others’ events. Orchestration wins as soon as there are several steps or several failure paths.",
+  },
+  {
+    icon: RefreshCw,
+    title: "Compensations can fail too",
+    body: "And they get delivered more than once. They must be retryable and idempotent, and there must be an escalation path (a reconciliation job, a manual-review queue) for the ones that still fail.",
+  },
+  {
+    icon: ScrollText,
+    title: "Saga state must be durable",
+    body: (
+      <>
+        An orchestrator that keeps its progress only in memory, or a choreography that relies on events alone with no
+        record of where each saga is, can leave an order stuck in <code>PENDING</code> forever after a crash or a lost
+        event, with nothing to notice.
+      </>
+    ),
+  },
+];
+
+export const SAGA_FAILURE_ROWS: DataTableRow[] = [
+  {
+    key: "transient",
+    cells: ["Transient", "Timeout, 503, broker unavailable", <strong key="a">Retry</strong>],
+  },
+  {
+    key: "permanent",
+    cells: ["Permanent (business)", "Card declined, out of stock", <strong key="a">Compensate</strong>],
+  },
+  {
+    key: "ambiguous",
+    cells: [
+      "Ambiguous",
+      "The outcome is unknown",
+      <>
+        <strong>Find out</strong>: query status, retry idempotently, or reconcile. Never “assume failed and compensate”.
+      </>,
+    ],
+  },
+];
+
+// ── Chapter 4: Idempotency essentials ────────────────────────────────────────
+
+export const DEDUP_LEVELS: IconCard[] = [
+  {
+    icon: ScrollText,
+    title: "Message-level",
+    body: (
+      <>
+        “Have I processed <strong>event <code>e-77</code></strong> before?” This is the inbox table, keyed by event ID.
+      </>
+    ),
+  },
+  {
+    icon: Lock,
+    title: "Business-level",
+    body: (
+      <>
+        “Has <strong>order 42</strong> already been charged?” This is a unique constraint on the business key.
+      </>
+    ),
+  },
+];
+
+export const CHECK_THEN_INSERT_ROWS: DataTableRow[] = [
+  { key: "1", cells: ["1", <code key="a">SELECT … order 42</code>, "—"] },
+  { key: "2", cells: ["2", "→ not found", <code key="b">SELECT … order 42</code>] },
+  { key: "3", cells: ["3", <code key="a">INSERT charge</code>, "→ not found"] },
+  {
+    key: "4",
+    cells: [
+      "4",
+      "✅ committed",
+      <>
+        <code>INSERT charge</code> <strong className="text-flow-failure">→ charged twice</strong>
+      </>,
+    ],
+  },
+];
+
+export const ATOMIC_INSERT_ROWS: DataTableRow[] = [
+  { key: "1", cells: ["1", <code key="a">INSERT … ON CONFLICT DO NOTHING</code>, "—"] },
+  { key: "2", cells: ["2", "→ 1 row: do the work", <code key="b">INSERT … ON CONFLICT DO NOTHING</code>] },
+  {
+    key: "3",
+    cells: [
+      "3",
+      "✅ committed",
+      <>
+        → 0 rows: <strong className="text-flow-success">already done, skip</strong>
+      </>,
+    ],
+  },
+];
+
+export const EFFECTIVELY_ONCE: FlowStep[] = [
+  { label: "At-least-once delivery", detail: "never lost, maybe twice", tone: "primary" },
+  { label: "Idempotent effects", detail: "a repeat changes nothing", tone: "primary" },
+  { label: "Effectively-once", tone: "success" },
+];
+
+// ── Chapter 5: Transactional inbox essentials ───────────────────────────────
+
+export const INBOX_SQL = `
+BEGIN;
+  INSERT INTO inbox (event_id, event_type, received_at)
+       VALUES ('e-77', 'OrderPlaced', now())
+  ON CONFLICT (event_id) DO NOTHING;          -- 0 rows → duplicate → skip the work, just ack
+  UPDATE stock SET reserved = reserved + 2 WHERE sku = 'SKU-1';   -- only if 1 row inserted
+COMMIT;
+-- only now: commit the Kafka offset
+`;
+
+export const INBOX_PAIRING_ROWS: DataTableRow[] = [
+  {
+    key: "record-then-work",
+    cells: [
+      "Record, then work, in two transactions",
+      <>
+        <strong className="text-flow-failure">Loses the work</strong>: a crash after the record leaves the event marked
+        processed, so the redelivery is skipped.
+      </>,
+    ],
+  },
+  {
+    key: "work-then-record",
+    cells: [
+      "Work, then record, in two transactions",
+      <>
+        <strong className="text-flow-failure">Double-applies it</strong>: a crash before the record means the
+        redelivery runs the work again.
+      </>,
+    ],
+  },
+  {
+    key: "together",
+    cells: [
+      "Record and work in one local transaction",
+      <>
+        <strong className="text-flow-success">Exactly the pairing that works</strong>: both persist, or neither.
+      </>,
+    ],
+  },
+];
+
+// ── Chapter 6: Transactional outbox essentials ──────────────────────────────
+
+export const PUBLISH_THEN_COMMIT: FlowStep[] = [
+  { label: "Publish OrderPlaced", tone: "primary" },
+  { label: "DB rolls back", tone: "failure" },
+  { label: "Phantom event", detail: "for an order that doesn’t exist", tone: "failure" },
+];
+
+export const COMMIT_THEN_PUBLISH: FlowStep[] = [
+  { label: "COMMIT order", tone: "success" },
+  { label: "Crash in the gap", tone: "failure" },
+  { label: "Lost event", detail: "nobody hears about the order", tone: "failure" },
+];
+
+export const OUTBOX_RULES: IconCard[] = [
+  {
+    icon: Send,
+    title: "Mark PUBLISHED only after the broker acks",
+    body: (
+      <>
+        Use <code>acks=all</code> for durability. The reverse order loses events.
+      </>
+    ),
+  },
+  {
+    icon: Unplug,
+    title: "Publish outside the DB transaction",
+    body: "Holding row locks and a DB connection open across a network call to Kafka makes slow brokers hold up your database. The short claim transaction (Chapter 7) fixes that.",
+  },
+  {
+    icon: RefreshCw,
+    title: "Duplicates are by design",
+    body: "The crash window between the Kafka ack and the PUBLISHED update, a publish whose ack was lost, and a stale publisher (Chapter 7) all re-publish. The outbox gives reliable at-least-once publication; consumers get effectively-once through the inbox. Kafka’s idempotent producer only dedups the producer’s own retries within a session, not a second publisher’s send.",
+  },
+];
+
+export const POLLING_VS_CDC_ROWS: DataTableRow[] = [
+  {
+    key: "polling",
+    cells: [
+      "Polling publisher",
+      "A scheduler queries the outbox table (every 500 ms here) and claims rows.",
+      "Simple, and fine at moderate volume.",
+    ],
+  },
+  {
+    key: "cdc",
+    cells: [
+      "CDC (Debezium)",
+      "Tails the PostgreSQL WAL and publishes each committed outbox row.",
+      "Commit-ordered, near-real-time publication with no polling load, at the cost of running Kafka Connect.",
+    ],
+  },
+];
+
+// ── Chapter 7: Concurrency control and distributed claiming ─────────────────
+
+export const FOR_UPDATE_SQL = `
+BEGIN;
+  SELECT * FROM outbox WHERE id = 7 FOR UPDATE;   -- take an exclusive row lock
+  -- … do something with row 7 …
+  UPDATE outbox SET status = 'PUBLISHED' WHERE id = 7;
+COMMIT;                                            -- lock released here
+`;
+
+export const SKIP_LOCKED_SQL = `
+SELECT id, payload FROM outbox
+ WHERE status = 'PENDING'
+ ORDER BY created_at
+ LIMIT 100
+ FOR UPDATE SKIP LOCKED;
+`;
+
+export const SKIP_LOCKED_SUPPORT_ROWS: DataTableRow[] = [
+  {
+    key: "pg",
+    cells: ["PostgreSQL 9.5+", <code key="a">FOR UPDATE SKIP LOCKED</code>, "Row-level; works with LIMIT and ORDER BY; can sit in a subquery of an UPDATE"],
+  },
+  {
+    key: "mysql",
+    cells: [
+      "MySQL 8.0+ (InnoDB)",
+      <code key="a">FOR UPDATE SKIP LOCKED</code>,
+      "Needs a usable index on the WHERE, or InnoDB locks (and skips) far more rows than intended",
+    ],
+  },
+  { key: "oracle", cells: ["Oracle", <code key="a">FOR UPDATE SKIP LOCKED</code>, "Long supported; ROWNUM / FETCH FIRST interaction needs care"] },
+  { key: "mssql", cells: ["SQL Server", <code key="a">WITH (UPDLOCK, READPAST)</code>, "Table hints: same idea, different spelling"] },
+];
+
+export const CLERKS: AnalogyItem[] = [
+  { analogy: "A pile of job folders on a counter", stands_for: "the outbox table" },
+  { analogy: "Without the rule, every clerk reaches for the top folder", stands_for: "same first rows" },
+  {
+    analogy: "and if someone’s already holding it, the next clerk stands and waits",
+    stands_for: "blocking on the row lock",
+  },
+  {
+    analogy: "With the rule, a clerk who sees a folder already in someone’s hand just takes the next free one",
+    stands_for: "SKIP LOCKED: skip, don’t wait",
+  },
+  { analogy: "But a hand on the folder only lasts while it’s held", stands_for: "lock lives until commit" },
+  {
+    analogy: "Once the clerk puts it down to make a phone call, another clerk can grab it",
+    stands_for: "commit, then publish",
+  },
+  { analogy: "unless the first one wrote “taken by Asha” on it first", stands_for: "update to PROCESSING" },
+];
+
+export const ATOMIC_CLAIM_SQL = `
+-- one statement, one short transaction
+UPDATE outbox
+   SET status      = 'PROCESSING',
+       claimed_by  = 'publisher-pod-3',
+       claimed_at  = now(),
+       lease_until = now() + interval '30 seconds',
+       claim_token = claim_token + 1               -- fencing token, see below
+ WHERE id IN (
+        SELECT id FROM outbox
+         WHERE (status = 'PENDING' AND next_attempt_at <= now())
+            OR (status = 'PROCESSING' AND lease_until < now())   -- expired claims
+         ORDER BY created_at
+         LIMIT 100
+         FOR UPDATE SKIP LOCKED)
+RETURNING id, aggregate_id, payload, claim_token;
+-- COMMIT → row locks released, but status=PROCESSING keeps other publishers off these rows
+`;
+
+export const AFTER_CLAIM_CODE = `
+for row in claimed:
+    kafka.send(key = row.aggregateId, value = row.payload).get()   // wait for broker ack
+    UPDATE outbox SET status = 'PUBLISHED', published_at = now()
+     WHERE id = row.id AND claimed_by = 'publisher-pod-3' AND claim_token = row.claimToken
+    -- 0 rows updated → we lost the claim (lease expired, someone else took it): log it, move on
+`;
+
+export const CLAIM_STEPS: FlowStep[] = [
+  { label: "Select", detail: "eligible rows", tone: "primary" },
+  { label: "Lock", detail: "skipping rows others hold", tone: "primary" },
+  { label: "Update", detail: "to PROCESSING", tone: "primary" },
+  { label: "Record ownership", detail: "claimed_by, lease, token", tone: "primary" },
+  { label: "Commit", detail: "milliseconds", tone: "success" },
+  { label: "Publish", detail: "afterwards, outside the txn", tone: "side" },
+];
+
+export const LEASE_COLUMN_ROWS: DataTableRow[] = [
+  { key: "by", cells: [<code key="c">claimed_by</code>, "Which instance holds the claim. For debugging, and for the ownership check on the final update."] },
+  { key: "at", cells: [<code key="c">claimed_at</code>, "When it was claimed. For monitoring (“claims older than 5 min” = stuck publisher)."] },
+  { key: "until", cells: [<code key="c">lease_until</code>, "Until when the claim is valid. After that, the row is eligible for anyone to re-claim."] },
+  {
+    key: "token",
+    cells: [
+      <code key="c">claim_token</code>,
+      <>
+        Incremented on every claim. A monotonically increasing <em>fencing token</em> that tells the current claim apart
+        from stale ones.
+      </>,
+    ],
+  },
+];
+
+export const LEASE_RULES: IconCard[] = [
+  {
+    icon: Skull,
+    title: "Crash recovery",
+    body: (
+      <>
+        If pod-3 dies, its rows’ <code>lease_until</code> passes, and the{" "}
+        <code>OR (status = &apos;PROCESSING&apos; AND lease_until &lt; now())</code> clause in the claim query picks them
+        up again. No coordinator and no manual intervention are needed.
+      </>
+    ),
+  },
+  {
+    icon: Clock,
+    title: "Choosing the lease length",
+    body: "Comfortably longer than the worst normal processing time for a batch (publish + ack + status update). Too short, and slow-but-alive publishers lose claims they’re still working on, which causes duplicates. Too long, and a crashed publisher’s rows sit idle for that long.",
+  },
+  {
+    icon: RotateCcw,
+    title: "Renewal",
+    body: (
+      <>
+        For long-running work, the holder periodically extends its lease (
+        <code>UPDATE … SET lease_until = now() + 30s WHERE id = ? AND claimed_by = me AND claim_token = ?</code>). If the
+        renewal updates 0 rows, the holder has lost the claim and should stop.
+      </>
+    ),
+  },
+  {
+    icon: Database,
+    title: "Use the database’s clock",
+    body: (
+      <>
+        Compute <code>lease_until</code> and compare against it with <code>now()</code> on the DB server, never with each
+        pod’s local clock. Pods with skewed clocks would otherwise disagree about whether a lease has expired.
+      </>
+    ),
+  },
+];
+
+export const HOTEL: AnalogyItem[] = [
+  { analogy: "A hotel room key card", stands_for: "the lease" },
+  { analogy: "that stops working at checkout time", stands_for: "lease_until" },
+  { analogy: "A guest is taken ill and never checks out", stands_for: "publisher crash" },
+  {
+    analogy: "but the room still frees up at noon and housekeeping can give it to someone else",
+    stands_for: "expired-claim reclamation",
+  },
+  { analogy: "A guest staying longer extends at the desk", stands_for: "lease renewal" },
+  { analogy: "A guest who dozed off past checkout", stands_for: "GC pause" },
+  { analogy: "can still order room service on the phone", stands_for: "external side effect" },
+  {
+    analogy: "before discovering their card no longer opens the door",
+    stands_for: "fenced out of the DB",
+  },
+  {
+    analogy: "The kitchen has to check that order against the current booking, or two breakfasts get made",
+    stands_for: "idempotency at the receiver",
+  },
+];
+
+export const REDIS_LOCK_CODE = `
+# acquire: only if the key doesn't exist, with a 30 s expiry
+SET lock:outbox-publisher <uniqueValue> NX PX 30000
+
+# release: a Lua script that deletes the key only if the value still matches
+if redis.call("GET", KEYS[1]) == ARGV[1] then
+    return redis.call("DEL", KEYS[1])
+end
+return 0
+`;
+
+export const DB_NATIVE_LOCKS: Term[] = [
+  {
+    term: "Row claiming",
+    detail:
+      "SKIP LOCKED + status + lease, as above. The usual answer for work queues that live in the database anyway: the claim and the data are in the same transactional store, and the ownership check is a plain WHERE clause.",
+  },
+  {
+    term: "Advisory locks",
+    detail: (
+      <>
+        PostgreSQL <code>pg_try_advisory_lock(key)</code> / <code>pg_try_advisory_xact_lock(key)</code>: application-defined
+        locks on arbitrary integers, not tied to any row. Useful for “only one instance runs the nightly reconciliation”
+        (leader-per-job). A session-level advisory lock is released when the connection drops, so a crashed holder frees
+        it automatically. Watch out for connection poolers (PgBouncer in transaction mode), which can break session-level
+        locks.
+      </>
+    ),
+  },
+  {
+    term: "A lock table / ShedLock-style scheduler locks",
+    detail: (
+      <>
+        One row per job name with <code>locked_until</code> and <code>locked_by</code>, acquired by a conditional{" "}
+        <code>UPDATE</code>. The same lease idea at job granularity, and what libraries like ShedLock implement for{" "}
+        <code>@Scheduled</code> jobs.
+      </>
+    ),
+  },
+  {
+    term: "Consensus-backed locks (ZooKeeper, etcd)",
+    detail: "Suit leader election and correctness-critical locks, with real fencing tokens (zxid, revision).",
+  },
+];
+
+// ── Chapter 8: How to decide ────────────────────────────────────────────────
+
+export const CONSISTENCY_ROWS: DataTableRow[] = [
+  { key: "a", cells: ["Atomicity", "✅ Real, all-or-nothing", "Semantic: compensations", "Semantic: compensations"] },
+  {
+    key: "i",
+    cells: ["Isolation", "✅ Locks held until the decision", "❌ Intermediate states visible", "❌ Intermediate states visible"],
+  },
+  {
+    key: "c",
+    cells: [
+      "Consistency model",
+      "Strong, all-or-nothing",
+      "Eventual",
+      <>
+        Eventual. <strong>Same model as choreography</strong>
+      </>,
+    ],
+  },
+  {
+    key: "adds",
+    cells: [
+      "What the variant adds",
+      "—",
+      "Decoupling",
+      "Control and visibility: durable saga state, timeouts, ordered compensations",
+    ],
+  },
+];
+
+export const CONSISTENCY_REFINEMENTS: React.ReactNode[] = [
+  <>
+    <strong>2PC isn’t automatically a single consistent snapshot across databases.</strong> Phase-2 COMMIT messages
+    reach participants one after another. A plain MVCC read across both databases at that instant can see{" "}
+    <code>orders</code> committed and <code>inventory</code> not yet. Writers and locking readers are blocked by the held
+    locks, but there’s no global snapshot unless the system provides one (Spanner’s TrueTime, CockroachDB’s HLC
+    timestamps).
+  </>,
+  <>
+    <strong>Orchestration doesn’t make a saga more consistent.</strong> It makes <em>reaching</em> the consistent end
+    state more reliable and observable. Every step still commits locally and is visible mid-flight.
+  </>,
+  <>
+    <strong>“Eventual” is conditional.</strong> It holds only if messages aren’t lost (outbox), duplicates don’t
+    overshoot (inbox / idempotency), and compensations eventually succeed (retries + escalation). Without those a saga
+    ends up <em>permanently</em> inconsistent.
+  </>,
+];
+
+export const VAULT_RELAY: AnalogyItem[] = [
+  { analogy: "2PC is a bank vault that needs two keyholders: it is either open or shut, never half-open", stands_for: "atomicity" },
+  { analogy: "and both keyholders must wait at the door until both turn their keys", stands_for: "locks held until the decision" },
+  { analogy: "A saga is a relay race: each runner finishes their leg independently", stands_for: "local commit" },
+  { analogy: "spectators can see the baton mid-race", stands_for: "no isolation" },
+  {
+    analogy: "and if a later runner falls, earlier legs can’t be un-run, only corrected afterwards",
+    stands_for: "compensation",
+  },
+  { analogy: "Whether a coach shouts instructions to each runner", stands_for: "orchestrator" },
+  { analogy: "or each runner just watches for the baton", stands_for: "choreography" },
+  { analogy: "it’s the same race with the baton visibly in transit", stands_for: "the same eventual consistency" },
+];
+
+export const TWO_PC = "2PC / XA";
+export const SAGA_OPTION = "Saga";
+
+export const TWO_PC_OR_SAGA_ROWS: DecisionRow[] = [
+  {
+    question: "Do all participants support a prepare phase (XA or equivalent)?",
+    answers: { [TWO_PC]: "Yes: all are databases / brokers you control.", [SAGA_OPTION]: "No: HTTP APIs, Kafka, third-party providers." },
+    examples: {
+      [TWO_PC]: "Two PostgreSQL databases in one billing app, via Narayana.",
+      [SAGA_OPTION]: "Order Service → Kafka → a payment gateway that can only charge or refund.",
+    },
+  },
+  {
+    question: "Must intermediate states be invisible to others?",
+    answers: { [TWO_PC]: "Yes: strict isolation required.", [SAGA_OPTION]: "No: a visible PENDING state is acceptable." },
+    examples: {
+      [TWO_PC]: "Moving money between two internal ledger DBs, where a half-moved balance must never be read.",
+      [SAGA_OPTION]: "An order showing “processing payment” for a few seconds.",
+    },
+  },
+  {
+    question: "Who owns the participants?",
+    answers: { [TWO_PC]: "One team, one deployment boundary.", [SAGA_OPTION]: "Different teams, independently deployed." },
+    examples: {
+      [TWO_PC]: "One monolith with two datasources.",
+      [SAGA_OPTION]: "Separate Order, Payment and Inventory teams.",
+    },
+  },
+  {
+    question: "How long can locks be held?",
+    answers: { [TWO_PC]: "Milliseconds; low contention.", [SAGA_OPTION]: "Must not hold locks across network calls." },
+    examples: {
+      [TWO_PC]: "A low-traffic back-office app.",
+      [SAGA_OPTION]: "A flash sale hammering one SKU’s stock row.",
+    },
+  },
+  {
+    question: "Can the business express “undo” as an action?",
+    answers: { [TWO_PC]: "No meaningful compensation exists.", [SAGA_OPTION]: "Yes: refund, release, cancel." },
+    examples: {
+      [TWO_PC]: "Nothing to undo afterwards: an aborted 2PC transaction never committed anywhere.",
+      [SAGA_OPTION]: "Refund the card, release the reservation.",
+    },
+  },
+  {
+    question: "Is a distributed database available instead?",
+    answers: { [TWO_PC]: "Let it do 2PC internally.", [SAGA_OPTION]: "Not applicable." },
+    examples: {
+      [TWO_PC]: "A cross-shard transaction in CockroachDB or Spanner.",
+      [SAGA_OPTION]: "Not applicable: with a distributed database, the cross-shard transaction is the database’s job.",
+    },
+  },
+];
+
+export const PLAIN_FOR_UPDATE = "Plain FOR UPDATE (hold the txn during the work)";
+export const SKIP_LOCKED_LEASE = "SKIP LOCKED + status + lease";
+export const EXTERNAL_LOCK = "External lock (Redis / advisory / ZooKeeper)";
+
+export const CLAIM_DECISION_ROWS: DecisionRow[] = [
+  {
+    question: "How many concurrent workers?",
+    answers: {
+      [PLAIN_FOR_UPDATE]: "One, or contention is negligible.",
+      [SKIP_LOCKED_LEASE]: "Many instances draining one table in parallel.",
+      [EXTERNAL_LOCK]: "Exactly one should run at all.",
+    },
+    examples: {
+      [PLAIN_FOR_UPDATE]: "A single nightly job updating one config row.",
+      [SKIP_LOCKED_LEASE]: "6 pods of Order Service, each running the outbox publisher.",
+      [EXTERNAL_LOCK]: "A nightly settlement-reconciliation job.",
+    },
+  },
+  {
+    question: "Does the work involve slow network I/O?",
+    answers: {
+      [PLAIN_FOR_UPDATE]: "No: pure DB work, milliseconds.",
+      [SKIP_LOCKED_LEASE]: "Yes: must not hold a DB transaction across it.",
+      [EXTERNAL_LOCK]: "Varies.",
+    },
+    examples: {
+      [PLAIN_FOR_UPDATE]: "Recomputing a cached total inside the DB.",
+      [SKIP_LOCKED_LEASE]: "Publishing to Kafka, calling a payment gateway.",
+      [EXTERNAL_LOCK]: "Generating a large report.",
+    },
+  },
+  {
+    question: "What if the worker crashes mid-work?",
+    answers: {
+      [PLAIN_FOR_UPDATE]: "The txn aborts and the lock is freed automatically: fine.",
+      [SKIP_LOCKED_LEASE]: "Lease expiry lets another worker re-claim.",
+      [EXTERNAL_LOCK]: "The lock’s TTL or session end frees it.",
+    },
+    examples: {
+      [PLAIN_FOR_UPDATE]: "The nightly config job’s pod dies: its transaction rolls back and the row unlocks.",
+      [SKIP_LOCKED_LEASE]: "A pod OOM-killed mid-batch.",
+      [EXTERNAL_LOCK]: "The leader pod restarted by Kubernetes.",
+    },
+  },
+  {
+    question: "Is a duplicate execution harmful?",
+    answers: {
+      [PLAIN_FOR_UPDATE]: "Prevented: the work is inside the txn.",
+      [SKIP_LOCKED_LEASE]: "Possible on stale workers: the receiver must be idempotent.",
+      [EXTERNAL_LOCK]: "Possible with Redis; fence with ZooKeeper / etcd for correctness.",
+    },
+    examples: {
+      [PLAIN_FOR_UPDATE]: "The cached total is recomputed and saved in one transaction, so a crash leaves nothing half-applied.",
+      [SKIP_LOCKED_LEASE]: "The consumer’s inbox dedups a re-published event.",
+      [EXTERNAL_LOCK]: "A duplicate cache warm-up is fine; a duplicate payout is not → use etcd + fencing.",
+    },
+  },
+];
+
+export const TAKEAWAYS: React.ReactNode[] = [
+  <>
+    <strong>A transaction is atomic only within one resource.</strong> <code>@Transactional</code> covers one connection;
+    HTTP calls and Kafka sends inside it are not covered.
+  </>,
+  <>
+    <strong>A timeout is an unknown outcome, not a failure.</strong> Resolve it by asking or by retrying idempotently,
+    never by assuming.
+  </>,
+  <>
+    <strong>2PC gives real atomicity by holding locks and blocking on coordinator failure.</strong> That’s fine inside one
+    system you own or a distributed database, and wrong between independent services.
+  </>,
+  <>
+    <strong>Sagas trade atomicity and isolation for availability.</strong> Use compensations, durable saga state, and an
+    escalation path for compensations that fail.
+  </>,
+  <>
+    <strong>At-least-once + idempotency = effectively-once.</strong> Dedup at the message level (inbox) <em>and</em> the
+    business level (unique constraints).
+  </>,
+  <>
+    <strong>The outbox removes the dual write.</strong> Publish after commit, outside the transaction, mark published only
+    after the broker ack, and expect duplicates.
+  </>,
+  <>
+    <strong>Claim rows with SKIP LOCKED, but persist the claim.</strong> Locks die at commit; status +{" "}
+    <code>claimed_by</code> + <code>lease_until</code> + fencing token survive it.
+  </>,
+  <>
+    <strong>Leases bound how long a dead worker blocks progress. They can’t stop a paused worker’s external side
+    effects.</strong> The receiver’s idempotency is the last line of defence.
+  </>,
+];
+
+export const CONNECTIONS: Term[] = [
+  {
+    term: "Saga Pattern",
+    detail: (
+      <>
+        The full treatment of Chapter 3: the complete order / payment / inventory example with success and failure paths,
+        timeouts, failing compensations, saga state persistence and recovery. See{" "}
+        <Link href="/concepts/saga-pattern/" className={LINK}>
+          Saga Pattern
+        </Link>
+        .
+      </>
+    ),
+  },
+  {
+    term: "CAP Theorem",
+    detail: (
+      <>
+        The consistency models behind “eventually consistent”, and the three different meanings of “C”. See{" "}
+        <Link href="/concepts/cap-theorem/" className={LINK}>
+          CAP Theorem
+        </Link>
+        .
+      </>
+    ),
+  },
+  {
+    term: "Sharding, partitioning and replication",
+    detail: "Why cross-shard transactions push you into exactly these trade-offs even inside one application.",
+  },
+  {
+    term: "ZooKeeper and distributed coordination",
+    detail: "Consensus-backed locks and fencing tokens, which work because the protected resource checks the token.",
+  },
+  {
+    term: "Write-ahead log",
+    detail: "How a single database achieves atomicity and durability, and the log that CDC tails.",
+  },
+  {
+    term: "Message queues vs pub/sub",
+    detail: "The broker semantics behind at-least-once delivery.",
   },
 ];
