@@ -58,9 +58,17 @@ function Spectrum() {
         <span className="text-right text-flow-primary">Cheaper decisions (need nothing) →</span>
       </div>
       <div aria-hidden className="mt-2 h-1.5 rounded-full bg-gradient-to-r from-flow-success to-flow-primary" />
-      <ol aria-label="Algorithms from most information to least" className="mt-3 flex flex-wrap justify-between gap-x-3 gap-y-1 font-mono text-xs">
-        {SPECTRUM.map((s) => (
-          <li key={s}>{s}</li>
+      {/* one column per algorithm under the bar from sm up; on a phone the names wrap as a row */}
+      <ol
+        aria-label="Algorithms from most information to least"
+        className="mt-3 flex flex-wrap justify-between gap-x-3 gap-y-1 font-mono text-[11px] leading-4 sm:grid"
+        style={{ gridTemplateColumns: `repeat(${SPECTRUM.length}, auto)` }}
+      >
+        {SPECTRUM.map((s, i) => (
+          <li key={s} className={i === 0 ? "text-left" : i === SPECTRUM.length - 1 ? "text-right" : "text-center"}>
+            {/* non-breaking hyphens: "least-conn" wraps between words, never at its hyphen */}
+            {s.replaceAll("-", "\u2011")}
+          </li>
         ))}
       </ol>
     </figure>
@@ -109,7 +117,7 @@ export default function LoadBalancingPage() {
               <Analogy items={SUPERMARKET_ANALOGY} />
               <p>
                 The sim puts one balancer in front of four backends, each running two requests at a time (a box per
-                worker, filling as the request progresses) and queueing the rest (orange dots). A request is about 400 ms
+                worker, filling as the request progresses) and queueing the rest (grey dots). A request is about 400 ms
                 of work, and a slow one, such as a report, about 5 s. The fleets give one backend 4× the workers (the big
                 box), make one do everything at quarter speed (a noisy neighbour or GC storm), or make one pass its health
                 check but fail every request at once. Pick an algorithm, a fleet and a request mix, then press Play; the

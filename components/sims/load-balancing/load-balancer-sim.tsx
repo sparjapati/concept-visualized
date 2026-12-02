@@ -30,6 +30,8 @@ import { useLoadBalancer } from "./store";
 
 /** Queued requests drawn as dots; past this many the rest are a "+n". */
 const QUEUE_DOTS = 10;
+/** Neutral, not an orange or other entity colour: a queue belongs to no backend in particular. */
+const QUEUED_COLOUR = "color-mix(in oklch, var(--muted-foreground) 70%, transparent)";
 
 /** One balancer in front of four backends, fed a seeded stream of requests. */
 export function LoadBalancerSim() {
@@ -167,7 +169,7 @@ export function LoadBalancerSim() {
         className="mt-2"
         items={[
           { label: "running", colour: "var(--flow-primary)", shape: "square" },
-          { label: "queued", colour: "var(--flow-side)" },
+          { label: "queued", colour: QUEUED_COLOUR },
           { label: "error", colour: "var(--flow-failure)" },
         ]}
       />
@@ -228,9 +230,9 @@ function ServerRow({ server: s, index, now, share }: { server: Server; index: nu
         </div>
         <div className="flex min-w-0 flex-1 items-center gap-0.5">
           {Array.from({ length: Math.min(queued, QUEUE_DOTS) }, (_, q) => (
-            <span key={q} className="size-2 shrink-0 rounded-full bg-flow-side" />
+            <span key={q} className="size-2 shrink-0 rounded-full" style={{ backgroundColor: QUEUED_COLOUR }} />
           ))}
-          {queued > QUEUE_DOTS && <span className="ml-0.5 font-mono text-[10px] text-flow-side">+{queued - QUEUE_DOTS}</span>}
+          {queued > QUEUE_DOTS && <span className="ml-0.5 font-mono text-[10px] text-muted-foreground">+{queued - QUEUE_DOTS}</span>}
           {s.failing && s.sent > 0 && inFlight(s) === 0 && (
             <span className="font-mono text-[10px] text-flow-failure">0 in flight: looks idle</span>
           )}
