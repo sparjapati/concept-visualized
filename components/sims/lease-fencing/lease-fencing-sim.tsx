@@ -98,6 +98,7 @@ export function LeaseFencingSim() {
               label="Fencing (token check)"
               options={FENCING}
               value={config.fencing ? "on" : "off"}
+              disabled={config.worker === "crash"}
               onChange={(v) => dispatch({ type: "setVariant", variant: { ...config, fencing: v === "on" } })}
             />
             <OptionPicker

@@ -264,7 +264,7 @@ export function TwoPhaseCommitSim() {
         {blocked && <span className="text-flow-failure">: other transactions wait</span>}
       </p>
 
-      <ol className="mt-2 min-h-[5.75rem] space-y-0 rounded-lg lg:h-[5.75rem] lg:overflow-hidden border bg-muted/30 px-2 py-1.5 font-mono text-[0.7rem] leading-5" aria-label="Messages so far">
+      <ol className="mt-2 min-h-[6rem] space-y-0 rounded-lg lg:h-[6rem] lg:overflow-hidden border bg-muted/30 px-2 py-1.5 font-mono text-[0.7rem] leading-5" aria-label="Messages so far">
         {shown.length === 0 && <li className="text-muted-foreground">Press Next or Play to send PREPARE.</li>}
         {shown.map((m, i) => {
           const isLatest = firstShown + i >= state.lastMoveFrom;

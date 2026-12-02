@@ -1105,7 +1105,7 @@ export const TWO_PC_OR_SAGA_ROWS: DecisionRow[] = [
     question: "Can the business express “undo” as an action?",
     answers: { [TWO_PC]: "No meaningful compensation exists.", [SAGA_OPTION]: "Yes: refund, release, cancel." },
     examples: {
-      [TWO_PC]: "Nothing to undo afterwards: an aborted 2PC transaction never committed anywhere.",
+      [TWO_PC]: "A transfer between two ledger databases you own: once the customer has seen the credit, a half-done move can’t be “un-sent”, so it must never happen half-way.",
       [SAGA_OPTION]: "Refund the card, release the reservation.",
     },
   },
@@ -1171,7 +1171,7 @@ export const CLAIM_DECISION_ROWS: DecisionRow[] = [
       [EXTERNAL_LOCK]: "Possible with Redis; fence with ZooKeeper / etcd for correctness.",
     },
     examples: {
-      [PLAIN_FOR_UPDATE]: "The cached total is recomputed and saved in one transaction, so a crash leaves nothing half-applied.",
+      [PLAIN_FOR_UPDATE]: "A second worker’s FOR UPDATE blocks on the same job row; once the first commits, it re-evaluates the row, finds it no longer PENDING, and moves on, so the work runs once.",
       [SKIP_LOCKED_LEASE]: "The consumer’s inbox dedups a re-published event.",
       [EXTERNAL_LOCK]: "A duplicate cache warm-up is fine; a duplicate payout is not → use etcd + fencing.",
     },
