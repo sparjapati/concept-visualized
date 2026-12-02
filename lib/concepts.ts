@@ -29,7 +29,15 @@ export const CONCEPTS: Concept[] = [
     tagline: "Spreading traffic evenly is easy; spreading work evenly is the hard part.",
     area: "Traffic Control",
     tryIt: "Pick an algorithm, then slow a node, fail one or mix in slow requests, and watch the queues and p99.",
-    related: ["consistent-hashing"],
+    related: ["consistent-hashing", "load-balancing-l4-vs-l7"],
+  },
+  {
+    slug: "load-balancing-l4-vs-l7",
+    title: "L4 vs L7 Load Balancing",
+    tagline: "L4 balances connections; L7 balances requests. Everything else follows.",
+    area: "Traffic Control",
+    tryIt: "Send the same traffic through an L4 and an L7 balancer: route by path, spread gRPC calls, survive a crash, carry MySQL.",
+    related: ["load-balancing"],
   },
   {
     slug: "rate-limiters",
@@ -74,6 +82,7 @@ export const PUBLISHED: Set<string> = new Set([
   "cap-theorem",
   "distributed-transactions",
   "load-balancing",
+  "load-balancing-l4-vs-l7",
 ]);
 
 export function getConcept(slug: string): Concept {
