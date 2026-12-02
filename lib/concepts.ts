@@ -21,7 +21,15 @@ export const CONCEPTS: Concept[] = [
     tagline: "Add or remove a node and only a small slice of keys moves.",
     area: "Scaling & Partitioning",
     tryIt: "Add or remove a server and watch which keys move, then add virtual nodes to even out the arcs.",
-    related: ["cap-theorem"],
+    related: ["cap-theorem", "load-balancing"],
+  },
+  {
+    slug: "load-balancing",
+    title: "Load Balancing Algorithms",
+    tagline: "Spreading traffic evenly is easy; spreading work evenly is the hard part.",
+    area: "Traffic Control",
+    tryIt: "Pick an algorithm, then slow a node, fail one or mix in slow requests, and watch the queues and p99.",
+    related: ["consistent-hashing"],
   },
   {
     slug: "rate-limiters",
@@ -65,6 +73,7 @@ export const PUBLISHED: Set<string> = new Set([
   "saga-pattern",
   "cap-theorem",
   "distributed-transactions",
+  "load-balancing",
 ]);
 
 export function getConcept(slug: string): Concept {

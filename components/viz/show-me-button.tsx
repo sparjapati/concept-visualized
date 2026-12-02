@@ -20,6 +20,22 @@ function visibleFraction(element: Element): number {
   return Math.max(0, visible) / rect.height;
 }
 
+/**
+ * A visual taller than its scrolling wrapper (StickySim on a short screen) can be mostly visible
+ * yet scrolled down to its controls, its top out of sight. Scrolls only that wrapper back up to
+ * the visual's top, leaving the page (and the paragraph being read) where it is.
+ */
+function revealTop(element: Element, behavior: ScrollBehavior) {
+  for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+    const { overflowY } = getComputedStyle(parent);
+    if ((overflowY === "auto" || overflowY === "scroll") && parent.scrollHeight > parent.clientHeight) {
+      const offset = element.getBoundingClientRect().top - parent.getBoundingClientRect().top;
+      if (offset < 0) parent.scrollBy({ top: offset, behavior });
+      return;
+    }
+  }
+}
+
 export function ShowMeButton({
   onShow,
   target,
@@ -38,8 +54,11 @@ export function ShowMeButton({
       onClick={() => {
         onShow();
         const element = target?.current;
+        const behavior = reducedMotion ? "auto" : "smooth";
         if (element && visibleFraction(element) < MIN_VISIBLE_FRACTION) {
-          element.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "nearest" });
+          element.scrollIntoView({ behavior, block: "nearest" });
+        } else if (element) {
+          revealTop(element, behavior);
         }
       }}
     >
