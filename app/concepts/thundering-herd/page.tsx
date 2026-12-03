@@ -140,7 +140,8 @@ export default function ThunderingHerdPage() {
                 <Show m="background-refresh">Background refresh</Show>
               </Row>
               <p>
-                Jitter keeps every miss but spreads them out, so the burst fits under the line. Early expiry and background
+                Jitter keeps every miss but spreads them over a few seconds: the peak falls from 64 to under 40 queries a second,
+                still over the line, but brief enough for the queue to drain before anyone gives up. Early expiry and background
                 refresh reload each key before it expires, so readers hardly ever miss at all.
               </p>
             </Section>

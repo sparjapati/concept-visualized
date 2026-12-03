@@ -289,7 +289,7 @@ export default function CachingFundamentalsPage() {
             <InvalidationTimeline />
             <p>
               TTL serves the old version until the entry expires. Deleting on write, or moving to a new key, costs one miss per
-              change but never serves stale data. Write-through never even misses.
+              change but never serves stale data. Write-through never misses after the first read.
             </p>
           </Section>
         </div>

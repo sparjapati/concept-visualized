@@ -23,8 +23,8 @@ fun percentile(latenciesMs: List<Long>, p: Double): Long {
 export const RANKS: DataTableRow[] = [
   row("100", "100", "50th", "90th", "95th", <strong key="s">99th</strong>, "100th"),
   row("200", "200", "100th", "180th", "190th", <strong key="s">198th</strong>, "200th"),
-  row("1000", "1,000", "500th", "900th", "950th", <strong key="s">990th</strong>, "1000th"),
-  row("10000", "10,000", "5000th", "9000th", "9500th", <strong key="s">9900th</strong>, "9991st"),
+  row("1000", "1,000", "500th", "900th", "950th", <strong key="s">990th</strong>, "999th"),
+  row("10000", "10,000", "5000th", "9000th", "9500th", <strong key="s">9900th</strong>, "9990th"),
 ];
 
 export const MEAN_TABLE: DataTableRow[] = [

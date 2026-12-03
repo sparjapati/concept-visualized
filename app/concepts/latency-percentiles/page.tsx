@@ -132,8 +132,8 @@ export default function LatencyPercentilesPage() {
                     catastrophic one, landing in the empty gap between them.
                   </>,
                   <>
-                    <strong>The mean moved only ~210 ms</strong> when 20 requests took 8 full seconds, because it divides that pain
-                    across all 1000. Dilution is exactly what you don’t want from a health metric.
+                    <strong>The mean rose only ~160 ms</strong> (from about 70 ms, had those 20 been fast) when 20 requests took 8
+                    full seconds, because it divides that pain across all 1000. Dilution is exactly what you don’t want from a health metric.
                   </>,
                 ]}
               />

@@ -62,13 +62,13 @@ class ReplicaSet {
   }
 
   /** The leader takes a write; the followers it waits for apply it before the ack, the others lag. */
-  write(value: string): { acked: boolean } {
+  write(value: string): { acked: boolean; waitedFor: NodeName[] } {
     const up = (["leader", "f1", "f2"] as const).filter((n) => !this.down.has(n));
     const wait = waitsFor(this.mode, up);
-    if (wait.some((n) => this.down.has(n))) return { acked: false };
+    if (wait.some((n) => this.down.has(n))) return { acked: false, waitedFor: wait };
     this.logs.leader.push(value);
     for (const n of wait) this.logs[n].push(value);
-    return { acked: true };
+    return { acked: true, waitedFor: wait };
   }
 
   /** Followers catch up on everything the leader has. */
@@ -185,8 +185,12 @@ function followerDown(mode: ReplicationMode): ReplicationFrame[] {
   rs.seed(["w1"]);
   rs.down.add("f1");
   rs.record("Follower f1 goes down.");
-  const { acked } = rs.write("w2");
-  rs.record(`A client writes w2. ${ACK[mode]}`, {
+  const { acked, waitedFor } = rs.write("w2");
+  const ack =
+    mode === "semi-sync"
+      ? `Semi-sync waits for one live follower: f1 is down, so the leader waits for ${waitedFor[0]}.`
+      : ACK[mode];
+  rs.record(`A client writes w2. ${ack}`, {
     client: acked ? "w2 OK" : "w2 … waiting",
     outcome: acked
       ? { tone: "success", text: mode === "semi-sync" ? "Semi-sync waits for any one follower, so f2 acknowledges and writes carry on." : "The leader doesn’t wait, so writes carry on." }

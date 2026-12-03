@@ -13,7 +13,9 @@ export function percentile(sortedMs: number[], p: number): number {
 
 /** The 1-based rank nearest-rank uses for pN over n samples. */
 export function rankOf(p: number, n: number): number {
-  return Math.min(n, Math.max(1, Math.ceil((p / 100) * n)));
+  // Integer arithmetic: (99.9 / 100) * 1000 is 999.0000000000001 in floating point, which would round up to 1000.
+  const thousandths = Math.round(p * 1000); // 99.9 → 99900
+  return Math.min(n, Math.max(1, Math.ceil((thousandths * n) / 100_000)));
 }
 
 export const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;

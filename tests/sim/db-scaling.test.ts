@@ -48,6 +48,13 @@ describe("replication runs", () => {
     expect(end("sync", "leader-crash").outcome!.tone).toBe("success");
   });
 
+  it("semi-sync with f1 down says it waits for f2, which is the follower that has the write", () => {
+    const f = end("semi-sync", "follower-down");
+    expect(f.caption).toContain("waits for f2");
+    expect(f.caption).not.toContain("(f1)");
+    expect(f.nodes.find((n) => n.name === "f2")!.log).toContain("w2");
+  });
+
   it("one dead follower blocks fully synchronous writes only", () => {
     expect(end("sync", "follower-down").outcome!.tone).toBe("failure");
     expect(end("semi-sync", "follower-down").outcome!.tone).toBe("success");

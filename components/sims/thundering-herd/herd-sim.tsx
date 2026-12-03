@@ -117,8 +117,8 @@ export function HerdSim() {
         {expiries.map((e, i) => (
           <line key={i} x1={x(e)} x2={x(e)} y1={PAD.t} y2={AXIS_Y} strokeDasharray="2 2" className="stroke-muted-foreground" strokeWidth={0.6} />
         ))}
-        <text x={x(TTL_SEC) - 3} y={PAD.t + 7} textAnchor="end" className="fill-muted-foreground font-mono text-[8px]">
-          first expiry
+        <text x={x(Math.min(...expiries)) - 3} y={PAD.t + 7} textAnchor="end" className="fill-muted-foreground font-mono text-[8px]">
+          {expiries.length > 1 ? "first expiries" : "first expiry"}
         </text>
         {shown.map((b) => (
           <g key={b.t}>

@@ -21,7 +21,8 @@ describe("nearest-rank percentiles", () => {
     expect(rankOf(99, 100)).toBe(99);
     expect(rankOf(99, 200)).toBe(198);
     expect(rankOf(99, 1000)).toBe(990);
-    expect(rankOf(99.9, 10000)).toBe(9991);
+    expect(rankOf(99.9, 10000)).toBe(9990);
+    expect(rankOf(99.9, 1000)).toBe(999); // not 1000: floating point would round 999.0000000000001 up
     expect(rankOf(50, 1000)).toBe(500);
   });
 

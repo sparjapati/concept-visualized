@@ -37,7 +37,11 @@ export function Salting() {
       <p className="mt-3 text-sm text-pretty">
         {buckets === 1
           ? "One key, one partition: every write to it lands on the same node."
-          : `${buckets} buckets reach ${nodesUsed} nodes, not ${Math.min(buckets, SALT_NODES)}: the suffixed keys are hashed too, so some share a node. Every read now costs ${buckets} fetches and a sum.`}
+          : nodesUsed < Math.min(buckets, SALT_NODES)
+            ? `${buckets} buckets reach ${nodesUsed} nodes, not ${Math.min(buckets, SALT_NODES)}: the suffixed keys are hashed too, so some share a node. Every read now costs ${buckets} fetches and a sum.`
+            : buckets > SALT_NODES
+              ? `${buckets} buckets reach all ${nodesUsed} nodes, but only because there are far more buckets than nodes. Every read now costs ${buckets} fetches and a sum.`
+              : `${buckets} buckets happen to land on ${nodesUsed} different nodes. Every read now costs ${buckets} fetches and a sum.`}
       </p>
     </SimFrame>
   );

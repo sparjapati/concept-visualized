@@ -221,7 +221,7 @@ function writeBehind(): CacheFrame[] {
     "crash",
     "The process crashes before the next flush. The queued write and the in-memory cache are gone; the database still says v2.",
     [{ from: "background", to: "db", label: `flush ${lost.map((e) => e.value).join(", ")}: never runs`, tone: "lost" }],
-    { cache: [KEY], db: [] },
+    none, // the crash emptied the cache, so there's nothing left to outline
     { tone: "failure", text: `Write ${lost.map((e) => e.value).join(", ")} is lost, though the app was told it succeeded. Write-behind buys write latency with this risk.` },
   );
   return run.frames;

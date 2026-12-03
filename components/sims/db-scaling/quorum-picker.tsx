@@ -58,7 +58,7 @@ export function QuorumPicker() {
         aria-live="polite"
       >
         {q.guaranteed
-          ? `W + R = ${W + R} > ${n}: at least ${q.overlap.length} replica the read asks has v2, so it sees the latest acknowledged write.`
+          ? `W + R = ${W + R} > ${n}: at least ${q.overlap.length} replica${q.overlap.length === 1 ? "" : "s"} the read asks ${q.overlap.length === 1 ? "has" : "have"} v2, so it sees the latest acknowledged write.`
           : `W + R = ${W + R} ≤ ${n}: the read can miss every replica that has v2 and return v1.`}{" "}
         Writes survive {q.writesSurvive} replica{q.writesSurvive === 1 ? "" : "s"} down; reads survive {q.readsSurvive}.
       </p>

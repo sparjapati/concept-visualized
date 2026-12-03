@@ -25,6 +25,8 @@ export function PercentileSim() {
   const { state, dispatch, simRef } = useSample();
   const groups = workload(state.n, state.tailShare);
   const sorted = expand(groups);
+  // Whole requests only: at small samples the chosen share can round to none, or to more than it says.
+  const slowCount = groups.find((g) => g.ms === SLOW_MS)?.count ?? 0;
   const s = summarise(sorted);
   const maxCount = Math.max(...groups.map((g) => g.count));
   const barH = (c: number) => (c === 0 ? 0 : 4 + Math.sqrt(c / maxCount) * (H - PAD.t - PAD.b - 4));
@@ -41,7 +43,7 @@ export function PercentileSim() {
       controls={
         <>
           <OptionPicker
-            label={`Requests taking ${fmtMs(SLOW_MS)}`}
+            label={`Requests taking ${fmtMs(SLOW_MS)}: ${slowCount} of ${state.n.toLocaleString("en")} in this sample`}
             options={TAIL_SHARES.map((t) => ({ value: String(t), label: `${t * 100}%` }))}
             value={String(state.tailShare)}
             onChange={(v) => dispatch({ type: "set", tailShare: Number(v) })}
@@ -54,7 +56,7 @@ export function PercentileSim() {
           />
         </>
       }
-      footnote="Most requests take 20 ms and 18% take 300 ms; the rest are the 8 s tail. Bar heights are scaled so a handful of requests still shows. Percentiles use the nearest-rank method."
+      footnote="Most requests take 20 ms and 18% take 300 ms; the chosen share take 8 s, rounded to whole requests (2% of 10 is none). Bar heights are scaled so a handful of requests still shows. Percentiles use the nearest-rank method."
     >
       <svg
         viewBox={`0 0 ${W} ${H}`}
