@@ -19,7 +19,7 @@ export function ConceptSwitcher({ currentSlug }: { currentSlug: string }) {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className={cn(buttonVariants({ variant: "outline" }), "max-w-[60vw] min-w-0 sm:max-w-xs")}>
+      <DropdownMenuTrigger className={cn(buttonVariants({ variant: "outline" }), "max-w-[60vw] min-w-0 shrink sm:max-w-xs")}>
         <span className="sr-only">Concept: </span>
         <span className="truncate">{current?.title ?? "Concepts"}</span>
         <ChevronsUpDownIcon aria-hidden className="text-muted-foreground" />

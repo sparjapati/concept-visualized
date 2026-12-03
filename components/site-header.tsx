@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Waypoints } from "lucide-react";
+import { Map, Waypoints } from "lucide-react";
 import { ConceptSwitcher } from "@/components/concept-switcher";
 import { SettingsMenu } from "@/components/settings-menu";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -17,7 +17,9 @@ function conceptSlugOf(pathname: string | null): string | null {
 }
 
 export function SiteHeader() {
-  const slug = conceptSlugOf(usePathname());
+  const pathname = usePathname();
+  const slug = conceptSlugOf(pathname);
+  const roadmap = pathname?.startsWith("/roadmap") ?? false;
 
   return (
     <header className="border-b">
@@ -39,6 +41,17 @@ export function SiteHeader() {
           </>
         )}
         <div className="ml-auto flex shrink-0 items-center gap-1">
+          <Link
+            href="/roadmap/"
+            aria-current={roadmap ? "page" : undefined}
+            className={cn(
+              "flex items-center gap-1.5 rounded-md px-2 py-1.5 text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50",
+              roadmap && "text-foreground",
+            )}
+          >
+            <Map aria-hidden className="size-4" />
+            <span className="sr-only sm:not-sr-only">Roadmap</span>
+          </Link>
           <SettingsMenu />
           <ThemeToggle />
         </div>
