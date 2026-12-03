@@ -340,8 +340,10 @@ export default function WriteAheadLogPage() {
               spacing="relaxed"
               items={[
                 <>
-                  Redis persistence offers both halves of the “snapshot plus log” design: RDB snapshots and the AOF, combined in
-                  hybrid mode.
+                  <Link href="/concepts/redis-persistence/" className={link}>
+                    Redis persistence
+                  </Link>{" "}
+                  offers both halves of the “snapshot plus log” design: RDB snapshots and the AOF, combined in hybrid mode.
                 </>,
                 <>
                   <Link href="/concepts/database-scaling/" className={link}>

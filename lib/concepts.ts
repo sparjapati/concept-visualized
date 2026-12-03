@@ -33,7 +33,15 @@ export const CONCEPTS: Concept[] = [
     tagline: "Log first, apply later: how a database commits with one sequential write and survives a crash.",
     area: "Storage",
     tryIt: "Commit a transfer with and without a log, cut the power, and watch recovery replay the log.",
-    related: ["database-scaling", "idempotency", "caching-fundamentals"],
+    related: ["database-scaling", "idempotency", "redis-persistence"],
+  },
+  {
+    slug: "redis-persistence",
+    title: "Redis Persistence: RDB vs AOF",
+    tagline: "Snapshots or a log of every write: how much Redis loses when it crashes, and what it costs to lose less.",
+    area: "Caching",
+    tryIt: "Crash Redis at any moment under RDB, AOF and hybrid, and see which acknowledged writes come back.",
+    related: ["write-ahead-log", "caching-fundamentals", "thundering-herd"],
   },
   {
     slug: "consistent-hashing",
@@ -150,6 +158,7 @@ export const PUBLISHED: Set<string> = new Set([
   "latency-percentiles",
   "http-versions",
   "write-ahead-log",
+  "redis-persistence",
 ]);
 
 export function getConcept(slug: string): Concept {
