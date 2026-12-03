@@ -2,6 +2,7 @@ export type ConceptArea =
   | "Scaling & Partitioning"
   | "Traffic Control"
   | "Caching"
+  | "Performance"
   | "Distributed Transactions"
   | "Distributed Data";
 
@@ -38,7 +39,7 @@ export const CONCEPTS: Concept[] = [
     tagline: "Spreading traffic evenly is easy; spreading work evenly is the hard part.",
     area: "Traffic Control",
     tryIt: "Pick an algorithm, then slow a node, fail one or mix in slow requests, and watch the queues and p99.",
-    related: ["consistent-hashing", "load-balancing-l4-vs-l7", "thundering-herd"],
+    related: ["consistent-hashing", "load-balancing-l4-vs-l7", "thundering-herd", "latency-percentiles"],
   },
   {
     slug: "load-balancing-l4-vs-l7",
@@ -62,7 +63,7 @@ export const CONCEPTS: Concept[] = [
     tagline: "A small, fast copy in front of a slow source of truth, and the hard part: keeping it right.",
     area: "Caching",
     tryIt: "Step one key through cache-aside, read-through, write-through, write-behind and write-around, then crash write-behind.",
-    related: ["thundering-herd", "consistent-hashing", "rate-limiters"],
+    related: ["thundering-herd", "consistent-hashing", "rate-limiters", "latency-percentiles"],
   },
   {
     slug: "thundering-herd",
@@ -71,6 +72,14 @@ export const CONCEPTS: Concept[] = [
     area: "Caching",
     tryIt: "Expire hot keys under load and compare locks, stale-while-revalidate, jitter and early refresh by what reaches the database.",
     related: ["caching-fundamentals", "load-balancing", "rate-limiters", "consistent-hashing"],
+  },
+  {
+    slug: "latency-percentiles",
+    title: "Latency Percentiles",
+    tagline: "The mean hides your worst problem; p50 and p99 together show it.",
+    area: "Performance",
+    tryIt: "Grow the slow tail and shrink the sample, and watch the mean, p50 and p99 move, and p99 turn into the max.",
+    related: ["load-balancing", "caching-fundamentals", "thundering-herd", "database-scaling"],
   },
   {
     slug: "saga-pattern",
@@ -120,6 +129,7 @@ export const PUBLISHED: Set<string> = new Set([
   "thundering-herd",
   "idempotency",
   "database-scaling",
+  "latency-percentiles",
 ]);
 
 export function getConcept(slug: string): Concept {
