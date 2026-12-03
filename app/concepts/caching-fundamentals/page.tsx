@@ -312,7 +312,11 @@ export default function CachingFundamentalsPage() {
                 </>,
                 <>A hot key expiring under heavy concurrent traffic is exactly the thundering herd, or cache stampede.</>,
                 <>
-                  Redis and Memcached are the most common distributed caches. A cache that must also survive a restart needs{" "}
+                  Redis and Memcached are the most common distributed caches;{" "}
+                  <Link href="/concepts/redis-single-threaded/" className={link}>
+                    Redis runs every command on one thread
+                  </Link>
+                  , which is what makes its commands atomic. A cache that must also survive a restart needs{" "}
                   <Link href="/concepts/redis-persistence/" className={link}>
                     persistence
                   </Link>

@@ -220,6 +220,13 @@ export default function RedisPersistencePage() {
                   , and why a pure cache can often run with no persistence at all.
                 </>,
                 <>
+                  Why the{" "}
+                  <Link href="/concepts/redis-single-threaded/" className={link}>
+                    single execution thread
+                  </Link>{" "}
+                  matters here: the fork lets a child write the snapshot or rewrite while that thread keeps serving commands.
+                </>,
+                <>
                   A cache that restarts empty sends every read to the database at once: a{" "}
                   <Link href="/concepts/thundering-herd/" className={link}>
                     thundering herd

@@ -41,7 +41,15 @@ export const CONCEPTS: Concept[] = [
     tagline: "Snapshots or a log of every write: how much Redis loses when it crashes, and what it costs to lose less.",
     area: "Caching",
     tryIt: "Crash Redis at any moment under RDB, AOF and hybrid, and see which acknowledged writes come back.",
-    related: ["write-ahead-log", "caching-fundamentals", "thundering-herd"],
+    related: ["write-ahead-log", "redis-single-threaded", "caching-fundamentals"],
+  },
+  {
+    slug: "redis-single-threaded",
+    title: "Redis: Single-Threaded",
+    tagline: "One thread runs every command: why INCR never loses an update, why GET then SET can, and why one KEYS * stalls everyone.",
+    area: "Caching",
+    tryIt: "Race two clients on one counter with GET + SET, INCR, WATCH and Lua, then run KEYS * and watch every GET wait.",
+    related: ["redis-persistence", "rate-limiters", "caching-fundamentals"],
   },
   {
     slug: "consistent-hashing",
@@ -159,6 +167,7 @@ export const PUBLISHED: Set<string> = new Set([
   "http-versions",
   "write-ahead-log",
   "redis-persistence",
+  "redis-single-threaded",
 ]);
 
 export function getConcept(slug: string): Concept {

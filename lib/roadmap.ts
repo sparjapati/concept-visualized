@@ -37,7 +37,7 @@ export const ROADMAP: RoadmapStage[] = [
     steps: [
       { slug: "caching-fundamentals", why: "Layers, read and write patterns, eviction and invalidation." },
       { slug: "thundering-herd", why: "The failure mode of a popular cache entry expiring." },
-      { upcoming: "Redis, single-threaded", blurb: "How Redis works, why INCR is atomic, and uses beyond caching.", why: "The cache most designs reach for." },
+      { slug: "redis-single-threaded", why: "The cache most designs reach for." },
       { slug: "redis-persistence", why: "When a cache must survive a restart." },
     ],
   },
