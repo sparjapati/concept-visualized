@@ -70,7 +70,7 @@ export const CONCEPTS: Concept[] = [
     tagline: "A distributed transaction as local steps with compensations on failure.",
     area: "Distributed Transactions",
     tryIt: "Fail a checkout step and watch compensations undo the earlier ones, orchestrated or choreographed.",
-    related: ["distributed-transactions", "cap-theorem"],
+    related: ["distributed-transactions", "idempotency", "cap-theorem"],
   },
   {
     slug: "distributed-transactions",
@@ -79,7 +79,15 @@ export const CONCEPTS: Concept[] = [
     area: "Distributed Transactions",
     tryIt:
       "Run a two-phase commit, then crash a participant (abort or recovery) or the coordinator (prepared databases block on their locks).",
-    related: ["saga-pattern", "cap-theorem"],
+    related: ["saga-pattern", "idempotency", "cap-theorem"],
+  },
+  {
+    slug: "idempotency",
+    title: "Idempotency",
+    tagline: "Do it once or do it five times: the same end state, and the customer charged once.",
+    area: "Distributed Transactions",
+    tryIt: "Lose a response, double-click Pay or retry with a new key, against four ways a server can handle idempotency keys.",
+    related: ["distributed-transactions", "saga-pattern", "load-balancing-l4-vs-l7"],
   },
   {
     slug: "cap-theorem",
@@ -102,6 +110,7 @@ export const PUBLISHED: Set<string> = new Set([
   "load-balancing-l4-vs-l7",
   "caching-fundamentals",
   "thundering-herd",
+  "idempotency",
 ]);
 
 export function getConcept(slug: string): Concept {

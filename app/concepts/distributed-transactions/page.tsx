@@ -542,7 +542,11 @@ export default function DistributedTransactionsPage() {
                     Brokers like Kafka and retrying clients give you <strong>at-least-once</strong> delivery: losing a
                     message is unacceptable, so any uncertainty is resolved by sending again. Every consumer and every API
                     that matters must therefore be <strong>idempotent</strong>: applying the same logical operation twice
-                    must leave the same end state as applying it once.
+                    must leave the same end state as applying it once. The{" "}
+                    <Link href="/concepts/idempotency/" className={LINK}>
+                      idempotency
+                    </Link>{" "}
+                    page covers it in full: keys, their three outcomes, and the bugs around them.
                   </p>
                   <SubHeading level={4}>Two levels of dedup</SubHeading>
                   <IconCards cards={DEDUP_LEVELS} />
