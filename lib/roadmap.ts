@@ -27,7 +27,7 @@ export const ROADMAP: RoadmapStage[] = [
     steps: [
       { upcoming: "SQL vs NoSQL", blurb: "A decision checklist for picking one for a given problem.", why: "The first data decision in any design." },
       { upcoming: "MySQL table vs MongoDB document", blurb: "How a row and a document differ, despite both being field → value.", why: "Makes the SQL/NoSQL choice concrete." },
-      { upcoming: "Write-ahead log", blurb: "Why a database can’t just write the row and acknowledge.", why: "Explains durability, crash recovery and replication." },
+      { slug: "write-ahead-log", why: "Explains durability, crash recovery and replication." },
       { upcoming: "BLOBs and large objects", blurb: "What a BLOB is, and why big files belong in object storage.", why: "Often removes pressure that looks like a scaling problem." },
     ],
   },

@@ -1,5 +1,6 @@
 export type ConceptArea =
   | "Networking"
+  | "Storage"
   | "Scaling & Partitioning"
   | "Traffic Control"
   | "Caching"
@@ -27,6 +28,14 @@ export const CONCEPTS: Concept[] = [
     related: ["load-balancing-l4-vs-l7", "latency-percentiles", "caching-fundamentals"],
   },
   {
+    slug: "write-ahead-log",
+    title: "Write-Ahead Log",
+    tagline: "Log first, apply later: how a database commits with one sequential write and survives a crash.",
+    area: "Storage",
+    tryIt: "Commit a transfer with and without a log, cut the power, and watch recovery replay the log.",
+    related: ["database-scaling", "idempotency", "caching-fundamentals"],
+  },
+  {
     slug: "consistent-hashing",
     title: "Consistent Hashing",
     tagline: "Add or remove a node and only a small slice of keys moves.",
@@ -40,7 +49,7 @@ export const CONCEPTS: Concept[] = [
     tagline: "Replication scales reads; sharding scales writes and storage. Name the bottleneck first.",
     area: "Scaling & Partitioning",
     tryIt: "Watch replication lag break read-your-writes and lose writes on failover, then pick a shard key for an order service.",
-    related: ["consistent-hashing", "cap-theorem", "caching-fundamentals", "saga-pattern"],
+    related: ["consistent-hashing", "cap-theorem", "caching-fundamentals", "saga-pattern", "write-ahead-log"],
   },
   {
     slug: "load-balancing",
@@ -140,6 +149,7 @@ export const PUBLISHED: Set<string> = new Set([
   "database-scaling",
   "latency-percentiles",
   "http-versions",
+  "write-ahead-log",
 ]);
 
 export function getConcept(slug: string): Concept {
