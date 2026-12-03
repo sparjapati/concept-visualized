@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Analogy } from "@/components/concept/analogy";
 import { BulletList } from "@/components/concept/bullet-list";
 import { Callout } from "@/components/concept/callout";
@@ -476,7 +477,11 @@ export default function LoadBalancingPage() {
             <Takeaways items={TAKEAWAYS} />
             <Callout tone="side">
               To tell whether balancing is actually working, watch the percentiles: bad balancing shows up as a rising p99
-              with a flat p50. And an unbudgeted retry storm is one way a struggling fleet becomes a thundering herd.
+              with a flat p50. And an unbudgeted retry storm is one way a struggling fleet becomes a{" "}
+              <Link href="/concepts/thundering-herd/" className={link}>
+                thundering herd
+              </Link>
+              .
             </Callout>
           </Section>
         </div>

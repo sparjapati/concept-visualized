@@ -140,8 +140,11 @@ export default function CachingFundamentalsPage() {
                 <Show pattern="read-through">Show me: read-through</Show>
               </div>
               <p>
-                A burst of concurrent misses on the same hot key all fall through to the database at once: the thundering herd,
-                or cache stampede.
+                A burst of concurrent misses on the same hot key all fall through to the database at once: the{" "}
+                <Link href="/concepts/thundering-herd/" className={link}>
+                  thundering herd
+                </Link>
+                , or cache stampede.
               </p>
               <SubHeading>Writes</SubHeading>
               <div className="flex flex-wrap gap-2">

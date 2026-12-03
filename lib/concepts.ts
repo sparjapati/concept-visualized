@@ -30,7 +30,7 @@ export const CONCEPTS: Concept[] = [
     tagline: "Spreading traffic evenly is easy; spreading work evenly is the hard part.",
     area: "Traffic Control",
     tryIt: "Pick an algorithm, then slow a node, fail one or mix in slow requests, and watch the queues and p99.",
-    related: ["consistent-hashing", "load-balancing-l4-vs-l7"],
+    related: ["consistent-hashing", "load-balancing-l4-vs-l7", "thundering-herd"],
   },
   {
     slug: "load-balancing-l4-vs-l7",
@@ -54,7 +54,15 @@ export const CONCEPTS: Concept[] = [
     tagline: "A small, fast copy in front of a slow source of truth, and the hard part: keeping it right.",
     area: "Caching",
     tryIt: "Step one key through cache-aside, read-through, write-through, write-behind and write-around, then crash write-behind.",
-    related: ["consistent-hashing", "rate-limiters"],
+    related: ["thundering-herd", "consistent-hashing", "rate-limiters"],
+  },
+  {
+    slug: "thundering-herd",
+    title: "Thundering Herd",
+    tagline: "Everyone misses the cache at the same instant, and the database takes the whole herd.",
+    area: "Caching",
+    tryIt: "Expire hot keys under load and compare locks, stale-while-revalidate, jitter and early refresh by what reaches the database.",
+    related: ["caching-fundamentals", "load-balancing", "rate-limiters", "consistent-hashing"],
   },
   {
     slug: "saga-pattern",
@@ -93,6 +101,7 @@ export const PUBLISHED: Set<string> = new Set([
   "load-balancing",
   "load-balancing-l4-vs-l7",
   "caching-fundamentals",
+  "thundering-herd",
 ]);
 
 export function getConcept(slug: string): Concept {
