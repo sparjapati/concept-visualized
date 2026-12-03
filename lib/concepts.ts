@@ -22,7 +22,15 @@ export const CONCEPTS: Concept[] = [
     tagline: "Add or remove a node and only a small slice of keys moves.",
     area: "Scaling & Partitioning",
     tryIt: "Add or remove a server and watch which keys move, then add virtual nodes to even out the arcs.",
-    related: ["cap-theorem", "load-balancing"],
+    related: ["cap-theorem", "load-balancing", "database-scaling"],
+  },
+  {
+    slug: "database-scaling",
+    title: "Replication, Partitioning and Sharding",
+    tagline: "Replication scales reads; sharding scales writes and storage. Name the bottleneck first.",
+    area: "Scaling & Partitioning",
+    tryIt: "Watch replication lag break read-your-writes and lose writes on failover, then pick a shard key for an order service.",
+    related: ["consistent-hashing", "cap-theorem", "caching-fundamentals", "saga-pattern"],
   },
   {
     slug: "load-balancing",
@@ -111,6 +119,7 @@ export const PUBLISHED: Set<string> = new Set([
   "caching-fundamentals",
   "thundering-herd",
   "idempotency",
+  "database-scaling",
 ]);
 
 export function getConcept(slug: string): Concept {
