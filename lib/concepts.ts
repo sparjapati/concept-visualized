@@ -36,6 +36,14 @@ export const CONCEPTS: Concept[] = [
     related: ["database-scaling", "idempotency", "redis-persistence"],
   },
   {
+    slug: "sql-vs-nosql",
+    title: "SQL vs NoSQL",
+    tagline: "Tables or documents: the same data in two shapes, and which operations each shape makes cheap.",
+    area: "Storage",
+    tryIt: "Run a profile page, a new field, an order and a report against the same data as tables and as documents.",
+    related: ["database-scaling", "cap-theorem", "write-ahead-log"],
+  },
+  {
     slug: "redis-persistence",
     title: "Redis Persistence: RDB vs AOF",
     tagline: "Snapshots or a log of every write: how much Redis loses when it crashes, and what it costs to lose less.",
@@ -168,6 +176,7 @@ export const PUBLISHED: Set<string> = new Set([
   "write-ahead-log",
   "redis-persistence",
   "redis-single-threaded",
+  "sql-vs-nosql",
 ]);
 
 export function getConcept(slug: string): Concept {

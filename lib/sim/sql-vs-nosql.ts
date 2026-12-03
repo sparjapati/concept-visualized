@@ -148,7 +148,7 @@ UPDATE users SET tier = 'gold' WHERE id = ${PROFILE_USER};`,
           touched: ["col:tier", `users:${PROFILE_USER}`],
           units: t.users.length,
           tally: "a schema change, then 1 row",
-          answer: `${asha.name} is gold; every other user has tier NULL`,
+          answer: `${asha.name}’s tier is gold`,
           fit: "works",
           caption: "Every row now has a tier column, NULL for Ravi. MySQL 8 adds the column instantly, but it’s still a migration to ship, and every row follows the new shape.",
         };
@@ -159,7 +159,7 @@ UPDATE users SET tier = 'gold' WHERE id = ${PROFILE_USER};`,
         touched: [`users:${PROFILE_USER}`],
         units: 1,
         tally: "1 document",
-        answer: `${asha.name} is gold; other documents unchanged`,
+        answer: `${asha.name}’s tier is gold`,
         fit: "fits",
         caption: "Only Asha’s document gains the field; Ravi’s has no tier at all. No migration, but the code reading users must now cope with both shapes.",
       };
@@ -189,10 +189,8 @@ COMMIT;`,
       }
       return {
         query: `session.withTransaction(async () => {
-  await db.products.updateOne(
-    { _id: ${BOUGHT}, stock: { $gt: 0 } }, { $inc: { stock: -1 } })
-  await db.users.updateOne({ _id: ${BUYER} },
-    { $push: { orders: { item: "${product.name}", price: ${product.price} } } })
+  await db.products.updateOne({ _id: ${BOUGHT}, stock: { $gt: 0 } }, { $inc: { stock: -1 } })
+  await db.users.updateOne({ _id: ${BUYER} }, { $push: { orders: { item: "${product.name}", price: ${product.price} } } })
 })`,
           tables: t,
           touched: [`products:${BOUGHT}`, `users:${BUYER}`],
@@ -200,7 +198,7 @@ COMMIT;`,
           tally: "2 documents, 1 transaction",
           answer,
           fit: "works",
-          caption: "Two documents in two collections, so it needs a multi-document transaction: supported since MongoDB 4.0, but costlier than the single-document writes the model is built around.",
+          caption: "Two documents in two collections need a multi-document transaction: supported since MongoDB 4.0, but costlier than the single-document writes the model favours.",
         };
     }
     case "report": {
@@ -227,8 +225,7 @@ GROUP BY u.city;`,
       return {
         query: `db.users.aggregate([
   { $unwind: "$orders" },
-  { $group: { _id: "$address.city",
-              revenue: { $sum: "$orders.price" } } }
+  { $group: { _id: "$address.city", revenue: { $sum: "$orders.price" } } }
 ])`,
           tables: t,
           touched: t.users.map((u) => `users:${u.id}`),

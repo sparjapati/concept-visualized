@@ -751,7 +751,11 @@ export default function DatabaseScalingPage() {
         <Section id="key-takeaways" title="Key takeaways">
           <Takeaways items={TAKEAWAYS} />
           <Callout tone="side">
-            Many “NoSQL scales better” claims are really about built-in sharding and leaderless replication; and a cluster like this
+            Many “NoSQL scales better” claims are really about built-in sharding and leaderless replication, not the{" "}
+            <Link href="/concepts/sql-vs-nosql/" className={link}>
+              data model
+            </Link>
+            ; and a cluster like this
             usually relies on a coordination service (ZooKeeper, etcd) for leader election, failover and shard topology.
           </Callout>
         </Section>
