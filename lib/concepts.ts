@@ -1,4 +1,5 @@
 export type ConceptArea =
+  | "Networking"
   | "Scaling & Partitioning"
   | "Traffic Control"
   | "Caching"
@@ -17,6 +18,14 @@ export type Concept = {
 };
 
 export const CONCEPTS: Concept[] = [
+  {
+    slug: "http-versions",
+    title: "HTTP/1.0 vs 1.1 vs 2 vs 3",
+    tagline: "Same requests, different wire: how each HTTP version gets more bytes onto fewer connections.",
+    area: "Networking",
+    tryIt: "Load the same page over HTTP/1.0, 1.1, 2 and 3, then drop one packet and see which streams stall.",
+    related: ["load-balancing-l4-vs-l7", "latency-percentiles", "caching-fundamentals"],
+  },
   {
     slug: "consistent-hashing",
     title: "Consistent Hashing",
@@ -47,7 +56,7 @@ export const CONCEPTS: Concept[] = [
     tagline: "L4 balances connections; L7 balances requests. Everything else follows.",
     area: "Traffic Control",
     tryIt: "Send the same traffic through an L4 and an L7 balancer: route by path, spread gRPC calls, survive a crash, carry MySQL.",
-    related: ["load-balancing"],
+    related: ["load-balancing", "http-versions"],
   },
   {
     slug: "rate-limiters",
@@ -130,6 +139,7 @@ export const PUBLISHED: Set<string> = new Set([
   "idempotency",
   "database-scaling",
   "latency-percentiles",
+  "http-versions",
 ]);
 
 export function getConcept(slug: string): Concept {

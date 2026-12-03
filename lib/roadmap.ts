@@ -14,7 +14,7 @@ export const ROADMAP: RoadmapStage[] = [
     title: "How a request travels",
     goal: "The pieces every later topic sits on: the protocol, its headers, and the boxes in between.",
     steps: [
-      { upcoming: "HTTP protocol versions", blurb: "HTTP/1.1, HTTP/2 and HTTP/3, and what each fixed.", why: "Everything else is built on it." },
+      { slug: "http-versions", why: "Everything else is built on it." },
       { upcoming: "HTTP headers", blurb: "The common request and response headers, grouped by what they do.", why: "Caching, auth and proxies are mostly headers." },
       { upcoming: "REST: path vs query parameters", blurb: "/users/{id} vs /users?userId=…, and when each fits.", why: "Designing the API you’ll scale later." },
       { upcoming: "Forward proxy, reverse proxy and VPN", blurb: "The three kinds of middle-man, separated by whose agent they are.", why: "Load balancers and CDNs are reverse proxies." },
