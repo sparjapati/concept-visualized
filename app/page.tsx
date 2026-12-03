@@ -28,6 +28,13 @@ export default function Home() {
           Interactive visual explanations of system-design concepts. Every page is built around a live simulation:
           change the inputs, break something, and watch how the system responds.
         </p>
+        <Link
+          href="/roadmap/"
+          className="group inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          New here? Follow the roadmap: every topic in a learning order
+          <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
+        </Link>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1">
           <span className="text-xs font-medium">The same colours mean the same thing on every page</span>
           <Legend items={COLOUR_KEY} />
