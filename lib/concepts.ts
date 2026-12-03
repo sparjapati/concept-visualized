@@ -1,6 +1,7 @@
 export type ConceptArea =
   | "Scaling & Partitioning"
   | "Traffic Control"
+  | "Caching"
   | "Distributed Transactions"
   | "Distributed Data";
 
@@ -48,6 +49,14 @@ export const CONCEPTS: Concept[] = [
     related: [],
   },
   {
+    slug: "caching-fundamentals",
+    title: "Caching Fundamentals",
+    tagline: "A small, fast copy in front of a slow source of truth, and the hard part: keeping it right.",
+    area: "Caching",
+    tryIt: "Step one key through cache-aside, read-through, write-through, write-behind and write-around, then crash write-behind.",
+    related: ["consistent-hashing", "rate-limiters"],
+  },
+  {
     slug: "saga-pattern",
     title: "Saga Pattern",
     tagline: "A distributed transaction as local steps with compensations on failure.",
@@ -83,6 +92,7 @@ export const PUBLISHED: Set<string> = new Set([
   "distributed-transactions",
   "load-balancing",
   "load-balancing-l4-vs-l7",
+  "caching-fundamentals",
 ]);
 
 export function getConcept(slug: string): Concept {
