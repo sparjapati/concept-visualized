@@ -54,6 +54,14 @@ export const CONCEPTS: Concept[] = [
     related: ["sql-vs-nosql", "write-ahead-log", "caching-fundamentals"],
   },
   {
+    slug: "forward-reverse-proxy-vpn",
+    title: "Forward Proxy, Reverse Proxy and VPN",
+    tagline: "Three middle-men that look alike in a diagram, told apart by whose agent they are and which layer they work at.",
+    area: "Networking",
+    tryIt: "Send one HTTPS request direct, through a proxy, a VPN or a reverse proxy, and see who can read your IP, the site and the content.",
+    related: ["load-balancing-l4-vs-l7", "load-balancing", "rate-limiters"],
+  },
+  {
     slug: "redis-persistence",
     title: "Redis Persistence: RDB vs AOF",
     tagline: "Snapshots or a log of every write: how much Redis loses when it crashes, and what it costs to lose less.",
@@ -210,6 +218,7 @@ export const CONCEPTS: Concept[] = [
 
 /** Slugs whose interactive page is live; each page task adds its slug. */
 export const PUBLISHED: Set<string> = new Set([
+  "forward-reverse-proxy-vpn",
   "async-transaction-confirmation",
   "monolith-vs-microservices",
   "outbox-inbox",
