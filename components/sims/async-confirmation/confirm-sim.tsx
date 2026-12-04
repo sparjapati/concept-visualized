@@ -44,8 +44,8 @@ export function ConfirmSim() {
   return (
     <SimFrame
       ref={simRef}
-      label="Waiting for the payment result"
-      meta={r.learnedAt === null ? "never told" : `knows at ${secs(r.learnedAt)}`}
+      label="The payment result"
+      meta={r.learnedAt === null ? "never told" : `told at ${secs(r.learnedAt)}`}
       controls={
         <>
           <OptionPicker
