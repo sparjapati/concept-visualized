@@ -20,7 +20,7 @@ export function TerminationSim() {
   return (
     <SimFrame
       ref={simRef}
-      label="Two connections, two protocols"
+      label="Two connections"
       meta={`${fmt(REQUESTS)} requests`}
       controls={
         <>
