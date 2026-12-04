@@ -86,6 +86,14 @@ export const CONCEPTS: Concept[] = [
     related: ["redis-persistence", "rate-limiters", "caching-fundamentals"],
   },
   {
+    slug: "zookeeper",
+    title: "ZooKeeper and Coordination",
+    tagline: "Getting several machines to agree on one small fact: leader election, membership and locks, and why a lock needs a fencing token.",
+    area: "Distributed Data",
+    tryIt: "Kill the leader, freeze it in a GC pause, and split the ensemble, and watch who is allowed to write.",
+    related: ["cap-theorem", "database-scaling", "consistent-hashing"],
+  },
+  {
     slug: "consistent-hashing",
     title: "Consistent Hashing",
     tagline: "Add or remove a node and only a small slice of keys moves.",
@@ -226,6 +234,7 @@ export const CONCEPTS: Concept[] = [
 
 /** Slugs whose interactive page is live; each page task adds its slug. */
 export const PUBLISHED: Set<string> = new Set([
+  "zookeeper",
   "protocol-termination",
   "forward-reverse-proxy-vpn",
   "async-transaction-confirmation",
