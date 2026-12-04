@@ -6,6 +6,7 @@ import {
   ARCHS,
   PARTS,
   SITUATIONS,
+  PAYMENT_TIMEOUT_MS,
   SLOW_PROVIDER_MS,
   runCheckout,
   type Arch,
@@ -141,7 +142,7 @@ function CallRow({ c }: { c: Call }) {
         </span>
         <span className={cn("shrink-0 font-mono tabular-nums", status.text)}>
           {c.status === "ok" || c.status === "slow" ? fmtMs(c.ms) : status.label}
-          {c.status === "timed-out" && ` at ${fmtMs(c.ms)}`}
+          {c.status === "timed-out" && ` after ${fmtMs(PAYMENT_TIMEOUT_MS)}`}
         </span>
       </div>
       <div className="relative mt-0.5 h-2 rounded-sm bg-muted/40" aria-hidden>
