@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PUBLISHED } from "@/lib/concepts";
-import { actionEntries, paletteOrder, search, searchEntries } from "@/lib/search";
+import { actionEntries, groupedResults, search, searchEntries } from "@/lib/search";
 
 const ids = (q: string) => search(q).map((e) => e.id);
 
@@ -63,20 +63,27 @@ describe("actions", () => {
   });
 });
 
-describe("paletteOrder", () => {
+describe("groupedResults", () => {
   const entries = [...searchEntries(), ...actionEntries({ theme: "light", resume: false })];
+  const groups = (q: string, current?: string) => [...new Set(groupedResults(q, entries, current).map((o) => o.group))];
 
-  it("puts the actions first, then the current page, then the other pages", () => {
-    const ordered = paletteOrder(entries, "zookeeper");
-    expect(ordered.slice(0, 5).every((o) => o.group === "actions")).toBe(true);
+  it("orders an empty palette as settings, current page, concepts, then pages", () => {
+    const ordered = groupedResults("", entries, "zookeeper");
+    expect(groups("", "zookeeper")).toEqual(["actions", "current", "concepts", "pages"]);
     expect(ordered[5]).toMatchObject({ entry: { id: "zookeeper" }, group: "current" });
-    expect(ordered.slice(6).every((o) => o.group === "pages")).toBe(true);
+    expect(ordered.filter((o) => o.entry.id === "zookeeper")).toHaveLength(1);
     expect(ordered).toHaveLength(entries.length);
   });
 
-  it("goes straight from actions to pages when the page isn’t in the list", () => {
-    const ordered = paletteOrder(entries, undefined);
-    expect(ordered.some((o) => o.group === "current")).toBe(false);
-    expect(ordered[5].group).toBe("pages");
+  it("skips the current-page group off a concept page", () => {
+    expect(groups("", undefined)).toEqual(["actions", "concepts", "pages"]);
+    expect(groups("", "home")[1]).toBe("current");
+  });
+
+  it("groups a query’s results by kind, best group first, keeping rank inside each group", () => {
+    expect(groups("dark")[0]).toBe("actions");
+    expect(groups("redis")).toEqual(["concepts"]);
+    const settings = groupedResults("settings", entries);
+    expect(settings[0].entry.id).toBe("open-settings");
   });
 });

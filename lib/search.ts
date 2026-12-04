@@ -100,20 +100,30 @@ export function search(query: string, entries: SearchEntry[] = searchEntries()):
   return scored.sort((a, b) => b.score - a.score || a.index - b.index).map((s) => s.entry);
 }
 
-export type Group = "actions" | "current" | "pages";
+export type Group = "actions" | "current" | "concepts" | "pages";
+
+export const GROUP_LABELS: Record<Group, string> = {
+  actions: "Settings",
+  current: "Current page",
+  concepts: "System design concepts",
+  pages: "Pages",
+};
+
+const kindGroup = (e: SearchEntry): Group => (e.kind === "action" ? "actions" : e.kind === "concept" ? "concepts" : "pages");
 
 /**
- * The ⌘K palette’s order for an empty query: actions (theme and settings) first, then the page
- * being viewed, then every other page in its usual order. Each entry carries its group, so the
- * list can draw a divider between groups.
+ * The ⌘K palette’s list, grouped under labels. With an empty query: settings first, then the page
+ * being viewed, then the concepts, then the other pages. With a query: the ranked results, grouped
+ * by kind, groups ordered by their best match and results keeping their rank inside each group.
  */
-export function paletteOrder(entries: SearchEntry[], currentId?: string): { entry: SearchEntry; group: Group }[] {
-  const actions = entries.filter((e) => e.kind === "action");
-  const current = entries.filter((e) => e.kind !== "action" && e.id === currentId);
-  const rest = entries.filter((e) => e.kind !== "action" && e.id !== currentId);
-  return [
-    ...actions.map((entry) => ({ entry, group: "actions" as const })),
-    ...current.map((entry) => ({ entry, group: "current" as const })),
-    ...rest.map((entry) => ({ entry, group: "pages" as const })),
-  ];
+export function groupedResults(query: string, entries: SearchEntry[], currentId?: string): { entry: SearchEntry; group: Group }[] {
+  if (query.trim() === "") {
+    const order: Group[] = ["actions", "current", "concepts", "pages"];
+    const groupOf = (e: SearchEntry): Group => (e.kind !== "action" && e.id === currentId ? "current" : kindGroup(e));
+    return order.flatMap((g) => entries.filter((e) => groupOf(e) === g).map((entry) => ({ entry, group: g })));
+  }
+  const ranked = search(query, entries);
+  const order: Group[] = [];
+  for (const e of ranked) if (!order.includes(kindGroup(e))) order.push(kindGroup(e));
+  return order.flatMap((g) => ranked.filter((e) => kindGroup(e) === g).map((entry) => ({ entry, group: g })));
 }
