@@ -18,6 +18,12 @@ const X0 = 6;
 const X1 = W - 6;
 const x = (ms: number) => X0 + (ms / WINDOW_MS) * (X1 - X0);
 
+/** At most `cap` marks, picked evenly across the whole list so dense timelines stay representative. */
+function sample(times: number[], cap = 250): number[] {
+  if (times.length <= cap) return times;
+  return Array.from({ length: cap }, (_, i) => times[Math.floor((i * times.length) / cap)]);
+}
+
 const late = (ms: number) => (ms < 1 ? `${ms * 1000} µs` : `${ms} ms`);
 
 /** The same timers run by polling, a min-heap or a timer wheel: wake-ups, work and lateness. */
@@ -26,8 +32,9 @@ export function TimersSim() {
   const sliderId = useId();
   const timers = TIMER_COUNTS[state.countIndex];
   const r = runStrategy(state.strategy, timers);
-  const wakes = wakeTimes(state.strategy, timers, WINDOW_MS, 250);
-  const deadlines = wakeTimes("heap", timers, WINDOW_MS, 250);
+  const allWakes = wakeTimes(state.strategy, timers, WINDOW_MS, 10_000);
+  const wakes = sample(allWakes);
+  const deadlines = sample(wakeTimes("heap", timers, WINDOW_MS, 10_000));
   const all = STRATEGIES.map((s) => ({ s, r: runStrategy(s, timers) }));
 
   return (
@@ -63,9 +70,9 @@ export function TimersSim() {
           </div>
         </>
       }
-      footnote={`Deadlines spread evenly over ${HORIZON_MS / 1000} seconds. Timeline: the first ${WINDOW_MS} ms (dots: deadlines; marks: wake-ups${wakes.length >= 250 ? ", sampled" : ""}).`}
+      footnote={`Deadlines spread evenly over ${HORIZON_MS / 1000} seconds. Timeline: the first ${WINDOW_MS} ms (dots: deadlines; marks: wake-ups${allWakes.length > wakes.length ? ", sampled" : ""}).`}
     >
-      <svg viewBox={`0 0 ${W} ${H}`} className="mt-3 block w-full" role="img" aria-label={`First ${WINDOW_MS} ms: ${wakes.length} wake-ups.`}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="mt-3 block w-full" role="img" aria-label={`First ${WINDOW_MS} ms: ${allWakes.length} wake-ups.`}>
         <line x1={X0} x2={X1} y1={14} y2={14} className="stroke-border" />
         {deadlines.map((t) => (
           <circle key={`d${t}`} cx={x(t)} cy={14} r={1.6} className="fill-flow-side" />

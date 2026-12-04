@@ -48,7 +48,12 @@ export function WheelStepper() {
                 <text x={p.x} y={p.y - 6} textAnchor="middle" className="fill-muted-foreground font-mono text-[7px]">
                   {i}
                 </text>
-                <text x={p.x} y={p.y + 5} textAnchor="middle" className="fill-foreground font-mono text-[8px] font-medium">
+                <text
+                  x={p.x}
+                  y={p.y + 5}
+                  textAnchor="middle"
+                  className={cn("fill-foreground font-mono font-medium", here.length > 2 ? "text-[6.5px]" : "text-[8px]")}
+                >
                   {here.map((t) => (t.rounds > 0 ? `${t.name}·${t.rounds}` : t.name)).join(" ")}
                 </text>
               </g>
