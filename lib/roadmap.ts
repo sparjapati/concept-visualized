@@ -64,7 +64,7 @@ export const ROADMAP: RoadmapStage[] = [
     title: "Services and messaging",
     goal: "Splitting the system into services, and how they talk without waiting on each other.",
     steps: [
-      { upcoming: "Monolith vs microservices", blurb: "What a “service” really is, and when splitting pays off.", why: "The decision behind every cross-service problem that follows." },
+      { slug: "monolith-vs-microservices", why: "The decision behind every cross-service problem that follows." },
       { slug: "message-queue-vs-pubsub", why: "How services hand work to each other." },
       { slug: "websockets", why: "When the server needs to talk first." },
       { upcoming: "Async transaction confirmation", blurb: "How an app learns whether an event-driven order succeeded.", why: "Closing the loop with the user." },

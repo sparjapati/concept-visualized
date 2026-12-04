@@ -6,6 +6,7 @@ export type ConceptArea =
   | "Caching"
   | "Performance"
   | "Messaging"
+  | "Architecture"
   | "Distributed Transactions"
   | "Distributed Data";
 
@@ -141,6 +142,14 @@ export const CONCEPTS: Concept[] = [
     related: ["message-queue-vs-pubsub", "load-balancing", "thundering-herd"],
   },
   {
+    slug: "monolith-vs-microservices",
+    title: "Monolith vs Microservices",
+    tagline: "What a “service” really is, what the network boundary costs, and when splitting a monolith pays off.",
+    area: "Architecture",
+    tryIt: "Run one checkout as a monolith and as services, through a slow provider, a memory leak and a one-line fix.",
+    related: ["saga-pattern", "outbox-inbox", "message-queue-vs-pubsub"],
+  },
+  {
     slug: "message-queue-vs-pubsub",
     title: "Message Queue vs Pub/Sub",
     tagline: "One consumer per message, or a copy for every subscriber: and what each does when a consumer crashes, goes offline or falls behind.",
@@ -193,6 +202,7 @@ export const CONCEPTS: Concept[] = [
 
 /** Slugs whose interactive page is live; each page task adds its slug. */
 export const PUBLISHED: Set<string> = new Set([
+  "monolith-vs-microservices",
   "outbox-inbox",
   "websockets",
   "message-queue-vs-pubsub",
