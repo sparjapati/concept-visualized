@@ -70,10 +70,12 @@ export function BurstAbsorber() {
           />
         ))}
       </div>
-      <div className="mt-1 flex justify-between font-mono text-[9px] text-muted-foreground">
-        <span>0 s</span>
-        <span>burst ends at {BURST_SECONDS} s</span>
-        <span>{HORIZON_SECONDS} s</span>
+      <div className="relative mt-1 h-3 font-mono text-[9px] text-muted-foreground">
+        <span className="absolute left-0">0 s</span>
+        <span className="absolute border-l border-muted-foreground/60 pl-1" style={{ left: `${(BURST_SECONDS / HORIZON_SECONDS) * 100}%` }}>
+          burst ends, {BURST_SECONDS} s
+        </span>
+        <span className="absolute right-0">{HORIZON_SECONDS} s</span>
       </div>
 
       <p className="mt-2 text-sm text-pretty" aria-live="polite">

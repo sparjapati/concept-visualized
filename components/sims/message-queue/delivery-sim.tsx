@@ -118,16 +118,16 @@ function ConsumerRow({ c }: { c: ConsumerView }) {
         </span>
       </div>
       <div className="mt-1 flex min-h-4 flex-wrap gap-1">
-        {c.done.map((id) => (
-          <span key={`d${id}`} className={cn(chip, "border-flow-success/60 bg-flow-success/10 text-flow-success")}>
-            #{id}
-          </span>
-        ))}
-        {c.missed.map((id) => (
-          <span key={`m${id}`} className={cn(chip, "border-flow-failure/50 text-flow-failure line-through")}>
-            #{id}
-          </span>
-        ))}
+        {[...c.done.map((id) => ({ id, missed: false })), ...c.missed.map((id) => ({ id, missed: true }))]
+          .sort((a, b) => a.id - b.id)
+          .map(({ id, missed }) => (
+            <span
+              key={`${missed ? "m" : "d"}${id}`}
+              className={cn(chip, missed ? "border-flow-failure/50 text-flow-failure line-through" : "border-flow-success/60 bg-flow-success/10 text-flow-success")}
+            >
+              #{id}
+            </span>
+          ))}
       </div>
     </li>
   );
