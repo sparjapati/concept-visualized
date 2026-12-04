@@ -52,7 +52,7 @@ export function TransportSim() {
         <text x={X0} y={Y_SERVER - 7} className="fill-muted-foreground font-mono text-[8px]">
           server has a message
         </text>
-        <text x={X0} y={Y_WIRE - 11} className="fill-muted-foreground font-mono text-[8px]">
+        <text x={X1} y={Y_WIRE - 11} textAnchor="end" className="fill-muted-foreground font-mono text-[8px]">
           on the wire
         </text>
         <text x={X0} y={Y_CLIENT + 13} className="fill-muted-foreground font-mono text-[8px]">

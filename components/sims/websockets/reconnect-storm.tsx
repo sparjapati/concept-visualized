@@ -70,7 +70,7 @@ export function ReconnectStorm() {
         <path d={path(r.attempts)} className="fill-none stroke-flow-side" strokeWidth={1.25} />
         <path d={path(r.connected)} className="fill-none stroke-flow-success" strokeWidth={1.25} />
         {clipped && (
-          <text x={xAt(1) + 4} y={PAD + 8} className="fill-flow-side font-mono text-[8px]">
+          <text x={W - PAD} y={PAD + 8} textAnchor="end" className="fill-flow-side font-mono text-[8px]">
             ↑ off the chart: {fmt(r.peakAttemptsPerSec)}/s
           </text>
         )}
