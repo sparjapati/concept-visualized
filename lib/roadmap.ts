@@ -15,8 +15,8 @@ export const ROADMAP: RoadmapStage[] = [
     goal: "The pieces every later topic sits on: the protocol, its headers, and the boxes in between.",
     steps: [
       { slug: "http-versions", why: "Everything else is built on it." },
-      { upcoming: "HTTP headers", blurb: "The common request and response headers, grouped by what they do.", why: "Caching, auth and proxies are mostly headers." },
-      { upcoming: "REST: path vs query parameters", blurb: "/users/{id} vs /users?userId=…, and when each fits.", why: "Designing the API you’ll scale later." },
+      { slug: "http-headers", why: "Caching, auth and proxies are mostly headers." },
+      { slug: "rest-path-vs-query", why: "Designing the API you’ll scale later." },
       { slug: "forward-reverse-proxy-vpn", why: "Load balancers and CDNs are reverse proxies." },
       { slug: "latency-percentiles", why: "Learn to measure before you scale: every later page talks in p50 and p99." },
     ],
@@ -68,7 +68,7 @@ export const ROADMAP: RoadmapStage[] = [
       { slug: "message-queue-vs-pubsub", why: "How services hand work to each other." },
       { slug: "websockets", why: "When the server needs to talk first." },
       { slug: "async-transaction-confirmation", why: "Closing the loop with the user." },
-      { upcoming: "Scheduler internals", blurb: "Why schedulers don’t poll every millisecond.", why: "Timed work in a distributed system." },
+      { slug: "scheduler-internals", why: "Timed work in a distributed system." },
     ],
   },
   {

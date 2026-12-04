@@ -22,6 +22,22 @@ export type Concept = {
 
 export const CONCEPTS: Concept[] = [
   {
+    slug: "rest-path-vs-query",
+    title: "REST: Path vs Query Parameters",
+    tagline: "/users/42 or /users?userId=42: identity in the path, filters in the query, and what caches and gateways make of each.",
+    area: "Networking",
+    tryIt: "Build the same request with the value in the path or the query, and see the route, the 404 vs empty list, and the cache key.",
+    related: ["caching-fundamentals", "rate-limiters", "forward-reverse-proxy-vpn"],
+  },
+  {
+    slug: "http-headers",
+    title: "HTTP Headers",
+    tagline: "The labels on every request and response, and how caching, auth, CORS and proxies are mostly headers.",
+    area: "Networking",
+    tryIt: "Follow six real exchanges hop by hop, and see which headers each hop adds, strips or acts on.",
+    related: ["caching-fundamentals", "forward-reverse-proxy-vpn", "protocol-termination"],
+  },
+  {
     slug: "http-versions",
     title: "HTTP/1.0 vs 1.1 vs 2 vs 3",
     tagline: "Same requests, different wire: how each HTTP version gets more bytes onto fewer connections.",
@@ -174,6 +190,14 @@ export const CONCEPTS: Concept[] = [
     related: ["outbox-inbox", "websockets", "idempotency"],
   },
   {
+    slug: "scheduler-internals",
+    title: "Scheduler Internals",
+    tagline: "Why schedulers sleep until the next deadline instead of polling, and when millions of timers call for a timer wheel.",
+    area: "Performance",
+    tryIt: "Run 10 to a million timers by polling, a min-heap and a timer wheel, and count wake-ups, work and lateness.",
+    related: ["zookeeper", "thundering-herd", "websockets"],
+  },
+  {
     slug: "monolith-vs-microservices",
     title: "Monolith vs Microservices",
     tagline: "What a “service” really is, what the network boundary costs, and when splitting a monolith pays off.",
@@ -234,6 +258,9 @@ export const CONCEPTS: Concept[] = [
 
 /** Slugs whose interactive page is live; each page task adds its slug. */
 export const PUBLISHED: Set<string> = new Set([
+  "http-headers",
+  "scheduler-internals",
+  "rest-path-vs-query",
   "zookeeper",
   "protocol-termination",
   "forward-reverse-proxy-vpn",
