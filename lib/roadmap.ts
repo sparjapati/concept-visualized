@@ -45,7 +45,7 @@ export const ROADMAP: RoadmapStage[] = [
     goal: "One server becomes many: putting a balancer in front, and limits around it.",
     steps: [
       { slug: "load-balancing-l4-vs-l7", why: "What a balancer can see decides what it can do." },
-      { upcoming: "Reverse proxy and protocol termination", blurb: "Why production terminates TLS and HTTP/2 at the edge.", why: "Where HTTP/2 ends, and what the backends see." },
+      { slug: "protocol-termination", why: "Where HTTP/2 ends, and what the backends see." },
       { slug: "load-balancing", why: "Which backend gets each request, and the machinery around the choice." },
       { slug: "rate-limiters", why: "Capping how fast clients can call you." },
     ],

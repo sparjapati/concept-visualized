@@ -54,6 +54,14 @@ export const CONCEPTS: Concept[] = [
     related: ["sql-vs-nosql", "write-ahead-log", "caching-fundamentals"],
   },
   {
+    slug: "protocol-termination",
+    title: "Reverse Proxy Protocol Termination",
+    tagline: "Why production speaks TLS and HTTP/2 to browsers but plain HTTP/1.1 to the app servers behind the proxy.",
+    area: "Networking",
+    tryIt: "Pick the protocol on each side of the proxy, and watch connections, handshakes and the load on three app instances.",
+    related: ["forward-reverse-proxy-vpn", "load-balancing-l4-vs-l7", "http-versions"],
+  },
+  {
     slug: "forward-reverse-proxy-vpn",
     title: "Forward Proxy, Reverse Proxy and VPN",
     tagline: "Three middle-men that look alike in a diagram, told apart by whose agent they are and which layer they work at.",
@@ -218,6 +226,7 @@ export const CONCEPTS: Concept[] = [
 
 /** Slugs whose interactive page is live; each page task adds its slug. */
 export const PUBLISHED: Set<string> = new Set([
+  "protocol-termination",
   "forward-reverse-proxy-vpn",
   "async-transaction-confirmation",
   "monolith-vs-microservices",
