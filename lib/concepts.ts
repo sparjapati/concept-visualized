@@ -5,6 +5,7 @@ export type ConceptArea =
   | "Traffic Control"
   | "Caching"
   | "Performance"
+  | "Messaging"
   | "Distributed Transactions"
   | "Distributed Data";
 
@@ -132,6 +133,14 @@ export const CONCEPTS: Concept[] = [
     related: ["load-balancing", "caching-fundamentals", "thundering-herd", "database-scaling"],
   },
   {
+    slug: "message-queue-vs-pubsub",
+    title: "Message Queue vs Pub/Sub",
+    tagline: "One consumer per message, or a copy for every subscriber: and what each does when a consumer crashes, goes offline or falls behind.",
+    area: "Messaging",
+    tryIt: "Send six orders through a queue, a pub/sub channel and a log, and watch a crash, an outage and a catch-up.",
+    related: ["idempotency", "distributed-transactions", "saga-pattern"],
+  },
+  {
     slug: "saga-pattern",
     title: "Saga Pattern",
     tagline: "A distributed transaction as local steps with compensations on failure.",
@@ -168,6 +177,7 @@ export const CONCEPTS: Concept[] = [
 
 /** Slugs whose interactive page is live; each page task adds its slug. */
 export const PUBLISHED: Set<string> = new Set([
+  "message-queue-vs-pubsub",
   "blobs-and-large-objects",
   "consistent-hashing",
   "rate-limiters",
