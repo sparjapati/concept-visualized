@@ -70,7 +70,7 @@ export function EmbedOrReference() {
         ))}
         <div className="relative h-4 font-mono text-[9px] text-muted-foreground">
           <span className="absolute left-0">1 KB</span>
-          <span className="absolute -translate-x-1/2 text-flow-failure" style={{ left: logPct(DOC_LIMIT_BYTES) }}>
+          <span className="absolute -translate-x-1/2 whitespace-nowrap text-flow-failure" style={{ left: logPct(DOC_LIMIT_BYTES) }}>
             16 MB cap
           </span>
         </div>
