@@ -73,9 +73,11 @@ export function QuorumSplit() {
         <span className="col-start-2 row-start-1 w-0.5 self-stretch bg-flow-failure/70" aria-hidden />
       </div>
       <p className="mt-2 text-sm text-pretty" aria-live="polite">
-        {noOne
-          ? `Neither side has ${r.quorum}, so the whole ensemble stops accepting writes. That’s why even sizes are a poor choice: ${size} servers tolerate no more failures than ${size - 1}.`
-          : `Only the side with ${r.quorum} or more can elect a leader. Two disjoint groups can’t both hold more than half, so split brain is impossible; the other side stops rather than guess.`}
+        {l === 0 || l === size
+          ? `All ${size} servers can still reach each other: no partition, so the ensemble keeps its quorum and carries on.`
+          : noOne
+            ? `Neither side has ${r.quorum}, so the whole ensemble stops accepting writes. That’s why even sizes are a poor choice: ${size} servers tolerate no more failures than ${size - 1}.`
+            : `Only the side with ${r.quorum} or more can elect a leader. Two disjoint groups can’t both hold more than half, so split brain is impossible; the other side stops rather than guess.`}
       </p>
     </SimFrame>
   );
