@@ -297,6 +297,12 @@ export default function MessageQueuePage() {
                   </Link>
                   : choreographed sagas are services reacting to each other’s events over exactly these channels.
                 </>,
+                <>
+                  <Link href="/concepts/websockets/" className={link}>
+                    WebSockets
+                  </Link>
+                  : a cluster of WebSocket servers uses pub/sub as its backplane to reach users connected elsewhere.
+                </>,
               ]}
             />
           </Section>

@@ -133,6 +133,14 @@ export const CONCEPTS: Concept[] = [
     related: ["load-balancing", "caching-fundamentals", "thundering-herd", "database-scaling"],
   },
   {
+    slug: "websockets",
+    title: "WebSockets",
+    tagline: "Server push over one long-lived connection: the Upgrade handshake, what polling costs instead, and what held-open connections do to your infrastructure.",
+    area: "Networking",
+    tryIt: "Deliver the same minute of chat by polling, long polling, SSE and a WebSocket, and count requests, header bytes and delay.",
+    related: ["message-queue-vs-pubsub", "load-balancing", "thundering-herd"],
+  },
+  {
     slug: "message-queue-vs-pubsub",
     title: "Message Queue vs Pub/Sub",
     tagline: "One consumer per message, or a copy for every subscriber: and what each does when a consumer crashes, goes offline or falls behind.",
@@ -177,6 +185,7 @@ export const CONCEPTS: Concept[] = [
 
 /** Slugs whose interactive page is live; each page task adds its slug. */
 export const PUBLISHED: Set<string> = new Set([
+  "websockets",
   "message-queue-vs-pubsub",
   "blobs-and-large-objects",
   "consistent-hashing",

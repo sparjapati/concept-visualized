@@ -66,7 +66,7 @@ export const ROADMAP: RoadmapStage[] = [
     steps: [
       { upcoming: "Monolith vs microservices", blurb: "What a “service” really is, and when splitting pays off.", why: "The decision behind every cross-service problem that follows." },
       { slug: "message-queue-vs-pubsub", why: "How services hand work to each other." },
-      { upcoming: "WebSockets", blurb: "Server push, and what polling and long polling cost.", why: "When the server needs to talk first." },
+      { slug: "websockets", why: "When the server needs to talk first." },
       { upcoming: "Async transaction confirmation", blurb: "How an app learns whether an event-driven order succeeded.", why: "Closing the loop with the user." },
       { upcoming: "Scheduler internals", blurb: "Why schedulers don’t poll every millisecond.", why: "Timed work in a distributed system." },
     ],
