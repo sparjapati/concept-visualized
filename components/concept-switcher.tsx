@@ -1,50 +1,46 @@
 "use client";
 
-import Link from "next/link";
-import { CheckIcon, ChevronsUpDownIcon } from "lucide-react";
+import { useRef, useState } from "react";
+import { Popover } from "@base-ui/react/popover";
+import { ChevronsUpDownIcon } from "lucide-react";
+import { SearchList } from "@/components/search-list";
 import { buttonVariants } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuLinkItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { CONCEPTS, PUBLISHED } from "@/lib/concepts";
+import { CONCEPTS } from "@/lib/concepts";
 import { cn } from "@/lib/utils";
 
-/** Header menu for jumping between published concept pages; `currentSlug` is the page being viewed. */
+/** Header control for jumping between concept pages: a searchable list; `currentSlug` is the page being viewed. */
 export function ConceptSwitcher({ currentSlug }: { currentSlug: string }) {
-  const published = CONCEPTS.filter((c) => PUBLISHED.has(c.slug));
-  const current = published.find((c) => c.slug === currentSlug);
+  const [open, setOpen] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const current = CONCEPTS.find((c) => c.slug === currentSlug);
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger className={cn(buttonVariants({ variant: "outline" }), "max-w-[60vw] min-w-0 shrink sm:max-w-xs")}>
+    <Popover.Root open={open} onOpenChange={setOpen}>
+      <Popover.Trigger className={cn(buttonVariants({ variant: "outline" }), "max-w-[60vw] min-w-0 shrink sm:max-w-xs")}>
         <span className="sr-only">Concept: </span>
         <span className="truncate">{current?.title ?? "Concepts"}</span>
         <ChevronsUpDownIcon aria-hidden className="text-muted-foreground" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-64 max-w-[calc(100vw-2rem)]">
-        {published.map((c) => {
-          const isCurrent = c.slug === currentSlug;
-          return (
-            <DropdownMenuLinkItem
-              key={c.slug}
-              render={<Link href={`/concepts/${c.slug}/`} />}
-              // Client-side routing keeps the header mounted, so the menu must close itself.
-              closeOnClick
-              aria-current={isCurrent ? "page" : undefined}
-              className="items-start gap-2 py-1.5"
-            >
-              <CheckIcon aria-hidden className={cn("mt-0.5", isCurrent ? "text-flow-primary" : "invisible")} />
-              <span className="min-w-0">
-                <span className={cn("block", isCurrent && "font-medium")}>{c.title}</span>
-                <span className="block text-xs text-muted-foreground">{c.area}</span>
-              </span>
-            </DropdownMenuLinkItem>
-          );
-        })}
-      </DropdownMenuContent>
-    </DropdownMenu>
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Positioner align="start" sideOffset={4} className="isolate z-50 outline-none">
+          <Popover.Popup
+            initialFocus={inputRef}
+            aria-label="Switch concept"
+            className="w-72 max-w-[calc(100vw-2rem)] origin-(--transform-origin) overflow-hidden rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95"
+          >
+            {/* Remounted on every open, so the query starts empty with the current page highlighted. */}
+            {open && (
+              <SearchList
+                inputRef={inputRef}
+                currentId={currentSlug}
+                conceptsOnly
+                onNavigate={() => setOpen(false)}
+                listClassName="max-h-[min(24rem,calc(var(--available-height)-2.5rem))]"
+              />
+            )}
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
   );
 }

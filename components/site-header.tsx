@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Map, Waypoints } from "lucide-react";
+import { CommandPalette } from "@/components/command-palette";
 import { ConceptSwitcher } from "@/components/concept-switcher";
 import { SettingsMenu } from "@/components/settings-menu";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -41,6 +42,7 @@ export function SiteHeader() {
           </>
         )}
         <div className="ml-auto flex shrink-0 items-center gap-1">
+          <CommandPalette currentId={slug ?? (roadmap ? "roadmap" : pathname === "/" ? "home" : undefined)} />
           <Link
             href="/roadmap/"
             aria-current={roadmap ? "page" : undefined}
