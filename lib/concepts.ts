@@ -149,6 +149,14 @@ export const CONCEPTS: Concept[] = [
     related: ["idempotency", "distributed-transactions", "saga-pattern"],
   },
   {
+    slug: "outbox-inbox",
+    title: "Outbox and Inbox Patterns",
+    tagline: "Saving a change and publishing its event with no transaction between them: never lost with an outbox, never applied twice with an inbox.",
+    area: "Distributed Transactions",
+    tryIt: "Save an order and tell Inventory four ways, and watch a phantom event, a lost one, a duplicate, and exactly one effect.",
+    related: ["distributed-transactions", "idempotency", "message-queue-vs-pubsub"],
+  },
+  {
     slug: "saga-pattern",
     title: "Saga Pattern",
     tagline: "A distributed transaction as local steps with compensations on failure.",
@@ -185,6 +193,7 @@ export const CONCEPTS: Concept[] = [
 
 /** Slugs whose interactive page is live; each page task adds its slug. */
 export const PUBLISHED: Set<string> = new Set([
+  "outbox-inbox",
   "websockets",
   "message-queue-vs-pubsub",
   "blobs-and-large-objects",

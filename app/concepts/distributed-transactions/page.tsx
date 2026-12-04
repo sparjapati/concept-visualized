@@ -658,7 +658,11 @@ export default function DistributedTransactionsPage() {
                   </ShowMeOutbox>
                   <p>
                     A crash between the Kafka ack and the <code>PUBLISHED</code> update means the lease expires, the row
-                    is re-claimed and published again: <strong>at-least-once, never lost</strong>.
+                    is re-claimed and published again: <strong>at-least-once, never lost</strong>. The{" "}
+                    <Link href="/concepts/outbox-inbox/" className={LINK}>
+                      outbox and inbox
+                    </Link>{" "}
+                    page covers both patterns in full.
                   </p>
                   <IconCards cards={OUTBOX_RULES} />
                   <SubHeading level={4}>Polling vs CDC</SubHeading>

@@ -77,12 +77,7 @@ export const ROADMAP: RoadmapStage[] = [
     steps: [
       { slug: "idempotency", why: "Retries are everywhere; make repeats harmless first." },
       { slug: "distributed-transactions", why: "2PC, sagas, the outbox and inbox, and claiming work safely." },
-      {
-        upcoming: "Outbox and inbox patterns",
-        blurb: "Publishing events and consuming them exactly as often as you should.",
-        why: "The dual write, solved.",
-        partly: { title: "Distributed Transactions, chapters 5–6", href: "/concepts/distributed-transactions/#chapter-5" },
-      },
+      { slug: "outbox-inbox", why: "The dual write, solved." },
       { slug: "saga-pattern", why: "Local steps with compensations, in depth." },
     ],
   },
