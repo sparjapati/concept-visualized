@@ -99,3 +99,21 @@ export function search(query: string, entries: SearchEntry[] = searchEntries()):
   });
   return scored.sort((a, b) => b.score - a.score || a.index - b.index).map((s) => s.entry);
 }
+
+export type Group = "actions" | "current" | "pages";
+
+/**
+ * The ⌘K palette’s order for an empty query: actions (theme and settings) first, then the page
+ * being viewed, then every other page in its usual order. Each entry carries its group, so the
+ * list can draw a divider between groups.
+ */
+export function paletteOrder(entries: SearchEntry[], currentId?: string): { entry: SearchEntry; group: Group }[] {
+  const actions = entries.filter((e) => e.kind === "action");
+  const current = entries.filter((e) => e.kind !== "action" && e.id === currentId);
+  const rest = entries.filter((e) => e.kind !== "action" && e.id !== currentId);
+  return [
+    ...actions.map((entry) => ({ entry, group: "actions" as const })),
+    ...current.map((entry) => ({ entry, group: "current" as const })),
+    ...rest.map((entry) => ({ entry, group: "pages" as const })),
+  ];
+}

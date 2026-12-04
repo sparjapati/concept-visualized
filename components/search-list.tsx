@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState, type Ref } from "react";
 import { CheckIcon, MonitorIcon, MoonIcon, RotateCcwIcon, SearchIcon, SettingsIcon, SunIcon, type LucideIcon } from "lucide-react";
-import { search, searchEntries, type SearchEntry } from "@/lib/search";
+import { paletteOrder, search, searchEntries, type Group, type SearchEntry } from "@/lib/search";
 import { cn } from "@/lib/utils";
 
 const ACTION_ICONS: Record<string, LucideIcon> = {
@@ -52,7 +52,13 @@ export function SearchList({
   const [query, setQuery] = useState("");
   // Actions first, so an empty query shows what the palette can do before the long list of pages.
   const entries = useMemo(() => [...actions, ...searchEntries().filter((e) => !conceptsOnly || e.kind === "concept")], [conceptsOnly, actions]);
-  const results = useMemo(() => search(query, entries), [query, entries]);
+  // An empty palette groups itself (actions, the current page, the rest); a query ranks everything together.
+  const grouped = query.trim() === "" && !startAtCurrent;
+  const ordered = useMemo<{ entry: SearchEntry; group: Group | null }[]>(
+    () => (grouped ? paletteOrder(entries, currentId) : search(query, entries).map((entry) => ({ entry, group: null }))),
+    [grouped, query, entries, currentId],
+  );
+  const results = useMemo(() => ordered.map((o) => o.entry), [ordered]);
   const currentIndex = startAtCurrent && query === "" && currentId ? results.findIndex((r) => r.id === currentId) : -1;
   const [active, setActive] = useState(Math.max(currentIndex, 0));
   const optionRefs = useRef<(HTMLLIElement | null)[]>([]);
@@ -111,9 +117,11 @@ export function SearchList({
         {results.length === 0 && <li className="px-2 py-6 text-center text-sm text-muted-foreground">No matches</li>}
         {results.map((r, i) => {
           const isCurrent = r.id === currentId;
+          const newGroup = i > 0 && ordered[i].group !== null && ordered[i].group !== ordered[i - 1].group;
           return (
             <li
               key={r.id}
+              className={cn(newGroup && "mt-1 border-t pt-1")}
               id={`${listId}-${i}`}
               ref={(el) => {
                 optionRefs.current[i] = el;

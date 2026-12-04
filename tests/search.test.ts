@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PUBLISHED } from "@/lib/concepts";
-import { actionEntries, search, searchEntries } from "@/lib/search";
+import { actionEntries, paletteOrder, search, searchEntries } from "@/lib/search";
 
 const ids = (q: string) => search(q).map((e) => e.id);
 
@@ -60,5 +60,23 @@ describe("actions", () => {
 
   it("keeps actions out of an empty concept-only search", () => {
     expect(search("", searchEntries()).some((e) => e.kind === "action")).toBe(false);
+  });
+});
+
+describe("paletteOrder", () => {
+  const entries = [...searchEntries(), ...actionEntries({ theme: "light", resume: false })];
+
+  it("puts the actions first, then the current page, then the other pages", () => {
+    const ordered = paletteOrder(entries, "zookeeper");
+    expect(ordered.slice(0, 5).every((o) => o.group === "actions")).toBe(true);
+    expect(ordered[5]).toMatchObject({ entry: { id: "zookeeper" }, group: "current" });
+    expect(ordered.slice(6).every((o) => o.group === "pages")).toBe(true);
+    expect(ordered).toHaveLength(entries.length);
+  });
+
+  it("goes straight from actions to pages when the page isn’t in the list", () => {
+    const ordered = paletteOrder(entries, undefined);
+    expect(ordered.some((o) => o.group === "current")).toBe(false);
+    expect(ordered[5].group).toBe("pages");
   });
 });
