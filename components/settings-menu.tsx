@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { useEffect, useId, useState } from "react";
 import { SettingsIcon } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -13,12 +13,23 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useResumeSetting } from "@/hooks/use-resume-setting";
 
+/** Dispatched on window (by the ⌘K palette) to open this menu. */
+export const OPEN_SETTINGS_EVENT = "sdv:open-settings";
+
 /** Header gear menu with the site's settings; for now, whether simulations resume when the reader comes back. */
 export function SettingsMenu() {
   const [resume, setResume] = useResumeSetting();
+  const [open, setOpen] = useState(false);
   const hintId = useId();
+
+  useEffect(() => {
+    const openMenu = () => setOpen(true);
+    window.addEventListener(OPEN_SETTINGS_EVENT, openMenu);
+    return () => window.removeEventListener(OPEN_SETTINGS_EVENT, openMenu);
+  }, []);
+
   return (
-    <DropdownMenu>
+    <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger className={buttonVariants({ variant: "ghost", size: "icon" })} aria-label="Settings">
         <SettingsIcon aria-hidden />
       </DropdownMenuTrigger>

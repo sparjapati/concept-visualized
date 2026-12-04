@@ -3,9 +3,19 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState, type Ref } from "react";
-import { CheckIcon, SearchIcon } from "lucide-react";
-import { search } from "@/lib/search";
+import { CheckIcon, MonitorIcon, MoonIcon, RotateCcwIcon, SearchIcon, SettingsIcon, SunIcon, type LucideIcon } from "lucide-react";
+import { search, searchEntries, type SearchEntry } from "@/lib/search";
 import { cn } from "@/lib/utils";
+
+const ACTION_ICONS: Record<string, LucideIcon> = {
+  "theme-light": SunIcon,
+  "theme-dark": MoonIcon,
+  "theme-system": MonitorIcon,
+  "resume-toggle": RotateCcwIcon,
+  "open-settings": SettingsIcon,
+};
+
+const row = "flex w-full items-start gap-2 rounded-md px-2 py-1.5 text-left text-sm outline-none";
 
 /**
  * A search box over the site’s pages with a keyboard-navigable result list (↑ ↓ to move, Enter to
@@ -20,6 +30,9 @@ export function SearchList({
   placeholder = "Search concepts…",
   listClassName,
   conceptsOnly = false,
+  actions = [],
+  onAction,
+  startAtCurrent = true,
 }: {
   inputRef?: Ref<HTMLInputElement>;
   onNavigate: () => void;
@@ -28,12 +41,19 @@ export function SearchList({
   listClassName?: string;
   /** Leave out Home and the Roadmap. */
   conceptsOnly?: boolean;
+  /** Actions (theme, settings) searched alongside the pages, run through `onAction`. */
+  actions?: SearchEntry[];
+  onAction?: (id: string) => void;
+  /** Open with the current page highlighted and scrolled into view, rather than the first row. */
+  startAtCurrent?: boolean;
 }) {
   const router = useRouter();
   const listId = useId();
   const [query, setQuery] = useState("");
-  const results = useMemo(() => search(query).filter((r) => !conceptsOnly || r.kind === "concept"), [query, conceptsOnly]);
-  const currentIndex = query === "" && currentId ? results.findIndex((r) => r.id === currentId) : -1;
+  // Actions first, so an empty query shows what the palette can do before the long list of pages.
+  const entries = useMemo(() => [...actions, ...searchEntries().filter((e) => !conceptsOnly || e.kind === "concept")], [conceptsOnly, actions]);
+  const results = useMemo(() => search(query, entries), [query, entries]);
+  const currentIndex = startAtCurrent && query === "" && currentId ? results.findIndex((r) => r.id === currentId) : -1;
   const [active, setActive] = useState(Math.max(currentIndex, 0));
   const optionRefs = useRef<(HTMLLIElement | null)[]>([]);
   const activeIndex = Math.min(active, Math.max(results.length - 1, 0));
@@ -42,9 +62,10 @@ export function SearchList({
     optionRefs.current[activeIndex]?.scrollIntoView({ block: "nearest" });
   }, [activeIndex, results]);
 
-  const open = (href: string) => {
+  const choose = (entry: SearchEntry) => {
     onNavigate();
-    router.push(href);
+    if (entry.href === null) onAction?.(entry.id);
+    else router.push(entry.href);
   };
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -57,7 +78,7 @@ export function SearchList({
       setActive((activeIndex - 1 + results.length) % results.length);
     } else if (e.key === "Enter") {
       e.preventDefault();
-      open(results[activeIndex].href);
+      choose(results[activeIndex]);
     }
   };
 
@@ -87,7 +108,7 @@ export function SearchList({
         />
       </div>
       <ul id={listId} role="listbox" aria-label="Results" className={cn("overflow-y-auto p-1", listClassName)}>
-        {results.length === 0 && <li className="px-2 py-6 text-center text-sm text-muted-foreground">No matching page</li>}
+        {results.length === 0 && <li className="px-2 py-6 text-center text-sm text-muted-foreground">No matches</li>}
         {results.map((r, i) => {
           const isCurrent = r.id === currentId;
           return (
@@ -101,23 +122,47 @@ export function SearchList({
               aria-selected={i === activeIndex}
               onMouseMove={() => i !== activeIndex && setActive(i)}
             >
-              <Link
-                href={r.href}
-                tabIndex={-1}
-                onClick={onNavigate}
-                aria-current={isCurrent ? "page" : undefined}
-                className={cn("flex items-start gap-2 rounded-md px-2 py-1.5 text-sm outline-none", i === activeIndex && "bg-accent text-accent-foreground")}
-              >
-                <CheckIcon aria-hidden className={cn("mt-0.5 size-4 shrink-0", isCurrent ? "text-flow-primary" : "invisible")} />
-                <span className="min-w-0">
-                  <span className={cn("block", isCurrent && "font-medium")}>{r.title}</span>
-                  <span className="block text-xs text-muted-foreground">{r.subtitle}</span>
-                </span>
-              </Link>
+              {r.href === null ? (
+                <ActionRow entry={r} active={i === activeIndex} onChoose={() => choose(r)} />
+              ) : (
+                <Link
+                  href={r.href}
+                  tabIndex={-1}
+                  onClick={onNavigate}
+                  aria-current={isCurrent ? "page" : undefined}
+                  className={cn(row, i === activeIndex && "bg-accent text-accent-foreground")}
+                >
+                  <CheckIcon aria-hidden className={cn("mt-0.5 size-4 shrink-0", isCurrent ? "text-flow-primary" : "invisible")} />
+                  <span className="min-w-0">
+                    <span className={cn("block", isCurrent && "font-medium")}>{r.title}</span>
+                    <span className="block text-xs text-muted-foreground">{r.subtitle}</span>
+                  </span>
+                </Link>
+              )}
             </li>
           );
         })}
       </ul>
     </div>
+  );
+}
+
+/** An action row: its icon, its label, and a check when it is the active choice (the current theme). */
+function ActionRow({ entry, active, onChoose }: { entry: SearchEntry; active: boolean; onChoose: () => void }) {
+  const Icon = ACTION_ICONS[entry.id] ?? SettingsIcon;
+  return (
+    <button type="button" tabIndex={-1} onClick={onChoose} className={cn(row, active && "bg-accent text-accent-foreground")}>
+      <Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+      <span className="min-w-0 flex-1">
+        <span className={cn("block", entry.checked && "font-medium")}>{entry.title}</span>
+        <span className="block text-xs text-muted-foreground">{entry.subtitle}</span>
+      </span>
+      {entry.checked && (
+        <span className="mt-0.5 flex shrink-0 items-center gap-1 text-xs text-flow-primary">
+          <CheckIcon aria-hidden className="size-4" />
+          current
+        </span>
+      )}
+    </button>
   );
 }

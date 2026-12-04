@@ -1,9 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import { SearchIcon } from "lucide-react";
+import { useTheme } from "next-themes";
 import { SearchList } from "@/components/search-list";
+import { OPEN_SETTINGS_EVENT } from "@/components/settings-menu";
+import { useResumeSetting } from "@/hooks/use-resume-setting";
+import { actionEntries, type ActionId, type Theme } from "@/lib/search";
 import { cn } from "@/lib/utils";
 
 /** Whether the platform uses ⌘ rather than Ctrl, decided after hydration so the server render matches. */
@@ -17,11 +21,30 @@ function useIsMac() {
   return mac;
 }
 
-/** Site-wide search: a header button, and ⌘K / Ctrl+K from anywhere, opening the page search in a dialog. */
+/** Site-wide search: a header button, and ⌘K / Ctrl+K from anywhere, opening a dialog that finds pages and runs actions. */
 export function CommandPalette({ currentId }: { currentId?: string }) {
   const [open, setOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const mac = useIsMac();
+  const { theme, setTheme } = useTheme();
+  const [resume, setResume] = useResumeSetting();
+  const actions = useMemo(() => actionEntries({ theme: theme as Theme | undefined, resume }), [theme, resume]);
+
+  const runAction = (id: string) => {
+    switch (id as ActionId) {
+      case "theme-light":
+        return setTheme("light");
+      case "theme-dark":
+        return setTheme("dark");
+      case "theme-system":
+        return setTheme("system");
+      case "resume-toggle":
+        return setResume(!resume);
+      case "open-settings":
+        // After the dialog has closed and handed focus back, so the menu can take it.
+        return window.setTimeout(() => window.dispatchEvent(new Event(OPEN_SETTINGS_EVENT)), 0);
+    }
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -57,7 +80,10 @@ export function CommandPalette({ currentId }: { currentId?: string }) {
             <SearchList
               inputRef={inputRef}
               currentId={currentId}
-              placeholder="Search concepts and pages…"
+              placeholder="Search pages, themes and settings…"
+              actions={actions}
+              onAction={runAction}
+              startAtCurrent={false}
               onNavigate={() => setOpen(false)}
               listClassName="max-h-[calc(70vh-2.5rem)]"
             />

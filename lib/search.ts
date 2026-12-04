@@ -1,21 +1,53 @@
 /**
- * Site search over the published concept pages (plus Home and the Roadmap), used by the header’s
- * concept switcher and the ⌘K palette. Every word of the query must appear somewhere in an entry;
- * entries rank by where the words matched: title first, then area, then the description. Pure.
+ * Site search over the published concept pages (plus Home and the Roadmap) and the site’s actions
+ * (theme, settings), used by the header’s concept switcher and the ⌘K palette. Every word of the
+ * query must appear somewhere in an entry; entries rank by where the words matched: title first,
+ * then the subtitle, then the hidden keywords. Pure.
  */
 import { CONCEPTS, PUBLISHED } from "@/lib/concepts";
 
 export type SearchEntry = {
-  /** Unique key: the slug, or "home" / "roadmap". */
+  /** Unique key: the slug, "home" / "roadmap", or an action id. */
   id: string;
-  href: string;
+  /** Where a page lives; null for an action, which the caller runs by id. */
+  href: string | null;
   title: string;
   /** A short second line: the concept’s area, or what the page is. */
   subtitle: string;
   /** Extra text that can match but isn’t shown. */
   body: string;
-  kind: "concept" | "page";
+  kind: "concept" | "page" | "action";
+  /** For an action that is a setting: whether it is currently on. */
+  checked?: boolean;
 };
+
+export type Theme = "light" | "dark" | "system";
+export type ActionId = "theme-light" | "theme-dark" | "theme-system" | "resume-toggle" | "open-settings";
+
+/** The palette’s actions, labelled for the current theme and settings. */
+export function actionEntries(state: { theme: Theme | undefined; resume: boolean }): SearchEntry[] {
+  const action = (id: ActionId, title: string, subtitle: string, body: string, checked?: boolean): SearchEntry => ({
+    id,
+    href: null,
+    title,
+    subtitle,
+    body,
+    kind: "action",
+    ...(checked === undefined ? {} : { checked }),
+  });
+  return [
+    action("theme-light", "Light theme", "Theme", "white day bright appearance mode colour color switch", state.theme === "light"),
+    action("theme-dark", "Dark theme", "Theme", "black night dim appearance mode colour color switch", state.theme === "dark"),
+    action("theme-system", "Match device theme", "Theme", "system auto automatic os default appearance mode", state.theme === "system"),
+    action(
+      "resume-toggle",
+      "Resume simulations when I come back",
+      state.resume ? "Setting · on: turn off" : "Setting · off: turn on",
+      "settings preference pause play tab app return toggle",
+    ),
+    action("open-settings", "Open settings", "Settings menu", "preferences options gear configure"),
+  ];
+}
 
 export function searchEntries(): SearchEntry[] {
   const concepts: SearchEntry[] = CONCEPTS.filter((c) => PUBLISHED.has(c.slug)).map((c) => ({

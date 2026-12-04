@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PUBLISHED } from "@/lib/concepts";
-import { search, searchEntries } from "@/lib/search";
+import { actionEntries, search, searchEntries } from "@/lib/search";
 
 const ids = (q: string) => search(q).map((e) => e.id);
 
@@ -36,5 +36,29 @@ describe("search", () => {
 
   it("returns nothing for a query that matches nowhere", () => {
     expect(search("qwertyuiop")).toEqual([]);
+  });
+});
+
+describe("actions", () => {
+  const entries = [...searchEntries(), ...actionEntries({ theme: "dark", resume: false })];
+  const top = (q: string) => search(q, entries)[0].id;
+
+  it("finds the theme and settings actions by name or synonym", () => {
+    expect(top("dark")).toBe("theme-dark");
+    expect(top("light")).toBe("theme-light");
+    expect(top("night")).toBe("theme-dark");
+    expect(top("system theme")).toBe("theme-system");
+    expect(top("settings")).toBe("open-settings");
+    expect(top("resume")).toBe("resume-toggle");
+  });
+
+  it("marks the active theme, and says what the resume toggle will do", () => {
+    const actions = actionEntries({ theme: "light", resume: true });
+    expect(actions.filter((a) => a.checked).map((a) => a.id)).toEqual(["theme-light"]);
+    expect(actions.find((a) => a.id === "resume-toggle")!.subtitle).toContain("turn off");
+  });
+
+  it("keeps actions out of an empty concept-only search", () => {
+    expect(search("", searchEntries()).some((e) => e.kind === "action")).toBe(false);
   });
 });
