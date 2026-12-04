@@ -44,6 +44,14 @@ export const CONCEPTS: Concept[] = [
     related: ["database-scaling", "cap-theorem", "write-ahead-log"],
   },
   {
+    slug: "blobs-and-large-objects",
+    title: "BLOBs and Large Objects",
+    tagline: "What a BLOB is, what big ones cost the database, and why large files belong in object storage.",
+    area: "Storage",
+    tryIt: "List, upload, serve and back up the same photos as BLOBs and as object-storage keys, and watch where the bytes go.",
+    related: ["sql-vs-nosql", "write-ahead-log", "caching-fundamentals"],
+  },
+  {
     slug: "redis-persistence",
     title: "Redis Persistence: RDB vs AOF",
     tagline: "Snapshots or a log of every write: how much Redis loses when it crashes, and what it costs to lose less.",
@@ -160,6 +168,7 @@ export const CONCEPTS: Concept[] = [
 
 /** Slugs whose interactive page is live; each page task adds its slug. */
 export const PUBLISHED: Set<string> = new Set([
+  "blobs-and-large-objects",
   "consistent-hashing",
   "rate-limiters",
   "saga-pattern",

@@ -27,7 +27,7 @@ export const ROADMAP: RoadmapStage[] = [
     steps: [
       { slug: "sql-vs-nosql", why: "The first data decision in any design." },
       { slug: "write-ahead-log", why: "Explains durability, crash recovery and replication." },
-      { upcoming: "BLOBs and large objects", blurb: "What a BLOB is, and why big files belong in object storage.", why: "Often removes pressure that looks like a scaling problem." },
+      { slug: "blobs-and-large-objects", why: "Often removes pressure that looks like a scaling problem." },
     ],
   },
   {

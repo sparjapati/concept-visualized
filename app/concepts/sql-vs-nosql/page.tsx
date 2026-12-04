@@ -345,6 +345,12 @@ export default function SqlVsNoSqlPage() {
                   </Link>
                   : how either kind of database commits a write and survives a crash.
                 </>,
+                <>
+                  <Link href="/concepts/blobs-and-large-objects/" className={link}>
+                    BLOBs and large objects
+                  </Link>
+                  : where big files belong, whichever database holds the rows.
+                </>,
               ]}
             />
           </Section>
