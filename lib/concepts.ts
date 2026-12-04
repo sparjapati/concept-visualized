@@ -142,6 +142,14 @@ export const CONCEPTS: Concept[] = [
     related: ["message-queue-vs-pubsub", "load-balancing", "thundering-herd"],
   },
   {
+    slug: "async-transaction-confirmation",
+    title: "Async Transaction Confirmation",
+    tagline: "The submit gets a 202 and an order id; how the app learns the outcome later, and the race that leaves a spinner forever.",
+    area: "Messaging",
+    tryIt: "Wait for a payment result by polling, long polling, WebSocket or push, while the user stays, leaves, or loses signal.",
+    related: ["outbox-inbox", "websockets", "idempotency"],
+  },
+  {
     slug: "monolith-vs-microservices",
     title: "Monolith vs Microservices",
     tagline: "What a “service” really is, what the network boundary costs, and when splitting a monolith pays off.",
@@ -202,6 +210,7 @@ export const CONCEPTS: Concept[] = [
 
 /** Slugs whose interactive page is live; each page task adds its slug. */
 export const PUBLISHED: Set<string> = new Set([
+  "async-transaction-confirmation",
   "monolith-vs-microservices",
   "outbox-inbox",
   "websockets",
