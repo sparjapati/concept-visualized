@@ -69,20 +69,20 @@ describe("groupedResults", () => {
 
   it("orders an empty palette as settings, current page, concepts, then pages", () => {
     const ordered = groupedResults("", entries, "zookeeper");
-    expect(groups("", "zookeeper")).toEqual(["actions", "current", "concepts", "pages"]);
+    expect(groups("", "zookeeper")).toEqual(["actions", "current", "system-design", "pages"]);
     expect(ordered[5]).toMatchObject({ entry: { id: "zookeeper" }, group: "current" });
     expect(ordered.filter((o) => o.entry.id === "zookeeper")).toHaveLength(1);
     expect(ordered).toHaveLength(entries.length);
   });
 
   it("skips the current-page group off a concept page", () => {
-    expect(groups("", undefined)).toEqual(["actions", "concepts", "pages"]);
+    expect(groups("", undefined)).toEqual(["actions", "system-design", "pages"]);
     expect(groups("", "home")[1]).toBe("current");
   });
 
   it("groups a query’s results by kind, best group first, keeping rank inside each group", () => {
     expect(groups("dark")[0]).toBe("actions");
-    expect(groups("redis")).toEqual(["concepts"]);
+    expect(groups("redis")).toEqual(["system-design"]);
     const settings = groupedResults("settings", entries);
     expect(settings[0].entry.id).toBe("open-settings");
   });

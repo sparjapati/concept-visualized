@@ -1,33 +1,53 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Clock } from "lucide-react";
-import { PUBLISHED, getConcept } from "@/lib/concepts";
+import { PUBLISHED, TRACKS, getConcept } from "@/lib/concepts";
 import { ROADMAP, isPublishedStep, type RoadmapStep } from "@/lib/roadmap";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Roadmap",
-  description: "System design in a learning order: eight stages from how a request travels to keeping services consistent.",
+  description: "Separate learning orders for system design, Java, Spring Boot and general computing topics.",
 };
 
 const total = ROADMAP.reduce((n, s) => n + s.steps.length, 0);
 const live = ROADMAP.reduce((n, s) => n + s.steps.filter(isPublishedStep).length, 0);
-/** The global step number each stage starts from. */
-const firstNumber = ROADMAP.map((_, i) => ROADMAP.slice(0, i).reduce((n, s) => n + s.steps.length, 0) + 1);
+
+/** Each track is its own roadmap: stages and step numbers start again at 1. */
+const TRACK_ROADMAPS = TRACKS.map((track) => {
+  const stages = ROADMAP.filter((s) => s.track === track.id);
+  const firstNumber = stages.map((_, i) => stages.slice(0, i).reduce((n, s) => n + s.steps.length, 0) + 1);
+  const steps = stages.flatMap((s) => s.steps);
+  return { track, stages, firstNumber, total: steps.length, live: steps.filter(isPublishedStep).length };
+}).filter((t) => t.stages.length > 0);
 
 export default function RoadmapPage() {
   return (
-    <div className="space-y-12">
+    <div className="space-y-16">
       <header className="max-w-3xl space-y-3">
         <p className="flex items-center gap-2 font-mono text-xs font-medium tracking-widest text-muted-foreground uppercase">
           <span aria-hidden className="size-1.5 rounded-full bg-flow-primary" />
           Learning order
         </p>
-        <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">System design roadmap</h1>
+        <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">Roadmaps</h1>
         <p className="text-lg text-muted-foreground text-pretty sm:text-xl">
-          The topics in an order that builds: each stage leans on the ones before it. Work down the list, or jump to what you
-          need.
+          One roadmap per track, each in an order that builds: every stage leans on the ones before it. Pick a track, work
+          down the list, or jump to what you need.
         </p>
+        <nav aria-label="Tracks" className="flex flex-wrap gap-2 pt-1">
+          {TRACK_ROADMAPS.map(({ track, live, total }) => (
+            <a
+              key={track.id}
+              href={`#${track.id}`}
+              className="inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              {track.title}
+              <span className="font-mono text-xs font-normal text-muted-foreground tabular-nums">
+                {live}/{total}
+              </span>
+            </a>
+          ))}
+        </nav>
         <p className="text-sm text-muted-foreground">
           <span className="font-mono tabular-nums text-foreground">{live}</span> of {total} topics have an interactive page so
           far; the rest are marked coming soon.
@@ -37,24 +57,37 @@ export default function RoadmapPage() {
         </div>
       </header>
 
-      <ol className="space-y-10">
-        {ROADMAP.map((stage, i) => (
-          <li key={stage.title} className="grid gap-4 md:grid-cols-[14rem_minmax(0,1fr)] md:gap-8">
-            <div className="space-y-1">
-              <p className="font-mono text-xs font-medium tracking-widest text-flow-primary uppercase">Stage {i + 1}</p>
-              <h2 className="text-xl font-semibold tracking-tight">{stage.title}</h2>
-              <p className="text-sm text-muted-foreground text-pretty">{stage.goal}</p>
-            </div>
-            <ol className="space-y-2">
-              {stage.steps.map((step, j) => (
-                <li key={isPublishedStep(step) ? step.slug : step.upcoming}>
-                  <Step step={step} number={firstNumber[i] + j} />
-                </li>
-              ))}
-            </ol>
-          </li>
-        ))}
-      </ol>
+      {TRACK_ROADMAPS.map(({ track, stages, firstNumber, live, total }) => (
+        <section key={track.id} id={track.id} aria-labelledby={`${track.id}-heading`} className="scroll-mt-20 space-y-8">
+          <div className="space-y-1 border-b pb-3">
+            <h2 id={`${track.id}-heading`} className="flex items-baseline gap-3 text-2xl font-semibold tracking-tight">
+              {track.title}
+              <span className="font-mono text-sm font-normal text-muted-foreground tabular-nums">
+                {live} of {total} live
+              </span>
+            </h2>
+            <p className="text-sm text-muted-foreground text-pretty">{track.blurb}</p>
+          </div>
+          <ol className="space-y-10">
+            {stages.map((stage, i) => (
+              <li key={stage.title} className="grid gap-4 md:grid-cols-[14rem_minmax(0,1fr)] md:gap-8">
+                <div className="space-y-1">
+                  <p className="font-mono text-xs font-medium tracking-widest text-flow-primary uppercase">Stage {i + 1}</p>
+                  <h3 className="text-xl font-semibold tracking-tight">{stage.title}</h3>
+                  <p className="text-sm text-muted-foreground text-pretty">{stage.goal}</p>
+                </div>
+                <ol className="space-y-2">
+                  {stage.steps.map((step, j) => (
+                    <li key={isPublishedStep(step) ? step.slug : step.upcoming}>
+                      <Step step={step} number={firstNumber[i] + j} />
+                    </li>
+                  ))}
+                </ol>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
     </div>
   );
 }
