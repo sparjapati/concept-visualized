@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Clock } from "lucide-react";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { PUBLISHED, TRACKS, getConcept } from "@/lib/concepts";
 import { ROADMAP, isPublishedStep, type RoadmapStep } from "@/lib/roadmap";
 import { cn } from "@/lib/utils";
@@ -25,6 +26,7 @@ export default function RoadmapPage() {
   return (
     <div className="space-y-16">
       <header className="max-w-3xl space-y-3">
+        <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Roadmap" }]} />
         <p className="flex items-center gap-2 font-mono text-xs font-medium tracking-widest text-muted-foreground uppercase">
           <span aria-hidden className="size-1.5 rounded-full bg-flow-primary" />
           Learning order

@@ -131,6 +131,7 @@ export const ROADMAP: RoadmapStage[] = [
     goal: "What Spring Boot does between the socket and your controller, and around it.",
     steps: [
       { slug: "spring-request-lifecycle", why: "The path every request takes." },
+      { upcoming: "Exception handlers", blurb: "@ExceptionHandler, @ControllerAdvice and ProblemDetail, and what they never see.", why: "Every failure the request path can produce ends here." },
       { slug: "tomcat-threading", why: "Where concurrency is decided." },
       { slug: "spring-execution-contexts", why: "Work that runs outside the request." },
     ],
