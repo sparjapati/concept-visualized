@@ -102,9 +102,9 @@ export const ROADMAP: RoadmapStage[] = [
     title: "How Java runs",
     goal: "From source file to running process, and where its memory lives and dies.",
     steps: [
-      { upcoming: "How a Java program runs", blurb: "javac, bytecode, class loading, the interpreter and the JIT.", why: "Everything else happens inside this machine." },
-      { upcoming: "Java memory management", blurb: "Stack, heap, metaspace, and what each holds.", why: "Where every object and variable actually lives." },
-      { upcoming: "Garbage collection", blurb: "Tracing collectors vs manual memory management, generations and pauses.", why: "Why memory comes back, and what it costs." },
+      { slug: "java-program-execution", why: "Everything else happens inside this machine." },
+      { slug: "java-memory-management", why: "Where every object and variable actually lives." },
+      { slug: "garbage-collection", why: "Why memory comes back, and what it costs." },
     ],
   },
   {
@@ -112,8 +112,8 @@ export const ROADMAP: RoadmapStage[] = [
     title: "Data and its shape",
     goal: "The structures you use every day, and how objects leave the JVM.",
     steps: [
-      { upcoming: "HashMap internals", blurb: "Buckets, hashing, collisions, treeification and resizing.", why: "The most used data structure, and its sharp edges." },
-      { upcoming: "Java serialization", blurb: "Turning objects into bytes, and why it’s a security risk.", why: "How objects travel and persist." },
+      { slug: "java-hashmap", why: "The most used data structure, and its sharp edges." },
+      { slug: "java-serialization", why: "How objects travel and persist." },
     ],
   },
   {
@@ -121,8 +121,8 @@ export const ROADMAP: RoadmapStage[] = [
     title: "Threads",
     goal: "Doing several things at once without corrupting shared state.",
     steps: [
-      { upcoming: "Java concurrency", blurb: "Threads, locks, executors and the classic races.", why: "The tools for running work in parallel." },
-      { upcoming: "The Java memory model", blurb: "Happens-before, visibility and reordering.", why: "Why correct-looking threaded code still breaks." },
+      { slug: "java-concurrency", why: "The tools for running work in parallel." },
+      { slug: "java-memory-model", why: "Why correct-looking threaded code still breaks." },
     ],
   },
   {
@@ -130,9 +130,9 @@ export const ROADMAP: RoadmapStage[] = [
     title: "Handling a request",
     goal: "What Spring Boot does between the socket and your controller, and around it.",
     steps: [
-      { upcoming: "The Spring request lifecycle", blurb: "Filters, DispatcherServlet, interceptors, controllers and exception handling.", why: "The path every request takes." },
-      { upcoming: "Tomcat connections and threads", blurb: "Keep-alive, the poller and worker threads, and why idle connections are cheap.", why: "Where concurrency is decided." },
-      { upcoming: "Spring execution contexts", blurb: "@Async, @Scheduled, events and transaction hooks, and how exceptions escape them.", why: "Work that runs outside the request." },
+      { slug: "spring-request-lifecycle", why: "The path every request takes." },
+      { slug: "tomcat-threading", why: "Where concurrency is decided." },
+      { slug: "spring-execution-contexts", why: "Work that runs outside the request." },
     ],
   },
   {
@@ -140,9 +140,9 @@ export const ROADMAP: RoadmapStage[] = [
     title: "Talking to the database",
     goal: "From a repository method to SQL, safely.",
     steps: [
-      { upcoming: "JPA, Hibernate and Spring Data", blurb: "Which layer does what, from repository to JDBC.", why: "The stack under every repository call." },
-      { upcoming: "Derived query methods", blurb: "How findByEmailAndStatus becomes SQL.", why: "Queries from method names, and their limits." },
-      { upcoming: "SQL injection protection", blurb: "Bound parameters, what JPA protects and what it doesn’t.", why: "The classic attack on the data layer." },
+      { slug: "jpa-hibernate-stack", why: "The stack under every repository call." },
+      { slug: "derived-query-methods", why: "Queries from method names, and their limits." },
+      { slug: "sql-injection", why: "The classic attack on the data layer." },
     ],
   },
   {

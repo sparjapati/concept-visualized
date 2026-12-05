@@ -69,14 +69,14 @@ describe("groupedResults", () => {
 
   it("orders an empty palette as settings, current page, concepts, then pages", () => {
     const ordered = groupedResults("", entries, "zookeeper");
-    expect(groups("", "zookeeper")).toEqual(["actions", "current", "system-design", "pages"]);
+    expect(groups("", "zookeeper")).toEqual(["actions", "current", "system-design", "java", "spring-boot", "pages"]);
     expect(ordered[5]).toMatchObject({ entry: { id: "zookeeper" }, group: "current" });
     expect(ordered.filter((o) => o.entry.id === "zookeeper")).toHaveLength(1);
     expect(ordered).toHaveLength(entries.length);
   });
 
   it("skips the current-page group off a concept page", () => {
-    expect(groups("", undefined)).toEqual(["actions", "system-design", "pages"]);
+    expect(groups("", undefined)).toEqual(["actions", "system-design", "java", "spring-boot", "pages"]);
     expect(groups("", "home")[1]).toBe("current");
   });
 
