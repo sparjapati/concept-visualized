@@ -102,7 +102,7 @@ export function JourneySim() {
               {formatCalls(calls)}
             </span>
           </div>
-          <div className="flex items-center gap-3 text-sm">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
             <label htmlFor={deoptId} className="flex shrink-0 items-center gap-2 font-medium">
               <Switch id={deoptId} checked={state.deopt && hasVirtualCall} disabled={!hasVirtualCall} onCheckedChange={(deopt) => dispatch({ type: "set", deopt })} />
               2nd implementation loads after
@@ -110,7 +110,7 @@ export function JourneySim() {
             <Slider
               aria-label="Calls before the second implementation loads"
               aria-valuetext={`after ${formatCalls(CALL_STEPS[state.deoptIndex])} calls`}
-              className="min-w-12 flex-1"
+              className="min-w-32 flex-1"
               disabled={!state.deopt || !hasVirtualCall}
               min={0}
               max={CALL_STEPS.length - 1}

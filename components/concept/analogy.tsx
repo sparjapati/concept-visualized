@@ -21,7 +21,7 @@ export function Analogy({ items, intro }: { items: AnalogyItem[]; intro?: string
               {i + 1}
             </span>
             <span className="text-pretty">
-              {item.analogy} (<strong className="font-semibold">{item.stands_for}</strong>)
+              {item.analogy} (<strong className="font-semibold [overflow-wrap:anywhere]">{item.stands_for}</strong>)
             </span>
           </li>
         ))}

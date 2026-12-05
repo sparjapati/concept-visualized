@@ -48,13 +48,18 @@ export default function RoadmapPage() {
             </a>
           ))}
         </nav>
-        <p className="text-sm text-muted-foreground">
-          <span className="font-mono tabular-nums text-foreground">{live}</span> of {total} topics have an interactive page so
-          far; the rest are marked coming soon.
-        </p>
-        <div aria-hidden className="h-1.5 max-w-md overflow-hidden rounded-full bg-muted">
-          <div className="h-full bg-flow-primary" style={{ width: `${(live / total) * 100}%` }} />
-        </div>
+        {/* Only while some topics are still to come; once every one has a page there is nothing to track. */}
+        {live < total && (
+          <>
+            <p className="text-sm text-muted-foreground">
+              <span className="font-mono tabular-nums text-foreground">{live}</span> of {total} topics have an interactive page so
+              far; the rest are marked coming soon.
+            </p>
+            <div aria-hidden className="h-1.5 max-w-md overflow-hidden rounded-full bg-muted">
+              <div className="h-full bg-flow-primary" style={{ width: `${(live / total) * 100}%` }} />
+            </div>
+          </>
+        )}
       </header>
 
       {TRACK_ROADMAPS.map(({ track, stages, firstNumber, live, total }) => (

@@ -45,13 +45,13 @@ export function CrcDemo() {
       <dl className="mt-3 space-y-1 font-mono text-xs" aria-live="polite">
         <div className="flex gap-2">
           <dt className="w-28 shrink-0 text-muted-foreground">CRC-32</dt>
-          <dd>
+          <dd className="min-w-0 break-all">
             0x{crcHex(a)} <span className="text-muted-foreground">{bits(a)}</span>
           </dd>
         </div>
         <div className="flex gap-2">
           <dt className="w-28 shrink-0 text-muted-foreground">bit {total === 0 ? "-" : flip % total} flipped</dt>
-          <dd>
+          <dd className="min-w-0 break-all">
             0x{crcHex(b)} <span className="text-muted-foreground">{bits(b)}</span>
           </dd>
         </div>

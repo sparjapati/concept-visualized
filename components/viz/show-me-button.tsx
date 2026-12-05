@@ -50,7 +50,7 @@ export function ShowMeButton({
     <Button
       variant="outline"
       size="sm"
-      className="h-auto min-h-8 border-flow-primary/40 py-1 text-left whitespace-normal text-flow-primary hover:bg-flow-primary/10 hover:text-flow-primary"
+      className="h-auto min-h-8 max-w-full shrink border-flow-primary/40 py-1 text-left whitespace-normal text-flow-primary hover:bg-flow-primary/10 hover:text-flow-primary"
       onClick={() => {
         onShow();
         const element = target?.current;

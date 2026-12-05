@@ -159,6 +159,15 @@
   html {
     @apply font-sans;
   }
+  /* Long words and identifiers (inline code like TransactionSynchronizationManager, method names)
+     wrap on narrow screens instead of pushing the page sideways. Code blocks keep their own
+     horizontal scroll: white-space: pre never wraps. */
+  main {
+    overflow-wrap: break-word;
+  }
+  main code {
+    overflow-wrap: anywhere;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   *,
