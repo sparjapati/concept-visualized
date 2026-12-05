@@ -1,6 +1,6 @@
-# system-design-visualized
+# system-design-visualized (Concepts Visualized)
 
-A static Next.js + shadcn site of interactive system-design concept pages. Each page is a small, hands-on visualisation of one concept from Sanjay's notes in `learning-things/system-design/`.
+A static Next.js + shadcn site of interactive concept pages, grouped into tracks (`TRACKS` in `lib/concepts.ts`): System design, Java, Spring Boot and General. Each page is a small, hands-on visualisation of one concept from Sanjay's notes in the matching `learning-things/` folder (`system-design/`, `java/`, `spring-boot/`, `general/`).
 
 ## Stack and constraints
 
@@ -13,11 +13,12 @@ A static Next.js + shadcn site of interactive system-design concept pages. Each 
 
 ## Adding a concept
 
-1. Add (or confirm) its entry in `lib/concepts.ts` (`CONCEPTS`): slug, title, tagline, area, `tryIt` (what the main sim lets you do, shown on the home card), `related`.
+1. Add (or confirm) its entry in `lib/concepts.ts` (`CONCEPTS`): slug, title, tagline, area, `track`, `tryIt` (what the main sim lets you do, shown on the home card), `related`.
 2. Write the pure simulation logic in `lib/sim/<x>.ts` with its tests in `tests/sim/<x>.test.ts` (test first).
 3. Build the interactive UI in `components/sims/<x>/`.
 4. Add the page `app/concepts/<slug>/page.tsx`, covering the whole source note (every section and fact; see Content rules), built from the shared blocks in `components/concept/`.
 5. Add the slug to `PUBLISHED` in `lib/concepts.ts`. The home page only lists published concepts, and `tests/build-output.test.ts` checks `out/concepts/<slug>/index.html` exists for each one.
+6. Replace its `upcoming` step in `lib/roadmap.ts` with `{ slug, why }` (or add one to its track's stage); `tests/roadmap.test.ts` checks every published concept appears exactly once.
 
 ## Shared components (reuse before building)
 
@@ -34,7 +35,7 @@ Before building a new visual or page section, reuse what exists; extract a new s
 
 ## Content rules
 
-- **Site and note must agree.** The page must say nothing the source note in `learning-things/system-design/` contradicts. If the site needs a correction, the note is fixed first (by Sanjay, in that repo); never edit `learning-things` from here.
+- **Site and note must agree.** The page must say nothing its source note in `learning-things/` contradicts. If the site needs a correction, fix the note first (in that repo, following its `CLAUDE.md`), then the page.
 - **The whole note, and no references to it.** A page covers every section and fact of its source note, not just the core, without becoming a wall of pasted prose: the main sim carries the core, and each further section gets a lighter visual where it helps (a small static or animated SVG, a step-through, or the main sim put into a preset state by a "show me" button). Where the note compares options, use `DecisionTable` with a real-life example per option per row. The notes are only the source for writing the page text: the site never links to them or mentions them. A concept page ends with links to related published concepts.
 - **Analogies must keep the mapping to the original concept inline.** When giving a real-life analogy, label each element of the analogy with the technical thing it stands for, in the same sentence, e.g. "one key hangs by the door (**the object's monitor**); if someone has it you wait in the corridor (**the blocked queue**)". Don't tell a self-contained story and leave the reader to infer which part is the lock and which is incidental colour. If an element of the analogy has no counterpart in the real concept, drop it or mark it as incidental.
 - **When a concept involves choosing between two or more approaches/options** (e.g. CP vs AP, SQL vs NoSQL, orchestration vs choreography), always answer "when designing a system, how do you decide which one applies?" with its own section: a decision checklist/criteria (questions to ask about the system's requirements, not just a description of each option), plus named real-world examples for each option.
@@ -44,6 +45,6 @@ Before building a new visual or page section, reuse what exists; extract a new s
 
 ## Working agreements
 
-- Commit only when Sanjay explicitly asks. Never push unasked.
+- Once a change is verified (below), commit and push it without asking, here and in `learning-things` for the notes it touched.
 - Never start the dev server in the background. If a browser check is needed, ask Sanjay to run `npm run dev`.
 - Verify with `npm run lint`, `npm test`, `npm run build`. Run `npm test` again after the build so the build-output test executes against `out/`.
