@@ -11,7 +11,7 @@ export const SCENARIO_LABEL: Record<Scenario, string> = {
   "call-return": "Call & return",
   strings: "String pool",
   "stack-overflow": "Recursion",
-  "heap-oom": "Leaking list",
+  "heap-oom": "Leak",
 };
 
 /** The toy limits: real stacks hold ~10-20 thousand simple frames (1 MB) and heaps gigabytes. */

@@ -28,7 +28,7 @@ export default function Home() {
           Concepts, one simulation at a time
         </h1>
         <p className="text-lg text-muted-foreground text-pretty sm:text-xl">
-          Interactive visual explanations of system design, Java and Spring Boot. Every page is built around a live
+          Interactive visual explanations of system design, Java, Spring Boot and general computing ideas. Every page is built around a live
           simulation: change the inputs, break something, and watch how the system responds.
         </p>
         <Link

@@ -18,15 +18,18 @@ export function OptionPicker<T extends string>({
   value,
   onChange,
   disabled = false,
+  dropdown = options.length > MAX_BUTTON_OPTIONS,
 }: {
   label: string;
   options: readonly { value: T; label: string }[];
   value: T;
   onChange: (value: T) => void;
   disabled?: boolean;
+  /** Render as a dropdown; defaults to true above `MAX_BUTTON_OPTIONS` choices. */
+  dropdown?: boolean;
 }) {
   const id = useId();
-  if (options.length > MAX_BUTTON_OPTIONS) {
+  if (dropdown) {
     return (
       <div className="space-y-1.5">
         <label className="block text-xs font-medium" htmlFor={id}>

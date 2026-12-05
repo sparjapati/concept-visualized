@@ -21,6 +21,9 @@ import {
 } from "@/lib/sim/qr";
 import { cn } from "@/lib/utils";
 import { LAYER_COLOUR, LAYER_LABEL } from "./qr-grid";
+
+/** Short names for the colour key, so it fits in two rows. */
+const LEGEND_LABEL: Partial<Record<Layer, string>> = { finder: "Finder", timing: "Timing", alignment: "Alignment", format: "Format info", data: "Data", ecc: "Error correction" };
 import { LOGO_PERCENTS, useQr, type QrView } from "./store";
 
 const QUIET = 2;
@@ -179,7 +182,7 @@ export function QrSim() {
               className="mt-2 justify-center"
               items={(["finder", "timing", "alignment", "format", "data", "ecc"] as Layer[])
                 .filter((l) => l !== "alignment" || analysis.code.version >= 2)
-                .map((l) => ({ label: LAYER_LABEL[l], colour: LAYER_COLOUR[l], shape: "square" as const }))}
+                .map((l) => ({ label: LEGEND_LABEL[l] ?? LAYER_LABEL[l], colour: LAYER_COLOUR[l], shape: "square" as const }))}
             />
           )}
 

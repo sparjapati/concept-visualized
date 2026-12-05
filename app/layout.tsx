@@ -12,7 +12,7 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
-  description: "Interactive, hands-on visualisations of system design, Java and Spring Boot concepts.",
+  description: "Interactive, hands-on visualisations of system design, Java, Spring Boot and general computing concepts.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

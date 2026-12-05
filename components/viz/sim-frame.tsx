@@ -35,7 +35,8 @@ export function SimFrame({
       </div>
       {children}
       {controls && <div className="mt-4 space-y-4 border-t pt-4">{controls}</div>}
-      {footnote && <p className="mt-3 text-xs text-muted-foreground text-pretty">{footnote}</p>}
+      {/* A div, so a footnote may hold a legend list as well as text. */}
+      {footnote && <div className="mt-3 text-xs text-muted-foreground text-pretty">{footnote}</div>}
     </div>
   );
 }

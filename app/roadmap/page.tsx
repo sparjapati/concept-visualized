@@ -43,7 +43,7 @@ export default function RoadmapPage() {
             >
               {track.title}
               <span className="font-mono text-xs font-normal text-muted-foreground tabular-nums">
-                {live}/{total}
+                {live < total ? `${live}/${total}` : total}
               </span>
             </a>
           ))}
@@ -68,7 +68,7 @@ export default function RoadmapPage() {
             <h2 id={`${track.id}-heading`} className="flex items-baseline gap-3 text-2xl font-semibold tracking-tight">
               {track.title}
               <span className="font-mono text-sm font-normal text-muted-foreground tabular-nums">
-                {live} of {total} live
+                {live < total ? `${live} of ${total} live` : `${total} topics`}
               </span>
             </h2>
             <p className="text-sm text-muted-foreground text-pretty">{track.blurb}</p>

@@ -55,7 +55,7 @@ function StepRow({ step, workThread, callerThread }: { step: Step; workThread: s
 
 function Fact({ label, value, tone }: { label: string; value: string; tone?: "ok" | "fail" | "side" }) {
   return (
-    <div className="rounded-lg border px-2 py-1.5">
+    <div className="min-w-0">
       <dt className="font-mono text-[10px] tracking-wide text-muted-foreground uppercase">{label}</dt>
       <dd className={cn("text-[13px] leading-5 font-medium text-pretty", tone === "ok" && "text-flow-success", tone === "fail" && "text-flow-failure", tone === "side" && "text-flow-side")}>
         {value}
@@ -83,13 +83,13 @@ export function ExecutionSim() {
       meta={CONTEXT_INFO[inputs.context].label}
       controls={
         <>
-          <OptionPicker
-            label="Where the work runs"
-            options={CONTEXTS.map((c) => ({ value: c, label: CONTEXT_INFO[c].label }))}
-            value={inputs.context}
-            onChange={(context) => set({ context })}
-          />
-          <div className="flex flex-wrap gap-x-6 gap-y-3">
+          <div className="grid grid-cols-2 gap-3">
+            <OptionPicker
+              label="Where the work runs"
+              options={CONTEXTS.map((c) => ({ value: c, label: CONTEXT_INFO[c].label }))}
+              value={inputs.context}
+              onChange={(context) => set({ context })}
+            />
             <OptionPicker
               label="The work"
               options={[
@@ -99,6 +99,8 @@ export function ExecutionSim() {
               value={inputs.fails ? "fails" : "works"}
               onChange={(v) => set({ fails: v === "fails" })}
             />
+          </div>
+          <div className="flex flex-wrap gap-x-6 gap-y-3 empty:hidden">
             {/* Only the choices that matter for this context are shown. */}
             {selfOk && (
               <OptionPicker
@@ -137,7 +139,7 @@ export function ExecutionSim() {
         ))}
       </ol>
 
-      <dl className={cn("mt-3 grid grid-cols-2 gap-2 transition-opacity motion-reduce:transition-none", !done && "opacity-40")} aria-live="polite">
+      <dl className={cn("mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 rounded-lg border px-2.5 py-2 transition-opacity motion-reduce:transition-none", !done && "opacity-40")} aria-live="polite">
         <Fact label="Runs on" value={o.workThread} tone={o.otherThread ? "side" : undefined} />
         <Fact label="Joins the caller’s tx" value={o.insideCallersTx ? "Yes" : o.callerSees === "no-caller" ? "No caller at all" : "No"} />
         <Fact
@@ -150,7 +152,7 @@ export function ExecutionSim() {
           value={o.orderSaved === null ? "Not applicable" : o.orderSaved ? "Saved (committed)" : "Rolled back"}
           tone={o.orderSaved === null ? undefined : o.orderSaved ? "ok" : "fail"}
         />
-        <div className="col-span-2 rounded-lg border px-2 py-1.5">
+        <div className="col-span-2 border-t pt-1.5">
           <dt className="font-mono text-[10px] tracking-wide text-muted-foreground uppercase">Exception lands in</dt>
           <dd className="text-[13px] leading-5 font-medium text-pretty">{SINK_LABEL[o.sink]}</dd>
           <dd className="mt-1 text-xs leading-4 text-muted-foreground text-pretty">{o.summary}</dd>

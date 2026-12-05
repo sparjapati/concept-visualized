@@ -1,5 +1,6 @@
 "use client";
 
+import { Legend } from "@/components/viz/legend";
 import { OptionPicker } from "@/components/viz/option-picker";
 import { SimFrame } from "@/components/viz/sim-frame";
 import { StepPlayer, useStepPlayer } from "@/components/viz/step-player";
@@ -143,22 +144,34 @@ export function RequestSim() {
       meta={done ? `HTTP ${run.status}` : `step ${player.step} of ${total}`}
       controls={
         <>
-          <OptionPicker
-            label="Inject a failure"
-            options={FAULTS.map((f) => ({ value: f, label: FAULT_LABELS[f] }))}
-            value={state.fault}
-            onChange={(fault) => dispatch({ type: "set", fault })}
-          />
-          <OptionPicker
-            label="@ControllerAdvice in the app"
-            options={ADVICE_MODES.map((a) => ({ value: a, label: ADVICE_LABELS[a] }))}
-            value={state.advice}
-            onChange={(advice) => dispatch({ type: "set", advice })}
-          />
+          <div className="grid grid-cols-2 gap-3">
+            <OptionPicker
+              label="Inject a failure"
+              options={FAULTS.map((f) => ({ value: f, label: FAULT_LABELS[f] }))}
+              value={state.fault}
+              onChange={(fault) => dispatch({ type: "set", fault })}
+            />
+            <OptionPicker
+              label="@ControllerAdvice"
+              dropdown
+              options={ADVICE_MODES.map((a) => ({ value: a, label: ADVICE_LABELS[a] }))}
+              value={state.advice}
+              onChange={(advice) => dispatch({ type: "set", advice })}
+            />
+          </div>
           <StepPlayer player={player} label="Step" />
         </>
       }
-      footnote="Each box is a component inside the layer that runs it. Green ran, red threw or stopped the chain, orange handled the error, dashed grey was skipped."
+      footnote={
+        <Legend
+          items={[
+            { label: "ran", colour: "var(--flow-success)", shape: "square" },
+            { label: "threw or stopped", colour: "var(--flow-failure)", shape: "square" },
+            { label: "handled the error", colour: "var(--flow-side)", shape: "square" },
+            { label: "skipped", colour: "var(--muted-foreground)", shape: "ring" },
+          ]}
+        />
+      }
     >
       <p className="mt-2 text-xs text-muted-foreground text-pretty">{FAULT_INFO[state.fault].summary}</p>
       <Layer label="Tomcat" className="mt-2">
