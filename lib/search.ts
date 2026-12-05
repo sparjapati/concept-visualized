@@ -5,6 +5,8 @@
  * then the subtitle, then the hidden keywords. Pure.
  */
 import { CONCEPTS, PUBLISHED, TRACKS, type Track } from "@/lib/concepts";
+import { ROADMAP, isPublishedStep } from "@/lib/roadmap";
+import { SPEEDS, speedLabel, type Speed } from "@/lib/sim-speed";
 
 export type SearchEntry = {
   /** Unique key: the slug, "home" / "roadmap", or an action id. */
@@ -24,10 +26,10 @@ export type SearchEntry = {
 };
 
 export type Theme = "light" | "dark" | "system";
-export type ActionId = "theme-light" | "theme-dark" | "theme-system" | "resume-toggle" | "open-settings";
+export type ActionId = "theme-light" | "theme-dark" | "theme-system" | "resume-toggle" | `speed-${Speed}` | "open-settings";
 
 /** The palette’s actions, labelled for the current theme and settings. */
-export function actionEntries(state: { theme: Theme | undefined; resume: boolean }): SearchEntry[] {
+export function actionEntries(state: { theme: Theme | undefined; resume: boolean; speed?: Speed }): SearchEntry[] {
   const action = (id: ActionId, title: string, subtitle: string, body: string, checked?: boolean): SearchEntry => ({
     id,
     href: null,
@@ -46,6 +48,15 @@ export function actionEntries(state: { theme: Theme | undefined; resume: boolean
       "Resume simulations when I come back",
       state.resume ? "Setting · on: turn off" : "Setting · off: turn on",
       "settings preference pause play tab app return toggle",
+    ),
+    ...SPEEDS.map((s) =>
+      action(
+        `speed-${s}`,
+        `Simulation speed ${speedLabel(s)}`,
+        s === 1 ? "Speed · normal" : s < 1 ? "Speed · slower" : "Speed · faster",
+        "slow fast faster slower pace animation play rate setting",
+        (state.speed ?? 1) === s,
+      ),
     ),
     action("open-settings", "Open settings", "Settings menu", "preferences options gear configure"),
   ];
@@ -66,6 +77,30 @@ export function searchEntries(): SearchEntry[] {
     { id: "roadmap", href: "/roadmap/", title: "Roadmap", subtitle: "Learn the concepts in order", body: "path order stages learn", kind: "page" },
     { id: "home", href: "/", title: "Home", subtitle: "Every concept", body: "all concepts index", kind: "page" },
   ];
+}
+
+export const trackEntryId = (t: Track) => `track:${t}`;
+
+/**
+ * The tracks, for the header's track switcher. Each opens the track's first published concept in
+ * roadmap order (so the header then offers that track's concepts), or its home section if none.
+ */
+export function trackEntries(): SearchEntry[] {
+  return TRACKS.map((t) => {
+    const concepts = CONCEPTS.filter((c) => c.track === t.id && PUBLISHED.has(c.slug));
+    const first = ROADMAP.filter((s) => s.track === t.id)
+      .flatMap((s) => s.steps)
+      .find((step) => isPublishedStep(step) && PUBLISHED.has(step.slug));
+    const slug = first && isPublishedStep(first) ? first.slug : concepts[0]?.slug;
+    return {
+      id: trackEntryId(t.id),
+      href: slug ? `/concepts/${slug}/` : `/#${t.id}`,
+      title: t.title,
+      subtitle: `${concepts.length} concept${concepts.length === 1 ? "" : "s"}`,
+      body: `${t.blurb} ${concepts.map((c) => c.title).join(" ")}`,
+      kind: "page",
+    };
+  });
 }
 
 const normalise = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "");

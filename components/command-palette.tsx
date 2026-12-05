@@ -7,6 +7,8 @@ import { useTheme } from "next-themes";
 import { SearchList } from "@/components/search-list";
 import { OPEN_SETTINGS_EVENT } from "@/components/settings-menu";
 import { useResumeSetting } from "@/hooks/use-resume-setting";
+import { useSimSpeed } from "@/hooks/use-sim-speed";
+import { SPEEDS } from "@/lib/sim-speed";
 import { actionEntries, type ActionId, type Theme } from "@/lib/search";
 import { cn } from "@/lib/utils";
 
@@ -28,9 +30,12 @@ export function CommandPalette({ currentId }: { currentId?: string }) {
   const mac = useIsMac();
   const { theme, setTheme } = useTheme();
   const [resume, setResume] = useResumeSetting();
-  const actions = useMemo(() => actionEntries({ theme: theme as Theme | undefined, resume }), [theme, resume]);
+  const [speed, setSpeed] = useSimSpeed();
+  const actions = useMemo(() => actionEntries({ theme: theme as Theme | undefined, resume, speed }), [theme, resume, speed]);
 
   const runAction = (id: string) => {
+    const pickedSpeed = SPEEDS.find((s) => id === `speed-${s}`);
+    if (pickedSpeed !== undefined) return setSpeed(pickedSpeed);
     switch (id as ActionId) {
       case "theme-light":
         return setTheme("light");

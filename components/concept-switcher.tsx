@@ -5,10 +5,10 @@ import { Popover } from "@base-ui/react/popover";
 import { ChevronsUpDownIcon } from "lucide-react";
 import { SearchList } from "@/components/search-list";
 import { buttonVariants } from "@/components/ui/button";
-import { CONCEPTS } from "@/lib/concepts";
+import { CONCEPTS, trackTitle } from "@/lib/concepts";
 import { cn } from "@/lib/utils";
 
-/** Header control for jumping between concept pages: a searchable list; `currentSlug` is the page being viewed. */
+/** Header control for jumping between the current track's concept pages: a searchable list; `currentSlug` is the page being viewed. */
 export function ConceptSwitcher({ currentSlug }: { currentSlug: string }) {
   const [open, setOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -34,6 +34,8 @@ export function ConceptSwitcher({ currentSlug }: { currentSlug: string }) {
                 inputRef={inputRef}
                 currentId={currentSlug}
                 conceptsOnly
+                track={current?.track}
+                placeholder={current ? `Search ${trackTitle(current.track)} concepts…` : undefined}
                 onNavigate={() => setOpen(false)}
                 listClassName="max-h-[min(24rem,calc(var(--available-height)-2.5rem))]"
               />

@@ -6,8 +6,9 @@ import { Map, Waypoints } from "lucide-react";
 import { CommandPalette } from "@/components/command-palette";
 import { ConceptSwitcher } from "@/components/concept-switcher";
 import { SettingsMenu } from "@/components/settings-menu";
+import { TrackSwitcher } from "@/components/track-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { PUBLISHED } from "@/lib/concepts";
+import { PUBLISHED, getConcept } from "@/lib/concepts";
 import { SITE_NAME } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -21,26 +22,45 @@ export function SiteHeader() {
   const pathname = usePathname();
   const slug = conceptSlugOf(pathname);
   const roadmap = pathname?.startsWith("/roadmap") ?? false;
+  const track = slug ? getConcept(slug).track : null;
+  const separator = (
+    <span aria-hidden className="text-muted-foreground/50">
+      /
+    </span>
+  );
 
   return (
     <header className="border-b">
       <div className="mx-auto flex h-14 max-w-5xl items-center gap-3 px-4">
-        <Link
-          href="/"
-          className="flex shrink-0 items-center gap-2 rounded-md font-semibold tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-        >
-          <Waypoints aria-hidden className="size-5 text-flow-primary" />
-          {/* On a concept page the switcher needs the room on phones, so the name shrinks to the mark. */}
-          <span className={cn(slug && "sr-only sm:not-sr-only")}>{SITE_NAME}</span>
-        </Link>
-        {slug && (
-          <>
-            <span aria-hidden className="text-muted-foreground/50">
-              /
-            </span>
-            <ConceptSwitcher currentSlug={slug} />
-          </>
-        )}
+        {/* The breadcrumb trail lives in the header: site / track / page (the page is the concept switcher). */}
+        <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-3">
+          <Link
+            href="/"
+            className="flex shrink-0 items-center gap-2 rounded-md font-semibold tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            <Waypoints aria-hidden className="size-5 text-flow-primary" />
+            {/* On a concept page the switcher needs the room on phones, so the name shrinks to the mark. */}
+            <span className={cn(slug && "sr-only sm:not-sr-only")}>{SITE_NAME}</span>
+          </Link>
+          {track && (
+            <>
+              <span className="hidden sm:contents">
+                {separator}
+                <TrackSwitcher current={track} />
+              </span>
+              {separator}
+              <ConceptSwitcher currentSlug={slug!} />
+            </>
+          )}
+          {roadmap && (
+            <>
+              {separator}
+              <span aria-current="page" className="text-sm">
+                Roadmap
+              </span>
+            </>
+          )}
+        </nav>
         <div className="ml-auto flex shrink-0 items-center gap-1">
           <CommandPalette currentId={slug ?? (roadmap ? "roadmap" : pathname === "/" ? "home" : undefined)} />
           <Link

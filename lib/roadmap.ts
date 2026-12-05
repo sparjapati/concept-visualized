@@ -131,7 +131,7 @@ export const ROADMAP: RoadmapStage[] = [
     goal: "What Spring Boot does between the socket and your controller, and around it.",
     steps: [
       { slug: "spring-request-lifecycle", why: "The path every request takes." },
-      { upcoming: "Exception handlers", blurb: "@ExceptionHandler, @ControllerAdvice and ProblemDetail, and what they never see.", why: "Every failure the request path can produce ends here." },
+      { slug: "exception-handlers", why: "Every failure the request path can produce ends here." },
       { slug: "tomcat-threading", why: "Where concurrency is decided." },
       { slug: "spring-execution-contexts", why: "Work that runs outside the request." },
     ],
@@ -151,9 +151,9 @@ export const ROADMAP: RoadmapStage[] = [
     title: "Codes and keys",
     goal: "How devices prove who you are without sending a password.",
     steps: [
-      { upcoming: "TOTP", blurb: "Six-digit codes from a shared secret and the clock.", why: "The second factor most apps use." },
-      { upcoming: "Passkeys", blurb: "Key pairs bound to one site, unlocked by your fingerprint.", why: "Where login is heading." },
-      { upcoming: "Randomness and /dev/random", blurb: "Entropy, the kernel CSPRNG, and early-boot pitfalls.", why: "Every key starts as random bytes." },
+      { slug: "totp", why: "The second factor most apps use." },
+      { slug: "passkeys", why: "Where login is heading." },
+      { slug: "dev-random", why: "Every key starts as random bytes." },
     ],
   },
   {
@@ -161,16 +161,16 @@ export const ROADMAP: RoadmapStage[] = [
     title: "Formats and files",
     goal: "How everyday formats are laid out, and tricks the filesystem plays.",
     steps: [
-      { upcoming: "QR codes", blurb: "Finder patterns, modules, masking and error correction.", why: "A format you scan every day." },
-      { upcoming: "The ZIP file format", blurb: "Local headers, the central directory and compression.", why: "Why ZIPs can be read from the end." },
-      { upcoming: "Data cloning and reflinks", blurb: "Copy-on-write clones that copy nothing until you write.", why: "Instant copies, explained." },
+      { slug: "qr-codes", why: "A format you scan every day." },
+      { slug: "zip-file-format", why: "Why ZIPs can be read from the end." },
+      { slug: "data-cloning-reflinks", why: "Instant copies, explained." },
     ],
   },
   {
     track: "general",
     title: "Design principles",
     goal: "Ideas for keeping code easy to change.",
-    steps: [{ upcoming: "SOLID principles", blurb: "Five principles as one idea: isolating change.", why: "The vocabulary of code reviews." }],
+    steps: [{ slug: "solid-principles", why: "The vocabulary of code reviews." }],
   },
 ];
 

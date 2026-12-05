@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type Ref } from "react";
-import { CheckIcon, MonitorIcon, MoonIcon, RotateCcwIcon, SearchIcon, SettingsIcon, SunIcon, type LucideIcon } from "lucide-react";
+import { CheckIcon, GaugeIcon, MonitorIcon, MoonIcon, RotateCcwIcon, SearchIcon, SettingsIcon, SunIcon, type LucideIcon } from "lucide-react";
+import type { Track } from "@/lib/concepts";
 import { GROUP_LABELS, groupedResults, search, searchEntries, type Group, type SearchEntry } from "@/lib/search";
 import { cn } from "@/lib/utils";
 
@@ -13,6 +14,10 @@ const ACTION_ICONS: Record<string, LucideIcon> = {
   "theme-system": MonitorIcon,
   "resume-toggle": RotateCcwIcon,
   "open-settings": SettingsIcon,
+  "speed-0.25": GaugeIcon,
+  "speed-0.5": GaugeIcon,
+  "speed-1": GaugeIcon,
+  "speed-2": GaugeIcon,
 };
 
 const row = "flex w-full items-start gap-2 rounded-md px-2 py-1.5 text-left text-sm outline-none";
@@ -33,6 +38,8 @@ export function SearchList({
   actions = [],
   onAction,
   startAtCurrent = true,
+  track,
+  items,
 }: {
   inputRef?: Ref<HTMLInputElement>;
   onNavigate: () => void;
@@ -46,12 +53,23 @@ export function SearchList({
   onAction?: (id: string) => void;
   /** Open with the current page highlighted and scrolled into view, rather than the first row. */
   startAtCurrent?: boolean;
+  /** Only this track's concepts. */
+  track?: Track;
+  /** Search these entries instead of the site's pages (e.g. the tracks). */
+  items?: SearchEntry[];
 }) {
   const router = useRouter();
   const listId = useId();
   const [query, setQuery] = useState("");
   // Actions first, so an empty query shows what the palette can do before the long list of pages.
-  const entries = useMemo(() => [...actions, ...searchEntries().filter((e) => !conceptsOnly || e.kind === "concept")], [conceptsOnly, actions]);
+  const entries = useMemo(
+    () =>
+      items ?? [
+        ...actions,
+        ...searchEntries().filter((e) => (!conceptsOnly || e.kind === "concept") && (!track || e.track === track)),
+      ],
+    [items, conceptsOnly, actions, track],
+  );
   // The palette shows labelled groups; the concept switcher is one plain list.
   const grouped = !startAtCurrent;
   const ordered = useMemo<{ entry: SearchEntry; group: Group | null }[]>(

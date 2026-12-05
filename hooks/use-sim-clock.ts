@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
+import { pauseClock, speedSetting, tickClock, type VirtualClock } from "@/lib/sim-speed";
 
 /**
- * Calls `onTick(performance.now())` once per animation frame while `running` is true,
- * the tab is visible and `target` is on screen. Frames are skipped (not queued) while
- * paused, so time-based callers must handle a jump in `nowMs` after a pause.
+ * Calls `onTick(nowMs)` once per animation frame while `running` is true, the tab is visible and
+ * `target` is on screen. `nowMs` is the sim's own clock, not `performance.now()`: it advances by
+ * real time times the site-wide simulation speed (the settings menu), and stands still while
+ * frames are paused, so a pause causes no jump and every sim speeds up or slows down together.
  */
 export function useSimClock(
   onTick: (nowMs: number) => void,
@@ -13,6 +15,7 @@ export function useSimClock(
 ): void {
   const { running, target } = opts;
   const onTickRef = useRef(onTick);
+  const clock = useRef<VirtualClock>({ virtual: null, lastReal: null });
 
   useLayoutEffect(() => {
     onTickRef.current = onTick;
@@ -26,7 +29,8 @@ export function useSimClock(
     let intersecting = true;
 
     const loop = (now: number) => {
-      onTickRef.current(now);
+      clock.current = tickClock(clock.current, now, speedSetting.get());
+      onTickRef.current(clock.current.virtual ?? now);
       frame = requestAnimationFrame(loop);
     };
 
@@ -37,6 +41,7 @@ export function useSimClock(
       } else if (!shouldRun && frame !== 0) {
         cancelAnimationFrame(frame);
         frame = 0;
+        clock.current = pauseClock(clock.current);
       }
     };
 
@@ -62,6 +67,7 @@ export function useSimClock(
       document.removeEventListener("visibilitychange", onVisibilityChange);
       observer?.disconnect();
       if (frame !== 0) cancelAnimationFrame(frame);
+      clock.current = pauseClock(clock.current);
     };
   }, [running, target]);
 }

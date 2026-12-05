@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { Breadcrumbs } from "@/components/breadcrumbs";
-import { getConcept, PUBLISHED, trackTitle } from "@/lib/concepts";
+import { getConcept, PUBLISHED } from "@/lib/concepts";
 
 /** Shared frame of every concept page: title and tagline, the page's content, then links to related published concepts. */
 export function ConceptPage({ slug, children }: { slug: string; children: React.ReactNode }) {
@@ -11,13 +10,6 @@ export function ConceptPage({ slug, children }: { slug: string; children: React.
   return (
     <article className="space-y-12">
       <header className="max-w-3xl space-y-3">
-        <Breadcrumbs
-          items={[
-            { label: "Home", href: "/" },
-            { label: trackTitle(concept.track), href: `/#${concept.track}` },
-            { label: concept.title },
-          ]}
-        />
         <p className="flex items-center gap-2 font-mono text-xs font-medium tracking-widest text-muted-foreground uppercase">
           <span aria-hidden className="size-1.5 rounded-full bg-flow-primary" />
           {concept.area}

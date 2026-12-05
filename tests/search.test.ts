@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PUBLISHED } from "@/lib/concepts";
-import { actionEntries, groupedResults, search, searchEntries } from "@/lib/search";
+import { actionEntries, groupedResults, search, searchEntries, trackEntries } from "@/lib/search";
 
 const ids = (q: string) => search(q).map((e) => e.id);
 
@@ -54,8 +54,14 @@ describe("actions", () => {
 
   it("marks the active theme, and says what the resume toggle will do", () => {
     const actions = actionEntries({ theme: "light", resume: true });
-    expect(actions.filter((a) => a.checked).map((a) => a.id)).toEqual(["theme-light"]);
+    expect(actions.filter((a) => a.checked).map((a) => a.id)).toEqual(["theme-light", "speed-1"]);
     expect(actions.find((a) => a.id === "resume-toggle")!.subtitle).toContain("turn off");
+  });
+
+  it("marks the current simulation speed and finds the speed actions by 'slow'", () => {
+    const actions = actionEntries({ theme: "light", resume: false, speed: 0.5 });
+    expect(actions.filter((a) => a.id.startsWith("speed-") && a.checked).map((a) => a.id)).toEqual(["speed-0.5"]);
+    expect(search("slow", actions).map((a) => a.id)).toEqual(expect.arrayContaining(["speed-0.25", "speed-0.5"]));
   });
 
   it("keeps actions out of an empty concept-only search", () => {
@@ -69,14 +75,14 @@ describe("groupedResults", () => {
 
   it("orders an empty palette as settings, current page, concepts, then pages", () => {
     const ordered = groupedResults("", entries, "zookeeper");
-    expect(groups("", "zookeeper")).toEqual(["actions", "current", "system-design", "java", "spring-boot", "pages"]);
-    expect(ordered[5]).toMatchObject({ entry: { id: "zookeeper" }, group: "current" });
+    expect(groups("", "zookeeper")).toEqual(["actions", "current", "system-design", "java", "spring-boot", "general", "pages"]);
+    expect(ordered[actionEntries({ theme: "light", resume: false }).length]).toMatchObject({ entry: { id: "zookeeper" }, group: "current" });
     expect(ordered.filter((o) => o.entry.id === "zookeeper")).toHaveLength(1);
     expect(ordered).toHaveLength(entries.length);
   });
 
   it("skips the current-page group off a concept page", () => {
-    expect(groups("", undefined)).toEqual(["actions", "system-design", "java", "spring-boot", "pages"]);
+    expect(groups("", undefined)).toEqual(["actions", "system-design", "java", "spring-boot", "general", "pages"]);
     expect(groups("", "home")[1]).toBe("current");
   });
 
@@ -85,5 +91,18 @@ describe("groupedResults", () => {
     expect(groups("redis")).toEqual(["system-design"]);
     const settings = groupedResults("settings", entries);
     expect(settings[0].entry.id).toBe("open-settings");
+  });
+});
+
+describe("trackEntries", () => {
+  it("lists every track, opening its first concept in roadmap order", () => {
+    const tracks = trackEntries();
+    expect(tracks.map((t) => t.id)).toEqual(["track:system-design", "track:java", "track:spring-boot", "track:general"]);
+    expect(tracks.find((t) => t.id === "track:java")!.href).toBe("/concepts/java-program-execution/");
+    expect(tracks.find((t) => t.id === "track:spring-boot")!.href).toBe("/concepts/spring-request-lifecycle/");
+  });
+
+  it("finds a track by the title of a concept inside it", () => {
+    expect(search("hashmap", trackEntries())[0].id).toBe("track:java");
   });
 });
