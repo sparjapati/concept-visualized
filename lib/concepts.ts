@@ -7,6 +7,7 @@ export type ConceptArea =
   | "Performance"
   | "Messaging"
   | "Architecture"
+  | "Security"
   | "Distributed Transactions"
   | "Distributed Data";
 
@@ -100,6 +101,14 @@ export const CONCEPTS: Concept[] = [
     area: "Caching",
     tryIt: "Race two clients on one counter with GET + SET, INCR, WATCH and Lua, then run KEYS * and watch every GET wait.",
     related: ["redis-persistence", "rate-limiters", "caching-fundamentals"],
+  },
+  {
+    slug: "authentication",
+    title: "Authentication, from Passwords to Passkeys",
+    tagline: "How proving who you are evolved, from Basic auth and sessions to JWTs, OAuth and passkeys, each step shrinking what a thief gets.",
+    area: "Security",
+    tryIt: "Attack six ways of logging in with a sniffer, a breach, a phishing site and a late logout, and see what the thief keeps.",
+    related: ["http-headers", "forward-reverse-proxy-vpn", "rate-limiters"],
   },
   {
     slug: "zookeeper",
@@ -258,6 +267,7 @@ export const CONCEPTS: Concept[] = [
 
 /** Slugs whose interactive page is live; each page task adds its slug. */
 export const PUBLISHED: Set<string> = new Set([
+  "authentication",
   "http-headers",
   "scheduler-internals",
   "rest-path-vs-query",

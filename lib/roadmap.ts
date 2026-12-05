@@ -85,7 +85,7 @@ export const ROADMAP: RoadmapStage[] = [
     title: "Security",
     goal: "Proving who is calling, for users and for services.",
     steps: [
-      { upcoming: "Authentication, from passwords to passkeys", blurb: "Sessions, JWTs, OAuth, OIDC, SAML, MFA, passkeys and service-to-service credentials.", why: "Every system needs it, and most get part of it wrong." },
+      { slug: "authentication", why: "Every system needs it, and most get part of it wrong." },
     ],
   },
 ];
