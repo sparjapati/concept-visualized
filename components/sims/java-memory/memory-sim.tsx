@@ -54,7 +54,7 @@ export function MemorySim() {
           <StepPlayer player={player} label="Step" />
         </>
       }
-      footnote={`A toy JVM: the stack holds ${MAX_DEPTH} frames and the heap ${HEAP_CAPACITY} bytes so limits are reachable (a real 1 MB stack takes roughly 10-20 thousand frames). Object sizes assume compressed oops. The GC marks from stack locals, statics and the string pool. In HotSpot the statics’ values live in the class’s mirror object on the heap; they are shown with the class they belong to.`}
+      footnote={`A toy JVM: ${MAX_DEPTH} frames and ${HEAP_CAPACITY} bytes of heap, so the limits are reachable (a real 1 MB stack holds 10-20 thousand frames). GC roots: stack locals, statics, the string pool. Statics are shown with their class, though HotSpot keeps their values on the heap.`}
     >
       <ol className="mt-3 rounded-lg border bg-muted/30 py-1 font-mono text-[10px] leading-[14px]" aria-label="Source, current line highlighted">
         {program.source.map((text, i) => (
@@ -170,7 +170,7 @@ export function MemorySim() {
         </pre>
       )}
 
-      <p className={cn("mt-2 min-h-[5.5rem] text-sm leading-5 text-pretty", failed && "text-flow-failure")} aria-live="polite">
+      <p className={cn("mt-2 min-h-[4rem] text-sm leading-5 text-pretty", failed && "text-flow-failure")} aria-live="polite">
         {f.error && <strong>{f.error}. </strong>}
         {f.caption}
       </p>

@@ -8,10 +8,10 @@
 export type Scenario = "call-return" | "strings" | "stack-overflow" | "heap-oom";
 export const SCENARIOS: readonly Scenario[] = ["call-return", "strings", "stack-overflow", "heap-oom"];
 export const SCENARIO_LABEL: Record<Scenario, string> = {
-  "call-return": "Call and return",
-  strings: "Strings and the pool",
-  "stack-overflow": "Runaway recursion",
-  "heap-oom": "A leaking list",
+  "call-return": "Call & return",
+  strings: "String pool",
+  "stack-overflow": "Recursion",
+  "heap-oom": "Leaking list",
 };
 
 /** The toy limits: real stacks hold ~10-20 thousand simple frames (1 MB) and heaps gigabytes. */

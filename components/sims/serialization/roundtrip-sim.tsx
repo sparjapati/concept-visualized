@@ -37,7 +37,7 @@ function Written({ rt }: { rt: RoundTrip }) {
         tabIndex={0}
         role="region"
         aria-label="The bytes written, entry by entry"
-        className="mt-2 max-h-56 overflow-y-auto rounded-lg border bg-muted/30 p-2 font-mono text-[11px] leading-[1.35rem] outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="mt-2 max-h-52 overflow-y-auto rounded-lg border bg-muted/30 p-2 font-mono text-[11px] leading-[1.35rem] outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         {rt.stream.entries.map((e, i) => (
           <div key={i} className={cn("flex gap-2 whitespace-nowrap", KIND_STYLE[e.kind])} style={{ paddingLeft: `${e.depth * 0.9}rem` }}>
@@ -186,7 +186,7 @@ export function RoundTripSim() {
       }
       footnote={
         jdk
-          ? "Each row: byte offset, handle (#0 is 0x7E0000), what was written, its size. Orange rows are 5-byte back-references to something already written."
+          ? "Rows: offset, handle (#0 = 0x7E0000), what was written, size. Orange: 5-byte back-references."
           : "JSON names no classes: the reader supplies the type, builds through a constructor, and ignores what it does not know."
       }
     >

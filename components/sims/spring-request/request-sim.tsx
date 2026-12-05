@@ -33,9 +33,9 @@ export const FAULT_LABELS: Record<Fault, string> = {
 };
 
 export const ADVICE_LABELS: Record<AdviceMode, string> = {
-  none: "No advice",
+  none: "None",
   specific: "Specific handlers",
-  catchall: "Plus catch-all Exception",
+  catchall: "+ catch-all",
 };
 
 const STATUS_LABEL: Record<HookStatus, string> = {
@@ -52,15 +52,15 @@ const BOX_LABEL: Record<HookId, string> = {
   logIn: "Logging filter, before",
   security: "Spring Security filters",
   dispatch: "HandlerMapping",
-  preA: "Interceptor A preHandle",
-  preB: "Interceptor B preHandle",
-  args: "Read body + @Valid",
-  controller: "@Controller method",
-  service: "@Transactional service → DB",
-  resolver: "Exception resolvers",
-  render: "Converters + ResponseBodyAdvice",
-  post: "postHandle (B, then A)",
-  after: "afterCompletion (B, then A)",
+  preA: "A.preHandle",
+  preB: "B.preHandle",
+  args: "Body + @Valid",
+  controller: "Controller",
+  service: "Service → DB",
+  resolver: "Resolvers",
+  render: "Converters",
+  post: "postHandle B→A",
+  after: "afterCompletion B→A",
   logOut: "Logging filter, after",
   errorPage: "/error page",
 };
@@ -158,7 +158,7 @@ export function RequestSim() {
           <StepPlayer player={player} label="Step" />
         </>
       }
-      footnote="Each box is a component, nested inside the layer that runs it. Green ran, red threw or stopped the chain, orange handled the error, dashed grey was skipped."
+      footnote="Each box is a component inside the layer that runs it. Green ran, red threw or stopped the chain, orange handled the error, dashed grey was skipped."
     >
       <p className="mt-2 text-xs text-muted-foreground text-pretty">{FAULT_INFO[state.fault].summary}</p>
       <Layer label="Tomcat" className="mt-2">
@@ -184,15 +184,23 @@ export function RequestSim() {
           <p className="text-sm font-medium">
             HTTP {run.status}, by {run.respondedBy}
           </p>
-          <dl className="mt-1 grid grid-cols-2 gap-x-3 gap-y-0.5 text-[11px] leading-4">
-            <dt className="text-muted-foreground">@ControllerAdvice ran</dt>
-            <dd>{run.adviceRan ? "yes" : "no"}</dd>
-            <dt className="text-muted-foreground">postHandle ran</dt>
-            <dd>{run.postHandleRan ? "yes" : "no"}</dd>
-            <dt className="text-muted-foreground">afterCompletion ran for</dt>
-            <dd>{run.afterCompletionBy.length ? `${run.afterCompletionBy.join(", ")}${run.afterCompletionEx ? ` (ex = ${run.afterCompletionEx})` : ""}` : "nobody"}</dd>
-            <dt className="text-muted-foreground">Transaction</dt>
-            <dd>{run.transaction}</dd>
+          <dl className="mt-1 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] leading-4">
+            {[
+              ["@ControllerAdvice", run.adviceRan ? "ran" : "didn’t run"],
+              ["postHandle", run.postHandleRan ? "ran" : "skipped"],
+              [
+                "afterCompletion",
+                run.afterCompletionBy.length
+                  ? `${run.afterCompletionBy.join(", ")}${run.afterCompletionEx ? ` (ex = ${run.afterCompletionEx})` : ""}`
+                  : "nobody",
+              ],
+              ["Transaction", run.transaction],
+            ].map(([term, value]) => (
+              <div key={term} className="min-w-0">
+                <dt className="text-muted-foreground">{term}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
           </dl>
         </div>
       )}

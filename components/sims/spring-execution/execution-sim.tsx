@@ -40,16 +40,15 @@ function StepRow({ step, workThread, callerThread }: { step: Step; workThread: s
   return (
     <li
       className={cn(
-        "flex items-start gap-2 rounded-lg border px-2 py-1.5 text-[13px] leading-5 transition-colors motion-reduce:transition-none",
+        "rounded-lg border px-2 py-1.5 text-[13px] leading-5 text-pretty transition-colors motion-reduce:transition-none",
         TONE_CLASS[step.tone],
         worker && "ml-6",
       )}
     >
-      <span className="mt-0.5 shrink-0 rounded bg-muted px-1 font-mono text-[10px] leading-4 text-muted-foreground">
-        {worker ? workThread : callerThread}
-      </span>
-      <span className="min-w-0 flex-1 text-pretty">{step.text}</span>
-      <span className={cn("mt-0.5 shrink-0 rounded-full border px-1.5 font-mono text-[10px] leading-4", TX_CLASS[step.tx])}>{TX_LABEL[step.tx]}</span>
+      {/* Thread and transaction state ride inline, so the text gets the full width of the row. */}
+      <span className={cn("float-right ml-2 mt-0.5 rounded-full border px-1.5 font-mono text-[10px] leading-4", TX_CLASS[step.tx])}>{TX_LABEL[step.tx]}</span>
+      <span className="mr-1.5 rounded bg-muted px-1 font-mono text-[10px] leading-4 text-muted-foreground">{worker ? workThread : callerThread}</span>
+      {step.text}
     </li>
   );
 }
@@ -100,23 +99,26 @@ export function ExecutionSim() {
               value={inputs.fails ? "fails" : "works"}
               onChange={(v) => set({ fails: v === "fails" })}
             />
-            <OptionPicker
-              label="Called"
-              disabled={!selfOk}
-              options={[
-                { value: "proxy", label: "From another bean" },
-                { value: "self", label: "this.method()" },
-              ]}
-              value={inputs.selfInvocation && selfOk ? "self" : "proxy"}
-              onChange={(v) => set({ selfInvocation: v === "self" })}
-            />
-            <OptionPicker
-              label="The caller's future"
-              disabled={inputs.context !== "async-future" || inputs.selfInvocation}
-              options={OBSERVES.map((v) => ({ value: v, label: OBSERVE_LABEL[v] }))}
-              value={inputs.observe}
-              onChange={(observe) => set({ observe })}
-            />
+            {/* Only the choices that matter for this context are shown. */}
+            {selfOk && (
+              <OptionPicker
+                label="Called"
+                options={[
+                  { value: "proxy", label: "From another bean" },
+                  { value: "self", label: "this.method()" },
+                ]}
+                value={inputs.selfInvocation ? "self" : "proxy"}
+                onChange={(v) => set({ selfInvocation: v === "self" })}
+              />
+            )}
+            {inputs.context === "async-future" && !inputs.selfInvocation && (
+              <OptionPicker
+                label="The caller's future"
+                options={OBSERVES.map((v) => ({ value: v, label: OBSERVE_LABEL[v] }))}
+                value={inputs.observe}
+                onChange={(observe) => set({ observe })}
+              />
+            )}
           </div>
           <StepPlayer player={player} label="Step" />
         </>
@@ -124,12 +126,12 @@ export function ExecutionSim() {
       footnote={
         selfOk
           ? undefined
-          : "“Called” only matters for @Async void and @Async CompletableFuture; the future picker only for @Async CompletableFuture. Scheduled jobs, events and transaction hooks are invoked by the framework itself, never through a call you could make on this."
+          : "The framework itself invokes this work, so there is no call you could make on this, and no future to watch."
       }
     >
       <p className="mt-2 rounded bg-muted px-2 py-1 font-mono text-[11px] leading-4 break-words">{CONTEXT_INFO[inputs.context].snippet}</p>
 
-      <ol className="mt-3 min-h-[11.5rem] space-y-1.5" aria-label="What happens, in order">
+      <ol className="mt-3 min-h-[9.5rem] space-y-1.5" aria-label="What happens, in order">
         {shown.map((s, i) => (
           <StepRow key={i} step={s} workThread={o.workThread} callerThread="http-nio-8080-exec-3" />
         ))}

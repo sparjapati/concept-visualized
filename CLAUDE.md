@@ -11,11 +11,31 @@ A static Next.js + shadcn site of interactive concept pages, grouped into tracks
 - Controls must be keyboard-operable and respect `prefers-reduced-motion`.
 - Deploy: Netlify (`netlify.toml`, `npm run build` publishes `out/`).
 
+## Where concepts come from (the notes repo)
+
+Every page starts from a note in `../learning-things/<category>/<name>.md` (sibling folder; its own `CLAUDE.md` holds the full rules). When adding or changing a concept, work in both repos:
+
+1. **Fix or write the note first.** Check every claim is accurate and current (versions, defaults, names). The note needs:
+   - an explanation with a real-life analogy whose every element is labelled inline with the technical thing it stands for;
+   - a "how to decide" decision checklist with a real-life example per option per row whenever options are compared;
+   - short illustrative snippets, JVM ones in **Kotlin** (Java only for Java-only syntax, and say so); query/request snippets as complete, runnable bodies;
+   - cross-references as standard markdown links whose text is the bare concept name (`[java-concurrency](../java/java-concurrency.md)`), with a matching "See also" backlink in the related note;
+   - no real email addresses (`user@example.com`).
+2. **Diagrams** in a note live in its category's `images/` folder and are made only on Eraser.io via the `eraser` MCP; load the notes repo's `eraser-diagrams` skill first. Never draw them another way.
+3. **Update `learning-things/README.md`**: one line per note under its category section, linking the category-prefixed path; refresh the line when a note's coverage changes; keep sections and entries sorted alphabetically.
+4. A related small addition goes into the existing note as a section; a standalone concept gets a new note (in the right category folder; ask before creating a new category) plus cross-links.
+
+## Tracks, areas and the roadmap
+
+- Each concept has a `track` (`system-design`, `java`, `spring-boot`, `general`) and an `area` (`ConceptArea`, a grouping inside the track) in `lib/concepts.ts`.
+- **A new track** means: add it to the `Track` type and `TRACKS` (title, blurb), add its stages to `lib/roadmap.ts`, and the home page, roadmap, header track switcher and ⌘K groups pick it up automatically. Update the search tests' expected group lists.
+- The roadmap (`lib/roadmap.ts`) is one learning order per track. A planned topic is `{ upcoming, blurb, why }` and shows "coming soon"; a built one is `{ slug, why }`.
+
 ## Adding a concept
 
 1. Add (or confirm) its entry in `lib/concepts.ts` (`CONCEPTS`): slug, title, tagline, area, `track`, `tryIt` (what the main sim lets you do, shown on the home card), `related`.
 2. Write the pure simulation logic in `lib/sim/<x>.ts` with its tests in `tests/sim/<x>.test.ts` (test first).
-3. Build the interactive UI in `components/sims/<x>/`.
+3. Build the interactive UI in `components/sims/<x>/`. The main sim models the real mechanism (real hash math, real thresholds, computed outcomes), not a slideshow; label illustrative numbers as illustrative.
 4. Add the page `app/concepts/<slug>/page.tsx`, covering the whole source note (every section and fact; see Content rules), built from the shared blocks in `components/concept/`.
 5. Add the slug to `PUBLISHED` in `lib/concepts.ts`. The home page only lists published concepts, and `tests/build-output.test.ts` checks `out/concepts/<slug>/index.html` exists for each one.
 6. Replace its `upcoming` step in `lib/roadmap.ts` with `{ slug, why }` (or add one to its track's stage); `tests/roadmap.test.ts` checks every published concept appears exactly once.
@@ -33,6 +53,15 @@ Before building a new visual or page section, reuse what exists; extract a new s
 - **Every auto-running sim must register with `useStopOnLeave` so leaving the tab/app stops it.** That covers anything with a play, stream or timed animation state (`useStepPlayer` already registers itself). Pass `running`, a `stop` that flips the sim's own state so its controls visibly show it stopped (Play button showing, stream switch off), a `resume` that restarts what was running (only called when the reader turned the setting on), and `settle` for a one-shot transition with no Play control (jump to its end state). Scrolling a sim off-screen is not leaving: `useSimClock` just pauses its frames.
 - Keep a page's text and data in a colocated `content.tsx`, and its layout in `page.tsx`.
 
+## Layout and code rules
+
+- **A main sim inside `StickySim` must fit 852px tall** (a 1280×900 screen beside the prose); taller ones scroll inside their box. Keep option rows short, reserve only the height a changing caption needs, and prefer showing only the controls that apply to the current choice.
+- **No horizontal overflow at 390px wide.** Long inline code wraps (global rule in `app/globals.css`); don't add `shrink-0`/`whitespace-nowrap` to text that can be long; wrap rows of controls with `flex-wrap`.
+- `OptionPicker` turns into a dropdown above 6 options (`MAX_BUTTON_OPTIONS`); keep button labels short so a row fits.
+- **All sim timing goes through `useSimClock`** (directly or via the step/frame players). Never use `setInterval`, `setTimeout` loops or `performance.now()` for sim time: the clock applies the site-wide speed setting (`lib/sim-speed.ts`, 0.25×–2×) and stands still while paused.
+- **A server `page.tsx` may import only components from a `"use client"` file.** Data (arrays, constants) it also needs goes in a plain `.ts` module, or the static export fails at prerender.
+- Header: site / track switcher / concept switcher (`components/site-header.tsx`); the concept switcher lists only the current track's concepts.
+
 ## Content rules
 
 - **Site and note must agree.** The page must say nothing its source note in `learning-things/` contradicts. If the site needs a correction, fix the note first (in that repo, following its `CLAUDE.md`), then the page.
@@ -45,6 +74,8 @@ Before building a new visual or page section, reuse what exists; extract a new s
 
 ## Working agreements
 
-- Once a change is verified (below), commit and push it without asking, here and in `learning-things` for the notes it touched.
-- Never start the dev server in the background. If a browser check is needed, ask Sanjay to run `npm run dev`.
-- Verify with `npm run lint`, `npm test`, `npm run build`. Run `npm test` again after the build so the build-output test executes against `out/`.
+- **Verify**, in this order: `npm run lint`, `npx tsc --noEmit`, `npx vitest run`, then stop any running dev server and `npm run build` (a build while `next dev` runs leaves the dev server serving stale modules, e.g. "unknown concept slug" 500s), then `npx vitest run` again so the build-output test runs against `out/`. Restart the dev server afterwards if it was running.
+- **Check layout without a browser window**: with the dev server up, `PW=<playwright-core path> EXE=<chrome-headless-shell path> node scripts/check-layout.mjs` (headless; a cached copy usually lives under `~/.npm/_npx/*/node_modules/playwright-core` and `~/Library/Caches/ms-playwright/chromium_headless_shell-*/`). It reports phone overflow, sims taller than 852px and console errors. Never open pages in Sanjay's browser and never check the Netlify site; `curl` the dev server for 200s.
+- Don't start the dev server unless Sanjay asks; when asked, run it in the background and stop it before a build.
+- **Once a change is verified, commit and push it without asking**, here and in `learning-things` for the notes it touched. No AI attribution lines in commit messages. Never commit secrets or `.claude/settings.local.json`.
+- Building several pages in parallel (subagents): each builder touches only its own note, `lib/sim/<x>.ts`, tests, `components/sims/<x>/` and `app/concepts/<slug>/`; the main session integrates the shared files (`lib/concepts.ts`, `lib/roadmap.ts`, `learning-things/README.md`) and runs the full verification once.

@@ -99,13 +99,15 @@ export function QrSim() {
             />
           </div>
           <OptionPicker label="Error-correction level" options={LEVELS.map((l) => ({ value: l, label: LEVEL_NOTE[l] }))} value={state.level} onChange={(level) => dispatch({ type: "set", patch: { level } })} />
-          <OptionPicker label="Show" options={VIEWS} value={state.view} onChange={(v) => dispatch({ type: "set", patch: { view: v } })} />
-          <OptionPicker
-            label="Logo over the centre (width)"
-            options={LOGO_PERCENTS.map((p) => ({ value: String(p), label: p === 0 ? "None" : `${p}%` }))}
-            value={String(state.logo)}
-            onChange={(v) => dispatch({ type: "set", patch: { logo: Number(v) } })}
-          />
+          <div className="flex flex-wrap gap-x-6 gap-y-3">
+            <OptionPicker label="Show" options={VIEWS} value={state.view} onChange={(v) => dispatch({ type: "set", patch: { view: v } })} />
+            <OptionPicker
+              label="Logo over the centre"
+              options={LOGO_PERCENTS.map((p) => ({ value: String(p), label: p === 0 ? "None" : `${p}%` }))}
+              value={String(state.logo)}
+              onChange={(v) => dispatch({ type: "set", patch: { logo: Number(v) } })}
+            />
+          </div>
           <div className="flex flex-wrap gap-2">
             <Button
               variant="outline"
@@ -127,7 +129,7 @@ export function QrSim() {
         <>
           <svg
             viewBox={`${-QUIET} ${-QUIET} ${view} ${view}`}
-            className="mx-auto mt-3 block aspect-square max-h-[250px] w-full cursor-pointer touch-manipulation rounded-md"
+            className="mx-auto mt-3 block aspect-square max-h-[200px] w-full cursor-pointer touch-manipulation rounded-md"
             role="img"
             aria-label={`QR code, version ${analysis.code.version}, ${size} by ${size} modules, mask ${analysis.code.mask}. ${totalChanged} modules damaged.`}
             shapeRendering="crispEdges"

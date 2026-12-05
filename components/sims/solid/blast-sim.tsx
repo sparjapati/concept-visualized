@@ -20,11 +20,11 @@ import { cn } from "@/lib/utils";
 import { useBlast } from "./store";
 
 export const PRINCIPLE_LABELS: Record<Principle, string> = {
-  srp: "S · Single responsibility",
-  ocp: "O · Open/closed",
-  lsp: "L · Liskov",
-  isp: "I · Interface segregation",
-  dip: "D · Dependency inversion",
+  srp: "S · SRP",
+  ocp: "O · OCP",
+  lsp: "L · LSP",
+  isp: "I · ISP",
+  dip: "D · DIP",
 };
 
 const W = 112;
@@ -254,7 +254,7 @@ export function BlastSim() {
         <Tile label="Unasked code at risk" before={radii.before.collateral} after={radii.after.collateral} side={state.side} />
       </div>
 
-      <div className="mt-3 min-h-[5.5rem] space-y-1 text-xs leading-5 text-pretty" aria-live="polite">
+      <div className="mt-3 min-h-[3.75rem] space-y-1 text-xs leading-5 text-pretty" aria-live="polite">
         {selected.length === 0 ? <p>Pick a change request to see what it reaches.</p> : lines.map((l, i) => <p key={i}>{l}</p>)}
       </div>
     </SimFrame>
