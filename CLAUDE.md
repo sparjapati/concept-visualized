@@ -1,4 +1,4 @@
-# system-design-visualized (Concepts Visualized)
+# concept-visualized (Concepts Visualized)
 
 A static Next.js + shadcn site of interactive concept pages, grouped into tracks (`TRACKS` in `lib/concepts.ts`): System design, Java, Spring Boot and General. Each page is a small, hands-on visualisation of one concept from Sanjay's notes in the matching `learning-things/` folder (`system-design/`, `java/`, `spring-boot/`, `general/`).
 
