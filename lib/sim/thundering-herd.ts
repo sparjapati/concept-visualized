@@ -212,3 +212,191 @@ export function retryHistogram(policy: RetryPolicy): number[] {
   }
   return buckets;
 }
+
+// ——— Stampede vs avalanche ———
+// A wider cache: many keys, one of them hot, in front of a smaller database. A stampede is the hot
+// key expiring; an avalanche is every key expiring together (a batch warmed with one TTL) or the
+// whole cache tier going away (a restart with nothing persisted). Each fix changes what a miss does,
+// or whether the keys go cold at all. All numbers are illustrative.
+
+export const COLD_SCENARIOS = ["stampede", "batch-ttl", "restart"] as const;
+export type ColdScenario = (typeof COLD_SCENARIOS)[number];
+
+export const COLD_FIXES = ["none", "single-flight", "serve-stale", "ttl-jitter", "warm-replica"] as const;
+export type ColdFix = (typeof COLD_FIXES)[number];
+
+export const COLD_KEYS = 60;
+export const COLD_RATE_PER_SEC = 160;
+/** Every HOT_EVERY-th request is for key 0, the hot key; the rest go round the other keys. */
+export const COLD_HOT_EVERY = 4;
+export const COLD_POOL = 10;
+export const COLD_QUERY_SEC = 0.5;
+export const COLD_DB_CAPACITY_PER_SEC = COLD_POOL / COLD_QUERY_SEC;
+export const COLD_TIMEOUT_SEC = 2;
+/** When the hot key expires, the batch expires, or the cache restarts. */
+export const COLD_EVENT_SEC = 6;
+/** With jitter, the batch's TTL is spread this far either side of COLD_EVENT_SEC. */
+export const COLD_JITTER_SEC = 5;
+export const COLD_DURATION_SEC = 14;
+export const COLD_BUCKET_SEC = 0.25;
+/** A reloaded key outlives the run, so each key goes cold at most once. */
+const COLD_RELOAD_TTL_SEC = 60;
+const COLD_NEVER = 1e9;
+
+export type KeyState = "cached" | "stale" | "cold";
+
+export type ColdBucket = {
+  t: number;
+  queries: number;
+  /** The different keys (query shapes) the database was asked for in this bucket. */
+  queried: number[];
+  failed: number;
+  hits: number;
+  stale: number;
+  waited: number;
+  queue: number;
+  /** Every key's state at the end of the bucket. */
+  keys: KeyState[];
+};
+
+export type ColdTotals = {
+  requests: number;
+  hits: number;
+  stale: number;
+  waited: number;
+  failed: number;
+  queries: number;
+  /** Different keys the database was asked for over the whole run. */
+  distinctKeys: number;
+  peakPerSec: number;
+  peakQueue: number;
+};
+
+export type ColdRun = { buckets: ColdBucket[]; totals: ColdTotals };
+
+/** One scenario under one fix, in COLD_BUCKET_SEC buckets. */
+export function runColdCache(scenario: ColdScenario, fix: ColdFix): ColdRun {
+  const rand = mulberry32(SEED);
+  const eventTtl = () => (fix === "ttl-jitter" ? COLD_EVENT_SEC + (rand() * 2 - 1) * COLD_JITTER_SEC : COLD_EVENT_SEC);
+  // Which keys expire at the event: the hot key alone, or the whole batch. A restart empties the
+  // cache instead, unless a warm replica takes over with the same keys.
+  const expires = Array.from({ length: COLD_KEYS }, (_, k) => (scenario === "batch-ttl" || (scenario === "stampede" && k === 0) ? eventTtl() : COLD_NEVER));
+  const hasValue = Array<boolean>(COLD_KEYS).fill(true);
+  const flushes = scenario === "restart" && fix !== "warm-replica";
+  let flushed = false;
+
+  const queue: Query[] = [];
+  const running: Query[] = [];
+  const inflight = new Map<number, Query>();
+  const refreshing = new Set<number>();
+  const queried = new Set<number>();
+
+  const totals: ColdTotals = { requests: 0, hits: 0, stale: 0, waited: 0, failed: 0, queries: 0, distinctKeys: 0, peakPerSec: 0, peakQueue: 0 };
+  const bucketKeys = new Map<ColdBucket, Set<number>>();
+  const buckets: ColdBucket[] = Array.from({ length: Math.round(COLD_DURATION_SEC / COLD_BUCKET_SEC) }, (_, i) => ({
+    t: i * COLD_BUCKET_SEC,
+    queries: 0,
+    queried: [],
+    failed: 0,
+    hits: 0,
+    stale: 0,
+    waited: 0,
+    queue: 0,
+    keys: [],
+  }));
+  const bucketAt = (t: number) => buckets[Math.min(buckets.length - 1, Math.floor(t / COLD_BUCKET_SEC + 1e-9))];
+
+  const send = (q: Query, t: number) => {
+    const b = bucketAt(t);
+    totals.queries++;
+    b.queries++;
+    queried.add(q.key);
+    if (!bucketKeys.has(b)) bucketKeys.set(b, new Set());
+    bucketKeys.get(b)!.add(q.key);
+    queue.push(q);
+  };
+  const forget = (q: Query) => {
+    if (inflight.get(q.key) === q) inflight.delete(q.key);
+    if (q.background) refreshing.delete(q.key);
+  };
+
+  let request = 0;
+  let other = 0;
+  const ticks = Math.round(COLD_DURATION_SEC / TICK_SEC);
+  for (let tick = 0; tick < ticks; tick++) {
+    const t = tick * TICK_SEC;
+
+    if (flushes && !flushed && t >= COLD_EVENT_SEC - 1e-9) {
+      flushed = true;
+      hasValue.fill(false);
+    }
+
+    for (const q of running.filter((r) => r.doneAt! <= t + 1e-9)) {
+      running.splice(running.indexOf(q), 1);
+      hasValue[q.key] = true;
+      expires[q.key] = t + COLD_RELOAD_TTL_SEC;
+      const answered = q.waiters.filter((w) => w.deadline >= t).length;
+      totals.waited += answered;
+      bucketAt(t).waited += answered;
+      forget(q);
+    }
+    for (const q of [...queue, ...running]) {
+      const gaveUp = q.waiters.filter((w) => w.deadline < t);
+      if (gaveUp.length === 0) continue;
+      totals.failed += gaveUp.length;
+      bucketAt(t).failed += gaveUp.length;
+      q.waiters = q.waiters.filter((w) => w.deadline >= t);
+      if (q.waiters.length === 0 && !q.background && queue.includes(q)) {
+        queue.splice(queue.indexOf(q), 1);
+        forget(q);
+      }
+    }
+
+    const arrivals = Math.round((tick + 1) * COLD_RATE_PER_SEC * TICK_SEC) - Math.round(tick * COLD_RATE_PER_SEC * TICK_SEC);
+    for (let a = 0; a < arrivals; a++, request++) {
+      totals.requests++;
+      const key = request % COLD_HOT_EVERY === 0 ? 0 : 1 + (other++ % (COLD_KEYS - 1));
+      const b = bucketAt(t);
+
+      if (hasValue[key] && expires[key] > t) {
+        totals.hits++;
+        b.hits++;
+        continue;
+      }
+      // An expired value is still there to serve; a flushed cache has nothing to serve.
+      if (hasValue[key] && fix === "serve-stale") {
+        totals.stale++;
+        b.stale++;
+        if (!refreshing.has(key)) {
+          refreshing.add(key);
+          send({ key, waiters: [], background: true }, t);
+        }
+        continue;
+      }
+      const waiter = { deadline: t + COLD_TIMEOUT_SEC };
+      const held = fix === "single-flight" ? inflight.get(key) : undefined;
+      if (held) {
+        held.waiters.push(waiter);
+        continue;
+      }
+      const q: Query = { key, waiters: [waiter], background: false };
+      if (fix === "single-flight") inflight.set(key, q);
+      send(q, t);
+    }
+
+    while (running.length < COLD_POOL && queue.length > 0) {
+      const q = queue.shift()!;
+      q.doneAt = t + COLD_QUERY_SEC;
+      running.push(q);
+    }
+    const b = bucketAt(t);
+    totals.peakQueue = Math.max(totals.peakQueue, queue.length);
+    b.queue = Math.max(b.queue, queue.length);
+    b.keys = hasValue.map((v, k): KeyState => (!v ? "cold" : expires[k] > t ? "cached" : fix === "serve-stale" ? "stale" : "cold"));
+  }
+
+  for (const b of buckets) b.queried = [...(bucketKeys.get(b) ?? [])].sort((a, z) => a - z);
+  totals.distinctKeys = queried.size;
+  totals.peakPerSec = Math.max(...buckets.map((b) => b.queries)) / COLD_BUCKET_SEC;
+  return { buckets, totals };
+}

@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   BUCKET_SEC,
+  COLD_DB_CAPACITY_PER_SEC,
+  COLD_EVENT_SEC,
+  COLD_FIXES,
+  COLD_KEYS,
+  COLD_SCENARIOS,
   DB_CAPACITY_PER_SEC,
   INSTANCES,
   KEYS,
@@ -10,7 +15,10 @@ import {
   RETRY_POLICIES,
   TTL_SEC,
   retryHistogram,
+  runColdCache,
   runHerd,
+  type ColdFix,
+  type ColdScenario,
   type Mitigation,
 } from "@/lib/sim/thundering-herd";
 
@@ -94,5 +102,88 @@ describe("retry storms", () => {
   it("exponential backoff spreads the waves further apart than fixed", () => {
     const lastWave = (h: number[]) => h.findLastIndex((n) => n > 0);
     expect(lastWave(retryHistogram("exponential"))).toBeGreaterThan(lastWave(retryHistogram("fixed")));
+  });
+});
+
+describe("stampede vs avalanche", () => {
+  const cold = (s: ColdScenario, f: ColdFix) => runColdCache(s, f);
+  const peak = (s: ColdScenario, f: ColdFix) => cold(s, f).totals.peakPerSec;
+
+  for (const s of COLD_SCENARIOS) {
+    for (const f of COLD_FIXES) {
+      it(`${s} + ${f}: accounts for every request, and is repeatable`, () => {
+        const { totals, buckets } = cold(s, f);
+        expect(totals.hits + totals.stale + totals.waited + totals.failed).toBeLessThanOrEqual(totals.requests);
+        expect(buckets.reduce((n, b) => n + b.queries, 0)).toBe(totals.queries);
+        expect(buckets.reduce((n, b) => n + b.failed, 0)).toBe(totals.failed);
+        expect(buckets.every((b) => b.keys.length === COLD_KEYS)).toBe(true);
+        expect(new Set(buckets.flatMap((b) => b.queried)).size).toBe(totals.distinctKeys);
+        expect(cold(s, f)).toEqual(cold(s, f));
+      });
+    }
+  }
+
+  it("nothing reaches the database before the event", () => {
+    for (const s of COLD_SCENARIOS) {
+      expect(cold(s, "none").buckets.filter((b) => b.t < COLD_EVENT_SEC - 1e-9).every((b) => b.queries === 0)).toBe(true);
+    }
+  });
+
+  it("a stampede is one key: every query is for the hot key, far over capacity", () => {
+    const { totals } = cold("stampede", "none");
+    expect(totals.distinctKeys).toBe(1);
+    expect(totals.queries).toBeGreaterThan(10);
+    expect(peak("stampede", "none")).toBeGreaterThan(COLD_DB_CAPACITY_PER_SEC);
+  });
+
+  it("an avalanche is every key: many query shapes, and a far bigger burst than a stampede", () => {
+    for (const s of ["batch-ttl", "restart"] as const) {
+      const { totals } = cold(s, "none");
+      expect(totals.distinctKeys).toBe(COLD_KEYS);
+      expect(peak(s, "none")).toBeGreaterThan(2 * peak("stampede", "none"));
+      expect(totals.failed).toBeGreaterThan(cold("stampede", "none").totals.failed);
+    }
+  });
+
+  it("single-flight ends a stampede with one query, but an avalanche still sends one per key, over capacity", () => {
+    expect(cold("stampede", "single-flight").totals.queries).toBe(1);
+    expect(cold("stampede", "single-flight").totals.failed).toBe(0);
+    for (const s of ["batch-ttl", "restart"] as const) {
+      expect(cold(s, "single-flight").totals.queries).toBe(COLD_KEYS);
+      expect(peak(s, "single-flight")).toBeGreaterThan(COLD_DB_CAPACITY_PER_SEC);
+    }
+  });
+
+  it("serving stale needs an old value: it fixes expiry, not a restart", () => {
+    for (const s of ["stampede", "batch-ttl"] as const) {
+      const { totals } = cold(s, "serve-stale");
+      expect(totals.failed).toBe(0);
+      expect(totals.waited).toBe(0);
+      expect(totals.stale).toBeGreaterThan(0);
+    }
+    expect(cold("restart", "serve-stale").totals).toEqual(cold("restart", "none").totals);
+  });
+
+  it("TTL jitter spreads a batch of keys, but does nothing for one key or a restart", () => {
+    expect(peak("batch-ttl", "ttl-jitter")).toBeLessThan(peak("batch-ttl", "none") / 2);
+    expect(cold("batch-ttl", "ttl-jitter").totals.failed).toBeLessThan(cold("batch-ttl", "none").totals.failed / 2);
+    expect(cold("stampede", "ttl-jitter").totals.distinctKeys).toBe(1);
+    expect(cold("stampede", "ttl-jitter").totals.queries).toBeGreaterThan(10);
+    expect(cold("restart", "ttl-jitter").totals).toEqual(cold("restart", "none").totals);
+  });
+
+  it("a warm replica only helps when the cache tier goes away", () => {
+    const { totals } = cold("restart", "warm-replica");
+    expect(totals.queries).toBe(0);
+    expect(totals.failed).toBe(0);
+    for (const s of ["stampede", "batch-ttl"] as const) expect(cold(s, "warm-replica").totals).toEqual(cold(s, "none").totals);
+  });
+
+  it("the key strip shows one cold key in a stampede and every key cold after a restart", () => {
+    const at = (s: ColdScenario) => cold(s, "none").buckets.find((b) => b.t >= COLD_EVENT_SEC)!.keys;
+    expect(at("stampede").filter((k) => k === "cold")).toHaveLength(1);
+    expect(at("stampede")[0]).toBe("cold");
+    expect(at("restart").every((k) => k === "cold")).toBe(true);
+    expect(cold("batch-ttl", "serve-stale").buckets.find((b) => b.t >= COLD_EVENT_SEC)!.keys.every((k) => k === "stale")).toBe(true);
   });
 });

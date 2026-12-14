@@ -83,6 +83,8 @@ export const ROADMAP: RoadmapStage[] = [
     title: "Consistency across services",
     goal: "Keeping data correct when one operation spans several services and the network can lose anything.",
     steps: [
+      { slug: "retries-backoff-jitter", why: "Every call over a network can fail; retry so a blip heals instead of turning into a storm." },
+      { slug: "circuit-breaker", why: "When a dependency keeps failing, stop retrying and fail fast until it recovers." },
       { slug: "idempotency", why: "Retries are everywhere; make repeats harmless first." },
       { slug: "distributed-transactions", why: "2PC, sagas, the outbox and inbox, and claiming work safely." },
       { slug: "outbox-inbox", why: "The dual write, solved." },
