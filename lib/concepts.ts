@@ -347,6 +347,15 @@ export const CONCEPTS: Concept[] = [
     related: ["java-memory-management", "java-concurrency", "spring-execution-contexts"],
   },
   {
+    slug: "java-hot-reload",
+    title: "Hot Reloading in Debug Mode",
+    tagline: "Change code while the JVM runs: what HotSwap can redefine, why adding a field fails, and when Spring Boot DevTools restarts instead.",
+    area: "JVM Runtime",
+    track: "java",
+    tryIt: "Edit a running method, add a field or change a signature, and see whether HotSwap, enhanced redefinition or a DevTools restart can apply it, and what happens to paused frames and in-memory state.",
+    related: ["java-program-execution", "java-memory-management", "spring-request-lifecycle"],
+  },
+  {
     slug: "java-memory-management",
     title: "Java Memory Management",
     tagline: "Stack frames, the heap, metaspace and the string pool: what lives where, and why recursion and leaks fail differently.",
@@ -531,6 +540,7 @@ export const CONCEPTS: Concept[] = [
 
 /** Slugs whose interactive page is live; each page task adds its slug. */
 export const PUBLISHED: Set<string> = new Set([
+  "java-hot-reload",
   "zip-file-format",
   "qr-codes",
   "exception-handlers",

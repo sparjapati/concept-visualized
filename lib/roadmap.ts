@@ -107,6 +107,7 @@ export const ROADMAP: RoadmapStage[] = [
       { slug: "java-program-execution", why: "Everything else happens inside this machine." },
       { slug: "java-memory-management", why: "Where every object and variable actually lives." },
       { slug: "garbage-collection", why: "Why memory comes back, and what it costs." },
+      { slug: "java-hot-reload", why: "Changing code in a running JVM: what the debugger can swap in, and when only a restart will do." },
     ],
   },
   {
