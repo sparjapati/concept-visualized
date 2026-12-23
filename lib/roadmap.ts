@@ -130,6 +130,9 @@ export const ROADMAP: RoadmapStage[] = [
       { slug: "java-memory-model", why: "Why correct-looking threaded code still breaks." },
       { slug: "java-thread-coordination", why: "Making threads wait for each other without losing a signal." },
       { slug: "java-thread-pools", why: "Reusing a bounded set of threads, and sizing them for the work." },
+      { slug: "java-completable-future", why: "Getting results back without blocking, and chaining what happens next." },
+      { slug: "java-fork-join", why: "Splitting CPU-heavy work across cores, and when parallel streams lose." },
+      { slug: "java-virtual-threads", why: "Plain blocking code at the scale of millions, and subtasks that live and die together." },
     ],
   },
   {

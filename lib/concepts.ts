@@ -443,7 +443,7 @@ export const CONCEPTS: Concept[] = [
     area: "Concurrency",
     track: "java",
     tryIt: "Split a big sum across cores, watch idle workers steal tasks, then try small inputs, blocking calls and a shared common pool.",
-    related: ["java-thread-pools", "java-multithreading", "java-completable-future"],
+    related: ["java-thread-pools", "java-multithreading", "java-completable-future", "java-virtual-threads"],
   },
   {
     slug: "java-virtual-threads",
@@ -657,6 +657,9 @@ export const CONCEPTS: Concept[] = [
 
 /** Slugs whose interactive page is live; each page task adds its slug. */
 export const PUBLISHED: Set<string> = new Set([
+  "java-completable-future",
+  "java-fork-join",
+  "java-virtual-threads",
   "java-multithreading",
   "java-threads",
   "java-thread-coordination",
