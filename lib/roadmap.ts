@@ -124,8 +124,12 @@ export const ROADMAP: RoadmapStage[] = [
     title: "Threads",
     goal: "Doing several things at once without corrupting shared state.",
     steps: [
-      { slug: "java-concurrency", why: "The tools for running work in parallel." },
+      { slug: "java-multithreading", why: "The whole story first: each way of running work, and the weakness that led to the next." },
+      { slug: "java-threads", why: "What a thread is, what it costs, and the states it moves through." },
+      { slug: "java-concurrency", why: "Threads that share data need protecting: the problems, and the tools for each." },
       { slug: "java-memory-model", why: "Why correct-looking threaded code still breaks." },
+      { slug: "java-thread-coordination", why: "Making threads wait for each other without losing a signal." },
+      { slug: "java-thread-pools", why: "Reusing a bounded set of threads, and sizing them for the work." },
     ],
   },
   {
