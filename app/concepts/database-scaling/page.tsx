@@ -361,9 +361,11 @@ export default function DatabaseScalingPage() {
             No leader at all: clients (or a coordinator) write to several replicas directly. Used by Cassandra, DynamoDB, Riak and
             ScyllaDB. With <code>N</code> replicas, <code>W</code> write acks required and <code>R</code> read responses required,{" "}
             <strong>
-              <code>W + R &gt; N</code> guarantees a read sees the latest acknowledged write
+              <code>W + R &gt; N</code> makes every read set overlap every write set
             </strong>
-            , because the two sets must overlap in at least one node.
+            , so a read reaches at least one node holding the latest acknowledged write. That holds only with strict quorums: a
+            sloppy quorum (writes accepted by stand-in nodes) breaks the overlap, and a write that failed after reaching some
+            replicas can still be read (<Link href="/concepts/consistency-and-quorums/">Consistency Models and Quorums</Link> shows both).
           </p>
           <QuorumPicker />
           <BulletList

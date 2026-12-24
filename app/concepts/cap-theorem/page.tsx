@@ -443,8 +443,10 @@ export default function CapTheoremPage() {
               gets: you cannot have linearizability <em>and</em> availability, which is CAP restated.
             </p>
             <p>
-              <strong>Session guarantees</strong> are what users actually perceive, and they’re the same three anomalies
-              that show up under replication lag:
+              <strong>Session guarantees</strong> are what users actually perceive. Terry et al. (1994) defined four
+              (read-your-writes, monotonic reads, monotonic writes and writes-follow-reads); the three below are the anomalies
+              users notice most under replication lag. Consistent prefix comes from Terry’s later work (2013) rather than the
+              original four:
             </p>
             <SessionGuarantees />
             <p>

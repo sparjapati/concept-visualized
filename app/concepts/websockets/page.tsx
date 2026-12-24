@@ -128,8 +128,8 @@ export default function WebSocketsPage() {
               <p>After the handshake, data moves as frames with a 2–14 byte header:</p>
               <DataTable columns={["Opcode", "Meaning"]} rows={OPCODES} />
               <p>
-                <strong>Idle TCP connections get killed</strong> by load balancers, NAT gateways and proxies, typically after 30–120
-                seconds of silence. A periodic ping keeps the connection alive and detects a peer that vanished without closing. Most
+                <strong>Idle TCP connections get killed</strong> by load balancers, NAT gateways and proxies after a configured idle
+                time (60 seconds by default on an AWS Application Load Balancer and for nginx’s <code>proxy_read_timeout</code>). A periodic ping keeps the connection alive and detects a peer that vanished without closing. Most
                 “the WebSocket randomly disconnects after a minute” bugs are a missing heartbeat, or an idle timeout shorter than it.
               </p>
               <Callout tone="side">
@@ -245,7 +245,7 @@ export default function WebSocketsPage() {
               <p>
                 <strong>If the client only needs to receive, use SSE.</strong> It’s ordinary HTTP: it passes through every proxy,
                 reconnects automatically with <code>Last-Event-ID</code>, and needs no upgrade support. Its one trap: over HTTP/1.1,
-                browsers allow only <strong>6 connections per domain</strong>, shared by every tab, so the seventh tab’s stream hangs.
+                Chrome and Firefox allow only <strong>6 connections per domain</strong>, shared by every tab, so the seventh tab’s stream hangs.
                 Serve it over HTTP/2, where streams share one connection.
               </p>
               <Row>

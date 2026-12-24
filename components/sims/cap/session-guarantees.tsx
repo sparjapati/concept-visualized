@@ -52,7 +52,7 @@ const GUARANTEES: Guarantee[] = [
   },
 ];
 
-/** The three session guarantees: the anomaly each one prevents, with and without it. */
+/** Three per-user guarantees (two of Terry et al.’s four, plus consistent prefix): the anomaly each one prevents, with and without it. */
 export function SessionGuarantees() {
   const [on, setOn] = useState(false);
   return (

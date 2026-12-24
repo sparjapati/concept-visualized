@@ -96,7 +96,7 @@ export const DECIDE_ROWS: DecisionRow[] = [
   },
   {
     question: "Can you run stateful, long-lived connections?",
-    answers: { [POLLING]: "No state needed", [SSE]: "Minimal", [WEBSOCKET]: "Requires sticky instances and a pub/sub backplane" },
+    answers: { [POLLING]: "No state needed", [SSE]: "Minimal", [WEBSOCKET]: "A pub/sub backplane so any instance can reach any user’s connection; stickiness only matters on reconnect" },
     examples: { [POLLING]: "Serverless functions", [SSE]: "Mostly fine on an ordinary web tier", [WEBSOCKET]: "A dedicated realtime tier" },
   },
 ];

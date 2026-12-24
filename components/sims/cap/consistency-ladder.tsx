@@ -8,7 +8,7 @@ const RUNGS = [
     detail: "causally-related operations are seen in order by everyone",
     note: "essentially the strongest that stays available",
   },
-  { name: "Session guarantees", detail: "per-client promises: read-your-writes, monotonic reads, consistent prefix" },
+  { name: "Session guarantees", detail: "per-client promises: read-your-writes, monotonic reads, monotonic writes, writes-follow-reads" },
   { name: "Eventual", detail: "replicas converge, with no bound and no ordering promise" },
 ];
 
