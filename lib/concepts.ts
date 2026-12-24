@@ -433,8 +433,8 @@ export const CONCEPTS: Concept[] = [
     tagline: "Storing what happened instead of the current state, separate read models, and streaming database changes.",
     area: "Messaging",
     track: "system-design",
-    tryIt: "Append events, rebuild state by replaying them, and watch a read model lag behind and catch up.",
-    related: ["kafka-delivery-guarantees", "outbox-inbox", "write-ahead-log", "saga-pattern"],
+    tryIt: "Send commands to an event-sourced account, watch a lagging read model go stale, then time-travel, snapshot, rebuild the projection, and try a stale write that the expected-version check rejects.",
+    related: ["outbox-inbox", "saga-pattern", "write-ahead-log", "message-queue-vs-pubsub", "idempotency", "contention-and-locking", "consistency-and-quorums", "kafka-delivery-guarantees", "search-inverted-index"],
   },
   {
     slug: "raft-leader-election",
@@ -793,6 +793,7 @@ export const CONCEPTS: Concept[] = [
 
 /** Slugs whose interactive page is live; each page task adds its slug. */
 export const PUBLISHED: Set<string> = new Set([
+  "event-sourcing-cqrs",
   "contention-and-locking",
   "consistency-and-quorums",
   "cdn",

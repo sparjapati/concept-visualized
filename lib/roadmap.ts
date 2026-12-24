@@ -78,6 +78,7 @@ export const ROADMAP: RoadmapStage[] = [
     steps: [
       { slug: "monolith-vs-microservices", why: "The decision behind every cross-service problem that follows." },
       { slug: "message-queue-vs-pubsub", why: "How services hand work to each other." },
+      { slug: "event-sourcing-cqrs", why: "Storing what happened instead of the current state, separate read models, and streaming database changes." },
       { slug: "real-time-updates", why: "Every way to get news from server to client, and how to choose between them." },
       { slug: "websockets", why: "The two-way channel in depth: handshake, frames and what it takes to run." },
       { slug: "async-transaction-confirmation", why: "Closing the loop with the user." },
