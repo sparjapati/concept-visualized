@@ -469,8 +469,8 @@ export const CONCEPTS: Concept[] = [
     tagline: "How nodes notice failures, spread news without a coordinator, and order events without trusting wall clocks.",
     area: "Distributed Data",
     track: "system-design",
-    tryIt: "Start a rumour in a cluster, kill a node, and compare Lamport and vector clocks on concurrent writes.",
-    related: ["consistency-and-quorums", "raft-leader-election", "consistent-hashing", "cap-theorem"],
+    tryIt: "Start a rumour and watch it reach every node in about log n rounds, GC-pause or crash a node under a fixed timeout and a phi accrual detector, and compare Lamport and vector clocks on concurrent writes.",
+    related: ["consistency-and-quorums", "raft-leader-election", "consistent-hashing", "cap-theorem", "zookeeper", "distributed-locks", "database-scaling", "kafka-delivery-guarantees"],
   },
   // Java and Spring Boot pages: placeholder text until each page is built (not in PUBLISHED yet).
   {
@@ -793,6 +793,7 @@ export const CONCEPTS: Concept[] = [
 
 /** Slugs whose interactive page is live; each page task adds its slug. */
 export const PUBLISHED: Set<string> = new Set([
+  "gossip-heartbeats-clocks",
   "back-of-envelope-estimation",
   "proximity-search",
   "api-gateway-and-api-styles",
