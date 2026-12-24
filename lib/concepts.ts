@@ -794,6 +794,7 @@ export const CONCEPTS: Concept[] = [
 /** Slugs whose interactive page is live; each page task adds its slug. */
 export const PUBLISHED: Set<string> = new Set([
   "api-gateway-and-api-styles",
+  "raft-leader-election",
   "search-inverted-index",
   "kafka-delivery-guarantees",
   "distributed-locks",
