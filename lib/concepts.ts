@@ -407,7 +407,7 @@ export const CONCEPTS: Concept[] = [
     area: "Distributed Data",
     track: "system-design",
     tryIt: "Take a lock, pause the holder past its lease, and see a fencing token stop the stale write.",
-    related: ["zookeeper", "contention-and-locking", "distributed-transactions", "redis-single-threaded"],
+    related: ["zookeeper", "distributed-transactions", "contention-and-locking", "java-locks", "idempotency", "redis-single-threaded", "redis-persistence", "consistency-and-quorums"],
   },
   {
     slug: "real-time-updates",
@@ -793,6 +793,7 @@ export const CONCEPTS: Concept[] = [
 
 /** Slugs whose interactive page is live; each page task adds its slug. */
 export const PUBLISHED: Set<string> = new Set([
+  "distributed-locks",
   "event-sourcing-cqrs",
   "contention-and-locking",
   "consistency-and-quorums",

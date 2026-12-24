@@ -69,6 +69,7 @@ export const ROADMAP: RoadmapStage[] = [
       { slug: "cap-theorem", why: "What a replicated system gives up when the network splits." },
       { slug: "consistency-and-quorums", why: "What a read may return after a write, and how N, R and W decide it." },
       { slug: "zookeeper", why: "Who decides the leader and where the shards live." },
+      { slug: "distributed-locks", why: "Making one server do the work, and why a lease needs a fencing token." },
     ],
   },
   {
