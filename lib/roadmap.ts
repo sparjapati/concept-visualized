@@ -31,6 +31,7 @@ export const ROADMAP: RoadmapStage[] = [
       { slug: "sql-vs-nosql", why: "The first data decision in any design." },
       { slug: "database-indexing", why: "Why a lookup is fast or slow, and what every index costs a write." },
       { slug: "bloom-filters", why: "A few bits that let a store skip files and caches skip lookups for keys that aren’t there." },
+      { slug: "contention-and-locking", why: "Two users, one last seat: isolation levels, and when to lock, version or queue." },
       { slug: "write-ahead-log", why: "Explains durability, crash recovery and replication." },
       { slug: "blobs-and-large-objects", why: "Often removes pressure that looks like a scaling problem." },
     ],

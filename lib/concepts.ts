@@ -370,8 +370,8 @@ export const CONCEPTS: Concept[] = [
     tagline: "Two users want the last seat: isolation levels, optimistic vs pessimistic locking, and what each anomaly looks like.",
     area: "Storage",
     track: "system-design",
-    tryIt: "Run two transactions against one row at different isolation levels and watch which anomalies get through.",
-    related: ["distributed-transactions", "idempotency", "distributed-locks"],
+    tryIt: "Pick a strategy (read-then-write, atomic UPDATE, FOR UPDATE, version check, SERIALIZABLE) on PostgreSQL or MySQL, step two buyers by hand or race a crowd, and count oversold seats, retries, waits and deadlocks.",
+    related: ["distributed-transactions", "idempotency", "distributed-locks", "consistency-and-quorums", "java-locks", "java-atomics", "database-indexing", "sql-vs-nosql", "thundering-herd", "retries-backoff-jitter", "redis-single-threaded"],
   },
   {
     slug: "cdn",
@@ -793,6 +793,7 @@ export const CONCEPTS: Concept[] = [
 
 /** Slugs whose interactive page is live; each page task adds its slug. */
 export const PUBLISHED: Set<string> = new Set([
+  "contention-and-locking",
   "consistency-and-quorums",
   "cdn",
   "database-indexing",
