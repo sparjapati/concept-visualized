@@ -380,7 +380,7 @@ export const CONCEPTS: Concept[] = [
     area: "Caching",
     track: "system-design",
     tryIt: "Send requests from different regions and watch edge hits, misses and origin load change with the TTL.",
-    related: ["caching-fundamentals", "forward-reverse-proxy-vpn", "http-headers", "thundering-herd"],
+    related: ["caching-fundamentals", "forward-reverse-proxy-vpn", "http-headers", "thundering-herd", "load-balancing", "latency-percentiles", "protocol-termination", "rate-limiters", "real-time-updates"],
   },
   {
     slug: "api-gateway-and-api-styles",
@@ -794,6 +794,7 @@ export const CONCEPTS: Concept[] = [
 /** Slugs whose interactive page is live; each page task adds its slug. */
 export const PUBLISHED: Set<string> = new Set([
   "consistency-and-quorums",
+  "cdn",
   "database-indexing",
   "bloom-filters",
   "real-time-updates",

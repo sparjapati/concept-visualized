@@ -41,6 +41,7 @@ export const ROADMAP: RoadmapStage[] = [
     goal: "The cheapest way to make reads fast, and the ways it goes wrong.",
     steps: [
       { slug: "caching-fundamentals", why: "Layers, read and write patterns, eviction and invalidation." },
+      { slug: "cdn", why: "Caching at the edge, close to users: TTLs, shields and invalidation." },
       { slug: "thundering-herd", why: "The failure mode of a popular cache entry expiring." },
       { slug: "redis-single-threaded", why: "The cache most designs reach for." },
       { slug: "redis-persistence", why: "When a cache must survive a restart." },
