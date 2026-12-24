@@ -424,8 +424,8 @@ export const CONCEPTS: Concept[] = [
     tagline: "Partitions, consumer groups and offsets, and what at-most-once, at-least-once and exactly-once really mean.",
     area: "Messaging",
     track: "system-design",
-    tryIt: "Produce to partitions, crash a consumer before or after committing, and count lost and duplicate messages.",
-    related: ["message-queue-vs-pubsub", "idempotency", "outbox-inbox", "event-sourcing-cqrs"],
+    tryIt: "Produce keyed records to partitions, crash a consumer before or after committing, kill a leader under each acks setting, and count lost, duplicated and out-of-order messages.",
+    related: ["message-queue-vs-pubsub", "idempotency", "outbox-inbox", "event-sourcing-cqrs", "zookeeper", "write-ahead-log", "distributed-transactions", "retries-backoff-jitter"],
   },
   {
     slug: "event-sourcing-cqrs",
@@ -793,6 +793,7 @@ export const CONCEPTS: Concept[] = [
 
 /** Slugs whose interactive page is live; each page task adds its slug. */
 export const PUBLISHED: Set<string> = new Set([
+  "kafka-delivery-guarantees",
   "distributed-locks",
   "event-sourcing-cqrs",
   "contention-and-locking",
