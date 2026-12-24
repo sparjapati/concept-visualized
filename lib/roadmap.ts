@@ -29,6 +29,8 @@ export const ROADMAP: RoadmapStage[] = [
     goal: "How databases hold data and survive crashes, before you try to spread it out.",
     steps: [
       { slug: "sql-vs-nosql", why: "The first data decision in any design." },
+      { slug: "database-indexing", why: "Why a lookup is fast or slow, and what every index costs a write." },
+      { slug: "bloom-filters", why: "A few bits that let a store skip files and caches skip lookups for keys that aren’t there." },
       { slug: "write-ahead-log", why: "Explains durability, crash recovery and replication." },
       { slug: "blobs-and-large-objects", why: "Often removes pressure that looks like a scaling problem." },
     ],
@@ -73,7 +75,8 @@ export const ROADMAP: RoadmapStage[] = [
     steps: [
       { slug: "monolith-vs-microservices", why: "The decision behind every cross-service problem that follows." },
       { slug: "message-queue-vs-pubsub", why: "How services hand work to each other." },
-      { slug: "websockets", why: "When the server needs to talk first." },
+      { slug: "real-time-updates", why: "Every way to get news from server to client, and how to choose between them." },
+      { slug: "websockets", why: "The two-way channel in depth: handshake, frames and what it takes to run." },
       { slug: "async-transaction-confirmation", why: "Closing the loop with the user." },
       { slug: "scheduler-internals", why: "Timed work in a distributed system." },
     ],
