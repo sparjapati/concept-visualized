@@ -361,8 +361,8 @@ export const CONCEPTS: Concept[] = [
     tagline: "How a search engine finds documents by word: tokenizing, the inverted index, relevance scoring and sharding.",
     area: "Storage",
     track: "system-design",
-    tryIt: "Index a few documents, search them, and see how each result's score is built.",
-    related: ["database-indexing", "sql-vs-nosql", "database-scaling"],
+    tryIt: "Toggle lowercasing, stop words and stemming, type a query or a phrase, tune BM25’s k1 and b, and split the index into two shards to watch per-shard IDF reorder the results.",
+    related: ["database-indexing", "bloom-filters", "write-ahead-log", "database-scaling", "consistent-hashing", "sql-vs-nosql", "event-sourcing-cqrs", "outbox-inbox", "kafka-delivery-guarantees", "caching-fundamentals", "latency-percentiles"],
   },
   {
     slug: "contention-and-locking",
@@ -793,6 +793,7 @@ export const CONCEPTS: Concept[] = [
 
 /** Slugs whose interactive page is live; each page task adds its slug. */
 export const PUBLISHED: Set<string> = new Set([
+  "search-inverted-index",
   "kafka-delivery-guarantees",
   "distributed-locks",
   "event-sourcing-cqrs",
