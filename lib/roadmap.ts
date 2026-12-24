@@ -22,6 +22,7 @@ export const ROADMAP: RoadmapStage[] = [
       { slug: "forward-reverse-proxy-vpn", why: "Load balancers and CDNs are reverse proxies." },
       { slug: "api-gateway-and-api-styles", why: "One front door for many services, and REST vs GraphQL vs gRPC behind it." },
       { slug: "latency-percentiles", why: "Learn to measure before you scale: every later page talks in p50 and p99." },
+      { slug: "back-of-envelope-estimation", why: "Turn users into QPS, storage and servers, and nines into downtime, before choosing a design." },
     ],
   },
   {

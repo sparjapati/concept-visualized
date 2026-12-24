@@ -460,8 +460,8 @@ export const CONCEPTS: Concept[] = [
     tagline: "Latency numbers, QPS, storage and bandwidth estimates, and availability in nines, done the interview way.",
     area: "Performance",
     track: "system-design",
-    tryIt: "Set users and usage, and watch QPS, storage, bandwidth and server counts fall out; then chain components and see availability drop.",
-    related: ["latency-percentiles", "load-balancing", "database-scaling", "caching-fundamentals"],
+    tryIt: "Pick a worked example or move the inputs to see QPS, storage, bandwidth, cache and servers fall out with the arithmetic shown; then chain components, add copies and see availability in nines.",
+    related: ["latency-percentiles", "database-scaling", "caching-fundamentals", "cdn", "blobs-and-large-objects", "consistent-hashing", "sql-vs-nosql", "load-balancing", "tomcat-threading", "java-thread-pools", "kafka-delivery-guarantees"],
   },
   {
     slug: "gossip-heartbeats-clocks",
@@ -793,6 +793,7 @@ export const CONCEPTS: Concept[] = [
 
 /** Slugs whose interactive page is live; each page task adds its slug. */
 export const PUBLISHED: Set<string> = new Set([
+  "back-of-envelope-estimation",
   "proximity-search",
   "api-gateway-and-api-styles",
   "raft-leader-election",
