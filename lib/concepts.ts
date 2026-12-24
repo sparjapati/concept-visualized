@@ -451,8 +451,8 @@ export const CONCEPTS: Concept[] = [
     tagline: "Finding what's nearby: geohashes, quadtrees and the edge cases that break naive lat/long queries.",
     area: "Storage",
     track: "system-design",
-    tryIt: "Drop drivers on a map, search around a rider, and compare cells checked by geohash and quadtree.",
-    related: ["database-indexing", "consistent-hashing", "database-scaling"],
+    tryIt: "Drag a rider across a city of drivers and compare a full scan, a lat/lng B-tree box, geohash cells (and the edge-cell miss) and an adaptive quadtree by how many drivers each has to check.",
+    related: ["database-indexing", "redis-single-threaded", "real-time-updates", "database-scaling", "consistent-hashing", "search-inverted-index", "caching-fundamentals"],
   },
   {
     slug: "back-of-envelope-estimation",
@@ -793,6 +793,7 @@ export const CONCEPTS: Concept[] = [
 
 /** Slugs whose interactive page is live; each page task adds its slug. */
 export const PUBLISHED: Set<string> = new Set([
+  "proximity-search",
   "api-gateway-and-api-styles",
   "raft-leader-election",
   "search-inverted-index",
