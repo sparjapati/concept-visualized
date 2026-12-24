@@ -65,6 +65,7 @@ export const ROADMAP: RoadmapStage[] = [
       { slug: "database-scaling", why: "Replication scales reads; sharding scales writes. Name the bottleneck first." },
       { slug: "consistent-hashing", why: "Adding a node without moving most of the data." },
       { slug: "cap-theorem", why: "What a replicated system gives up when the network splits." },
+      { slug: "consistency-and-quorums", why: "What a read may return after a write, and how N, R and W decide it." },
       { slug: "zookeeper", why: "Who decides the leader and where the shards live." },
     ],
   },

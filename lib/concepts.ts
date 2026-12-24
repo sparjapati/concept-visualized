@@ -398,7 +398,7 @@ export const CONCEPTS: Concept[] = [
     area: "Distributed Data",
     track: "system-design",
     tryIt: "Set N, R and W, write to a replica set, and see whether the next read can come back stale.",
-    related: ["cap-theorem", "database-scaling", "consistent-hashing"],
+    related: ["cap-theorem", "database-scaling", "consistent-hashing", "zookeeper", "write-ahead-log", "idempotency"],
   },
   {
     slug: "distributed-locks",
@@ -793,6 +793,7 @@ export const CONCEPTS: Concept[] = [
 
 /** Slugs whose interactive page is live; each page task adds its slug. */
 export const PUBLISHED: Set<string> = new Set([
+  "consistency-and-quorums",
   "database-indexing",
   "bloom-filters",
   "real-time-updates",
