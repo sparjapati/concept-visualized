@@ -8,11 +8,18 @@ import type { FlowStep } from "@/components/viz/flow-chain";
 /** The deep pages, in roadmap order. */
 export const DEEP_PAGES: { slug: string; title: string; blurb: string }[] = [
   { slug: "java-threads", title: "Threads and their lifecycle", blurb: "What a thread costs, its six states, join, interrupt, thread dumps." },
-  { slug: "java-concurrency", title: "Java Concurrency", blurb: "Protecting shared state: mutual exclusion, synchronized, locks, atomics, concurrent collections." },
+  { slug: "java-concurrency", title: "Java Concurrency (shared-state hub)", blurb: "The three problems of shared state, the mutex idea, and a map of the tools." },
+  { slug: "java-synchronized", title: "synchronized and monitors", blurb: "The mutex every object carries, and what HotSpot does underneath." },
+  { slug: "java-locks", title: "Explicit locks", blurb: "ReentrantLock, ReadWriteLock, StampedLock, and AQS underneath." },
+  { slug: "java-atomics", title: "Atomics and CAS", blurb: "Compare-and-set loops, ABA, LongAdder and VarHandle." },
+  { slug: "java-memory-model", title: "Java Memory Model", blurb: "Visibility, ordering and happens-before." },
+  { slug: "java-concurrent-collections", title: "Concurrent collections", blurb: "ConcurrentHashMap, copy-on-write lists, concurrent queues and skip lists." },
+  { slug: "java-deadlock", title: "Deadlock, livelock and starvation", blurb: "The four conditions, lock ordering, and finding deadlocks in thread dumps." },
   { slug: "java-thread-coordination", title: "Coordinating threads", blurb: "Waiting for each other: wait/notify, Condition, Semaphore, latches, barriers, BlockingQueue." },
   { slug: "java-thread-pools", title: "Thread pools in depth", blurb: "ThreadPoolExecutor\u2019s queueing rules, rejection policies and sizing." },
   { slug: "java-completable-future", title: "Futures and CompletableFuture", blurb: "Results, composition, exceptions, timeouts and the common-pool trap." },
   { slug: "java-fork-join", title: "ForkJoin and parallel streams", blurb: "Work stealing for CPU-bound divide-and-conquer." },
+  { slug: "java-threadlocal", title: "ThreadLocal", blurb: "A value per thread, the pool leak, and ScopedValue." },
   { slug: "java-virtual-threads", title: "Virtual threads and structured concurrency", blurb: "Mounting, pinning, ScopedValue and StructuredTaskScope." },
 ];
 

@@ -657,6 +657,12 @@ export const CONCEPTS: Concept[] = [
 
 /** Slugs whose interactive page is live; each page task adds its slug. */
 export const PUBLISHED: Set<string> = new Set([
+  "java-synchronized",
+  "java-locks",
+  "java-atomics",
+  "java-concurrent-collections",
+  "java-deadlock",
+  "java-threadlocal",
   "java-completable-future",
   "java-fork-join",
   "java-virtual-threads",
