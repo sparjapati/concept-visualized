@@ -388,8 +388,8 @@ export const CONCEPTS: Concept[] = [
     tagline: "One front door for many services, and how REST, GraphQL and gRPC shape the calls behind it.",
     area: "Networking",
     track: "system-design",
-    tryIt: "Send one client request through a gateway and compare how REST, GraphQL and gRPC fetch the same data.",
-    related: ["forward-reverse-proxy-vpn", "rest-path-vs-query", "rate-limiters", "monolith-vs-microservices"],
+    tryIt: "Load one order screen straight from the phone, through a gateway or a BFF, in REST, GraphQL or gRPC, then send a bad token and see where it’s stopped.",
+    related: ["forward-reverse-proxy-vpn", "load-balancing", "load-balancing-l4-vs-l7", "rate-limiters", "authentication", "rest-path-vs-query", "http-versions", "http-headers", "monolith-vs-microservices", "idempotency", "real-time-updates", "cdn", "circuit-breaker"],
   },
   {
     slug: "consistency-and-quorums",
@@ -442,8 +442,8 @@ export const CONCEPTS: Concept[] = [
     tagline: "How a cluster agrees on one leader and one log: terms, votes, log replication and surviving a split.",
     area: "Distributed Data",
     track: "system-design",
-    tryIt: "Kill the leader, partition the cluster, and watch terms, votes and the log decide who leads and which writes survive.",
-    related: ["zookeeper", "consistency-and-quorums", "cap-theorem", "distributed-locks"],
+    tryIt: "Kill the leader, partition the cluster, and watch terms, votes and the log decide who leads and which writes survive, then replay the paper’s Figure 8.",
+    related: ["zookeeper", "consistency-and-quorums", "cap-theorem", "distributed-locks", "kafka-delivery-guarantees", "write-ahead-log"],
   },
   {
     slug: "proximity-search",
@@ -793,6 +793,7 @@ export const CONCEPTS: Concept[] = [
 
 /** Slugs whose interactive page is live; each page task adds its slug. */
 export const PUBLISHED: Set<string> = new Set([
+  "api-gateway-and-api-styles",
   "search-inverted-index",
   "kafka-delivery-guarantees",
   "distributed-locks",

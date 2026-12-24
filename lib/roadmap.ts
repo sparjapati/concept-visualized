@@ -20,6 +20,7 @@ export const ROADMAP: RoadmapStage[] = [
       { slug: "http-headers", why: "Caching, auth and proxies are mostly headers." },
       { slug: "rest-path-vs-query", why: "Designing the API you’ll scale later." },
       { slug: "forward-reverse-proxy-vpn", why: "Load balancers and CDNs are reverse proxies." },
+      { slug: "api-gateway-and-api-styles", why: "One front door for many services, and REST vs GraphQL vs gRPC behind it." },
       { slug: "latency-percentiles", why: "Learn to measure before you scale: every later page talks in p50 and p99." },
     ],
   },
