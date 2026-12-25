@@ -28,6 +28,9 @@ for (const [vw, vh, tag] of [[1280, 900, "desktop"], [390, 844, "phone"]]) {
     errors.length = 0;
     await page.goto(base + path, { waitUntil: "networkidle", timeout: 120000 });
     await page.waitForTimeout(300);
+    // Scroll into the page first: the sticky header slides away on scroll down, giving the main sim its full height.
+    await page.mouse.wheel(0, 1200);
+    await page.waitForTimeout(400);
     const r = await page.evaluate(([vw]) => {
       const doc = document.documentElement;
       const issues = [];

@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Fragment, useEffect, useId, useMemo, useRef, useState, type Ref } from "react";
-import { CheckIcon, GaugeIcon, MonitorIcon, MoonIcon, RotateCcwIcon, SearchIcon, SettingsIcon, SunIcon, type LucideIcon } from "lucide-react";
+import { Fragment, useEffect, useId, useMemo, useRef, useState, useTransition, type Ref } from "react";
+import { CheckIcon, GaugeIcon, LoaderCircleIcon, MonitorIcon, MoonIcon, RotateCcwIcon, SearchIcon, SettingsIcon, SunIcon, type LucideIcon } from "lucide-react";
 import type { Track } from "@/lib/concepts";
 import { GROUP_LABELS, groupedResults, search, searchEntries, type Group, type SearchEntry } from "@/lib/search";
 import { cn } from "@/lib/utils";
@@ -86,10 +86,28 @@ export function SearchList({
     optionRefs.current[activeIndex]?.scrollIntoView({ block: "nearest" });
   }, [activeIndex, results]);
 
+  // While the chosen page loads, its row shows a spinner and the list stays open; it closes once the page is in.
+  const [navigating, startNavigation] = useTransition();
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
+  const sawNavigation = useRef(false);
+  useEffect(() => {
+    if (navigating) sawNavigation.current = true;
+    else if (pendingHref !== null && sawNavigation.current) {
+      sawNavigation.current = false;
+      setPendingHref(null);
+      onNavigate();
+    }
+  }, [navigating, pendingHref, onNavigate]);
+
   const choose = (entry: SearchEntry) => {
-    onNavigate();
-    if (entry.href === null) onAction?.(entry.id);
-    else router.push(entry.href);
+    if (entry.href === null) {
+      onNavigate();
+      onAction?.(entry.id);
+      return;
+    }
+    const href = entry.href;
+    setPendingHref(href);
+    startNavigation(() => router.push(href));
   };
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -159,11 +177,21 @@ export function SearchList({
                 <Link
                   href={r.href}
                   tabIndex={-1}
-                  onClick={onNavigate}
+                  onClick={(e) => {
+                    // Let modified clicks open a new tab as usual.
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                    e.preventDefault();
+                    choose(r);
+                  }}
                   aria-current={isCurrent ? "page" : undefined}
+                  aria-busy={pendingHref === r.href || undefined}
                   className={cn(row, i === activeIndex && "bg-accent text-accent-foreground")}
                 >
-                  <CheckIcon aria-hidden className={cn("mt-0.5 size-4 shrink-0", isCurrent ? "text-flow-primary" : "invisible")} />
+                  {pendingHref === r.href ? (
+                    <LoaderCircleIcon aria-hidden className="mt-0.5 size-4 shrink-0 animate-spin text-muted-foreground motion-reduce:animate-none" />
+                  ) : (
+                    <CheckIcon aria-hidden className={cn("mt-0.5 size-4 shrink-0", isCurrent ? "text-flow-primary" : "invisible")} />
+                  )}
                   <span className="min-w-0">
                     <span className={cn("block", isCurrent && "font-medium")}>{r.title}</span>
                     <span className="block text-xs text-muted-foreground">{r.subtitle}</span>
@@ -175,6 +203,9 @@ export function SearchList({
           );
         })}
       </ul>
+      <p aria-live="polite" className="sr-only">
+        {pendingHref === null ? "" : "Opening page…"}
+      </p>
     </div>
   );
 }

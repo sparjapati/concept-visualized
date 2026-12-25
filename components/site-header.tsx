@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { Map, Waypoints } from "lucide-react";
 import { CommandPalette } from "@/components/command-palette";
 import { ConceptSwitcher } from "@/components/concept-switcher";
@@ -9,6 +10,7 @@ import { SettingsMenu } from "@/components/settings-menu";
 import { TrackSwitcher } from "@/components/track-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { PUBLISHED, getConcept } from "@/lib/concepts";
+import { nextHeaderHidden } from "@/lib/header-reveal";
 import { SITE_NAME } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -23,6 +25,7 @@ export function SiteHeader() {
   const slug = conceptSlugOf(pathname);
   const roadmap = pathname?.startsWith("/roadmap") ?? false;
   const track = slug ? getConcept(slug).track : null;
+  const hidden = useHeaderHidden();
   const separator = (
     <span aria-hidden className="text-muted-foreground/50">
       /
@@ -30,7 +33,14 @@ export function SiteHeader() {
   );
 
   return (
-    <header className="border-b">
+    // Sticky, but it slides away while the reader scrolls down (so a page's main sim keeps its full height)
+    // and comes back on any scroll up, or when something in it has keyboard focus.
+    <header
+      className={cn(
+        "sticky top-0 z-40 border-b bg-background/90 backdrop-blur transition-transform duration-200 focus-within:translate-y-0 motion-reduce:transition-none",
+        hidden && "-translate-y-full",
+      )}
+    >
       <div className="mx-auto flex h-14 max-w-5xl items-center gap-3 px-4">
         {/* The breadcrumb trail lives in the header: site / track / page (the page is the concept switcher). */}
         <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-3">
@@ -80,4 +90,30 @@ export function SiteHeader() {
       </div>
     </header>
   );
+}
+
+/**
+ * Whether the sticky header is slid away. Also mirrored on <html data-header>, which sets --header-offset so
+ * StickySim can sit just below the header while it shows.
+ */
+function useHeaderHidden(): boolean {
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    const root = document.documentElement;
+    let prevY = window.scrollY;
+    let current = false;
+    root.dataset.header = "shown";
+    const onScroll = () => {
+      const y = window.scrollY;
+      const next = nextHeaderHidden(current, prevY, y);
+      prevY = y;
+      if (next === current) return;
+      current = next;
+      root.dataset.header = next ? "hidden" : "shown";
+      setHidden(next);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  return hidden;
 }

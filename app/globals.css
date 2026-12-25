@@ -216,3 +216,11 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* The sticky header's height while it shows; 0 while it is slid away (see SiteHeader, StickySim). */
+:root {
+  --header-offset: 3.5rem;
+}
+:root[data-header="hidden"] {
+  --header-offset: 0px;
+}
