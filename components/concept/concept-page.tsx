@@ -1,11 +1,18 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { getConcept, PUBLISHED } from "@/lib/concepts";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { getConcept, PUBLISHED, trackTitle } from "@/lib/concepts";
+import { roadmapPosition } from "@/lib/roadmap";
 
-/** Shared frame of every concept page: title and tagline, the page's content, then links to related published concepts. */
+/**
+ * Shared frame of every concept page: title and tagline, the page's content, links to related published concepts,
+ * then the previous and next steps in the track's learning order.
+ */
 export function ConceptPage({ slug, children }: { slug: string; children: React.ReactNode }) {
   const concept = getConcept(slug);
   const related = concept.related.filter((s) => PUBLISHED.has(s)).map(getConcept);
+  const position = roadmapPosition(slug, PUBLISHED);
+  const previous = position?.previous ? getConcept(position.previous) : null;
+  const next = position?.next ? getConcept(position.next) : null;
 
   return (
     <article className="space-y-12">
@@ -41,6 +48,47 @@ export function ConceptPage({ slug, children }: { slug: string; children: React.
               </li>
             ))}
           </ul>
+        </nav>
+      )}
+
+      {position && (
+        <nav aria-label="Learning order" className="space-y-3 border-t pt-8">
+          <p className="text-center text-sm text-muted-foreground">
+            <Link href={`/roadmap/#${position.track}`} className="rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50">
+              Step <span className="font-mono tabular-nums text-foreground">{position.step}</span> of{" "}
+              <span className="font-mono tabular-nums">{position.total}</span> in the {trackTitle(position.track)} roadmap
+            </Link>
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {previous ? (
+              <Link
+                href={`/concepts/${previous.slug}/`}
+                rel="prev"
+                className="group flex items-center gap-3 rounded-xl border p-4 transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                <ArrowLeft aria-hidden className="size-4 shrink-0 transition-transform group-hover:-translate-x-0.5 motion-reduce:transition-none" />
+                <span className="min-w-0">
+                  <span className="block text-xs text-muted-foreground">Previous step</span>
+                  <span className="block font-medium">{previous.title}</span>
+                </span>
+              </Link>
+            ) : (
+              <span aria-hidden className="hidden sm:block" />
+            )}
+            {next && (
+              <Link
+                href={`/concepts/${next.slug}/`}
+                rel="next"
+                className="group flex items-center justify-end gap-3 rounded-xl border p-4 text-right transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                <span className="min-w-0">
+                  <span className="block text-xs text-muted-foreground">Next step</span>
+                  <span className="block font-medium">{next.title}</span>
+                </span>
+                <ArrowRight aria-hidden className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
+              </Link>
+            )}
+          </div>
         </nav>
       )}
     </article>

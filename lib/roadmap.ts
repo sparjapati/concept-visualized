@@ -214,3 +214,31 @@ export const ROADMAP: RoadmapStage[] = [
 ];
 
 export const isPublishedStep = (s: RoadmapStep): s is { slug: string; why: string } => "slug" in s;
+
+export type RoadmapPosition = {
+  track: Track;
+  /** 1-based step number in the track's roadmap, counting topics that have no page yet (as the roadmap page does). */
+  step: number;
+  total: number;
+  /** The nearest published concept before and after this one in the track's order. */
+  previous: string | null;
+  next: string | null;
+};
+
+/** Where a published concept sits in its track's learning order, or null if the roadmap doesn't list it. */
+export function roadmapPosition(slug: string, published: ReadonlySet<string>): RoadmapPosition | null {
+  const stage = ROADMAP.find((s) => s.steps.some((step) => isPublishedStep(step) && step.slug === slug));
+  if (!stage) return null;
+  const steps = ROADMAP.filter((s) => s.track === stage.track).flatMap((s) => s.steps);
+  const index = steps.findIndex((step) => isPublishedStep(step) && step.slug === slug);
+  const live = (step: RoadmapStep) => isPublishedStep(step) && published.has(step.slug);
+  const before = steps.slice(0, index).filter(live).at(-1);
+  const after = steps.slice(index + 1).find(live);
+  return {
+    track: stage.track,
+    step: index + 1,
+    total: steps.length,
+    previous: before && isPublishedStep(before) ? before.slug : null,
+    next: after && isPublishedStep(after) ? after.slug : null,
+  };
+}
