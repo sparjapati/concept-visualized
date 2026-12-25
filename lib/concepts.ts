@@ -55,7 +55,7 @@ export const CONCEPTS: Concept[] = [
     area: "Networking",
     track: "system-design",
     tryIt: "Build the same request with the value in the path or the query, and see the route, the 404 vs empty list, and the cache key.",
-    related: ["caching-fundamentals", "rate-limiters", "forward-reverse-proxy-vpn"],
+    related: ["caching-fundamentals", "rate-limiters", "forward-reverse-proxy-vpn", "api-gateway-and-api-styles"],
   },
   {
     slug: "http-headers",
@@ -100,7 +100,7 @@ export const CONCEPTS: Concept[] = [
     area: "Storage",
     track: "system-design",
     tryIt: "List, upload, serve and back up the same photos as BLOBs and as object-storage keys, and watch where the bytes go.",
-    related: ["sql-vs-nosql", "write-ahead-log", "caching-fundamentals"],
+    related: ["sql-vs-nosql", "write-ahead-log", "caching-fundamentals", "data-cloning-reflinks"],
   },
   {
     slug: "protocol-termination",
@@ -145,7 +145,7 @@ export const CONCEPTS: Concept[] = [
     area: "Security",
     track: "system-design",
     tryIt: "Attack six ways of logging in with a sniffer, a breach, a phishing site and a late logout, and see what the thief keeps.",
-    related: ["http-headers", "forward-reverse-proxy-vpn", "rate-limiters"],
+    related: ["http-headers", "forward-reverse-proxy-vpn", "rate-limiters", "totp", "passkeys", "mfa"],
   },
   {
     slug: "zookeeper",
@@ -172,7 +172,7 @@ export const CONCEPTS: Concept[] = [
     area: "Scaling & Partitioning",
     track: "system-design",
     tryIt: "Watch replication lag break read-your-writes and lose writes on failover, then pick a shard key for an order service.",
-    related: ["consistent-hashing", "cap-theorem", "caching-fundamentals", "saga-pattern", "write-ahead-log"],
+    related: ["consistent-hashing", "cap-theorem", "caching-fundamentals", "saga-pattern", "write-ahead-log", "back-of-envelope-estimation"],
   },
   {
     slug: "load-balancing",
@@ -199,7 +199,7 @@ export const CONCEPTS: Concept[] = [
     area: "Traffic Control",
     track: "system-design",
     tryIt: "Fire a burst or hit the window boundary and compare what three limiters let through.",
-    related: [],
+    related: ["api-gateway-and-api-styles", "load-balancing-l4-vs-l7", "retries-backoff-jitter", "circuit-breaker", "redis-single-threaded", "authentication"],
   },
   {
     slug: "retries-backoff-jitter",
@@ -226,7 +226,7 @@ export const CONCEPTS: Concept[] = [
     area: "Caching",
     track: "system-design",
     tryIt: "Step one key through cache-aside, read-through, write-through, write-behind and write-around, then crash write-behind.",
-    related: ["thundering-herd", "consistent-hashing", "rate-limiters", "latency-percentiles"],
+    related: ["thundering-herd", "consistent-hashing", "rate-limiters", "latency-percentiles", "progressive-web-apps"],
   },
   {
     slug: "thundering-herd",
@@ -244,7 +244,7 @@ export const CONCEPTS: Concept[] = [
     area: "Performance",
     track: "system-design",
     tryIt: "Grow the slow tail and shrink the sample, and watch the mean, p50 and p99 move, and p99 turn into the max.",
-    related: ["load-balancing", "caching-fundamentals", "thundering-herd", "database-scaling"],
+    related: ["load-balancing", "caching-fundamentals", "thundering-herd", "database-scaling", "back-of-envelope-estimation"],
   },
   {
     slug: "websockets",
@@ -280,7 +280,7 @@ export const CONCEPTS: Concept[] = [
     area: "Architecture",
     track: "system-design",
     tryIt: "Run one checkout as a monolith and as services, through a slow provider, a memory leak and a one-line fix.",
-    related: ["saga-pattern", "outbox-inbox", "message-queue-vs-pubsub"],
+    related: ["saga-pattern", "outbox-inbox", "message-queue-vs-pubsub", "api-gateway-and-api-styles", "solid-principles"],
   },
   {
     slug: "message-queue-vs-pubsub",
@@ -326,7 +326,7 @@ export const CONCEPTS: Concept[] = [
     area: "Distributed Transactions",
     track: "system-design",
     tryIt: "Lose a response, double-click Pay or retry with a new key, against four ways a server can handle idempotency keys.",
-    related: ["distributed-transactions", "saga-pattern", "load-balancing-l4-vs-l7", "retries-backoff-jitter"],
+    related: ["distributed-transactions", "saga-pattern", "load-balancing-l4-vs-l7", "retries-backoff-jitter", "async-transaction-confirmation"],
   },
   {
     slug: "cap-theorem",
@@ -345,7 +345,7 @@ export const CONCEPTS: Concept[] = [
     area: "Storage",
     track: "system-design",
     tryIt: "Run a query with and without an index and count the pages read, then watch writes pay to keep the index current.",
-    related: ["sql-vs-nosql", "write-ahead-log", "bloom-filters", "database-scaling", "caching-fundamentals"],
+    related: ["sql-vs-nosql", "write-ahead-log", "bloom-filters", "database-scaling", "caching-fundamentals", "proximity-search"],
   },
   {
     slug: "bloom-filters",
@@ -363,7 +363,7 @@ export const CONCEPTS: Concept[] = [
     area: "Storage",
     track: "system-design",
     tryIt: "Toggle lowercasing, stop words and stemming, type a query or a phrase, tune BM25’s k1 and b, and split the index into two shards to watch per-shard IDF reorder the results.",
-    related: ["database-indexing", "bloom-filters", "write-ahead-log", "database-scaling", "consistent-hashing", "sql-vs-nosql", "event-sourcing-cqrs", "outbox-inbox", "kafka-delivery-guarantees", "caching-fundamentals", "latency-percentiles"],
+    related: ["database-indexing", "bloom-filters", "write-ahead-log", "database-scaling", "consistent-hashing", "sql-vs-nosql", "event-sourcing-cqrs", "outbox-inbox", "kafka-delivery-guarantees", "caching-fundamentals", "latency-percentiles", "proximity-search"],
   },
   {
     slug: "contention-and-locking",
@@ -381,7 +381,7 @@ export const CONCEPTS: Concept[] = [
     area: "Caching",
     track: "system-design",
     tryIt: "Send requests from different regions and watch edge hits, misses and origin load change with the TTL.",
-    related: ["caching-fundamentals", "forward-reverse-proxy-vpn", "http-headers", "thundering-herd", "load-balancing", "latency-percentiles", "protocol-termination", "rate-limiters", "real-time-updates"],
+    related: ["caching-fundamentals", "forward-reverse-proxy-vpn", "http-headers", "thundering-herd", "load-balancing", "latency-percentiles", "protocol-termination", "rate-limiters", "real-time-updates", "progressive-web-apps"],
   },
   {
     slug: "api-gateway-and-api-styles",
@@ -417,7 +417,7 @@ export const CONCEPTS: Concept[] = [
     area: "Networking",
     track: "system-design",
     tryIt: "Pick a technique and watch requests, latency and open connections as the server publishes updates.",
-    related: ["websockets", "http-versions", "message-queue-vs-pubsub", "http-headers", "load-balancing", "retries-backoff-jitter", "idempotency", "protocol-termination", "thundering-herd"],
+    related: ["websockets", "http-versions", "message-queue-vs-pubsub", "http-headers", "load-balancing", "retries-backoff-jitter", "idempotency", "protocol-termination", "thundering-herd", "async-transaction-confirmation"],
   },
   {
     slug: "kafka-delivery-guarantees",
@@ -490,7 +490,7 @@ export const CONCEPTS: Concept[] = [
     area: "JVM Runtime",
     track: "java",
     tryIt: "Call one method up to 100,000 times and watch it climb from the interpreter to C1 to C2, then load a second implementation to force a deopt.",
-    related: ["java-memory-management", "java-concurrency", "spring-execution-contexts"],
+    related: ["java-memory-management", "java-concurrency", "spring-execution-contexts", "java-hot-reload"],
   },
   {
     slug: "java-hot-reload",
@@ -571,7 +571,7 @@ export const CONCEPTS: Concept[] = [
     area: "Concurrency",
     track: "java",
     tryIt: "Send a burst of tasks into a pool, change the core and max sizes, queue type and rejection policy, and watch where each task goes.",
-    related: ["java-multithreading", "java-completable-future", "tomcat-threading"],
+    related: ["java-multithreading", "java-completable-future", "tomcat-threading", "java-fork-join", "java-threadlocal"],
   },
   {
     slug: "java-completable-future",
@@ -580,7 +580,7 @@ export const CONCEPTS: Concept[] = [
     area: "Concurrency",
     track: "java",
     tryIt: "Call three services with blocking get() calls, then as a CompletableFuture pipeline, fail one, add a timeout, and compare threads held and total time.",
-    related: ["java-thread-pools", "java-virtual-threads", "java-multithreading"],
+    related: ["java-thread-pools", "java-virtual-threads", "java-multithreading", "java-fork-join"],
   },
   {
     slug: "java-fork-join",
@@ -598,7 +598,7 @@ export const CONCEPTS: Concept[] = [
     area: "Concurrency",
     track: "java",
     tryIt: "Run blocking tasks on platform and virtual threads, watch virtual threads mount and unmount on carriers, then pin one and cancel a failing subtask scope.",
-    related: ["java-multithreading", "java-completable-future", "java-thread-coordination"],
+    related: ["java-multithreading", "java-completable-future", "java-thread-coordination", "java-threadlocal"],
   },
   {
     slug: "java-synchronized",
@@ -697,7 +697,7 @@ export const CONCEPTS: Concept[] = [
     area: "Web Layer",
     track: "spring-boot",
     tryIt: "Run one failing job from nine Spring contexts and watch its thread, its transaction, whether the order rolls back, and where the exception lands.",
-    related: ["spring-request-lifecycle", "java-concurrency", "outbox-inbox"],
+    related: ["spring-request-lifecycle", "java-concurrency", "outbox-inbox", "java-threadlocal"],
   },
   {
     slug: "jpa-hibernate-stack",
@@ -743,7 +743,7 @@ export const CONCEPTS: Concept[] = [
     area: "Security",
     track: "general",
     tryIt: "Drag the clock and the phone’s drift to watch the counter, HMAC bytes, offset nibble and extracted bytes build the code, and see whether a server with a ±1 step window accepts it.",
-    related: ["authentication", "passkeys", "rate-limiters"],
+    related: ["authentication", "passkeys", "rate-limiters", "mfa", "dev-random"],
   },
   {
     slug: "passkeys",
@@ -752,7 +752,7 @@ export const CONCEPTS: Concept[] = [
     area: "Security",
     track: "general",
     tryIt: "Step through registration and login, then swap in a phishing site, a replayed login, a stolen server database or a cloned key and see which server check stops it.",
-    related: ["authentication", "totp", "http-headers"],
+    related: ["authentication", "totp", "http-headers", "mfa", "dev-random"],
   },
   {
     slug: "dev-random",

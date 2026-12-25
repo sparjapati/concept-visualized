@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CONCEPTS, getConcept } from "@/lib/concepts";
+import { CONCEPTS, PUBLISHED, getConcept } from "@/lib/concepts";
 
 describe("concept registry", () => {
   it("has unique slugs", () => {
@@ -25,4 +25,20 @@ describe("concept registry", () => {
     expect(() => getConcept("nope")).toThrow();
   });
 
+});
+
+describe("related links", () => {
+  const published = CONCEPTS.filter((c) => PUBLISHED.has(c.slug));
+
+  it("gives every published page at least two related published pages, never itself", () => {
+    for (const c of published) {
+      expect(c.related, c.slug).not.toContain(c.slug);
+      expect(c.related.filter((r) => PUBLISHED.has(r)).length, c.slug).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it("links every published page from at least one other page", () => {
+    const linked = new Set(published.flatMap((c) => c.related.filter((r) => r !== c.slug)));
+    for (const c of published) expect(linked.has(c.slug), c.slug).toBe(true);
+  });
 });
