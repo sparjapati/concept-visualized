@@ -1,10 +1,16 @@
 /*
  * Service worker for Concepts Visualized: lets the installed app open pages without a connection.
  *
- * - Pages (and Next's RSC payloads for client-side navigation): network first, so a new deploy shows on the next
- *   online visit; the last copy is kept and served when offline.
+ * - Pages: network first, so a new deploy shows on the next online visit; the last copy is kept and served when
+ *   offline. The response goes to the page as soon as it arrives and is saved in the background. A full page load
+ *   that gets no answer within NAV_TIMEOUT_MILLIS is answered from the saved copy, if there is one.
+ * - Three caches, so cheap background requests can't push out pages the reader opened:
+ *   PAGES holds full page loads (HTML); DATA holds other requests (the RSC payload of a client-side navigation,
+ *   the manifest, icons); PREFETCH holds Next's link prefetches (route tree and segment files), which scrolling a
+ *   list of links fires by the dozen.
  * - /_next/static/*: cache first. Those files are content-hashed and never change under the same URL.
- * - Offline and never visited: a small page that lists the concept pages this device has cached.
+ * - Offline and never visited: a small page that lists the concept pages this device has cached, with their titles
+ *   from /concept-titles.json (written at build time, saved on install).
  * - Saved pages carry the time they were saved (SAVED_AT header). When a full page load is answered from the cache,
  *   the worker remembers that tab, and the page asks on load ({ type: "cv-status" }) so it can show the offline bar.
  *
@@ -12,10 +18,16 @@
  */
 const VERSION = "v1";
 const PAGES = `cv-pages-${VERSION}`;
+const DATA = `cv-data-${VERSION}`;
+const PREFETCH = `cv-prefetch-${VERSION}`;
 const ASSETS = `cv-assets-${VERSION}`;
 const MAX_PAGES = 200;
+const MAX_DATA = 200;
+const MAX_PREFETCH = 100;
 const MAX_ASSETS = 400;
 const PRECACHE = ["/", "/roadmap/"];
+const TITLES = "/concept-titles.json";
+const NAV_TIMEOUT_MILLIS = 3.5 * 1000;
 const SAVED_AT = "X-CV-Saved-At";
 /** Tabs whose current page load was answered from the cache: client id → saved time (or null). */
 const fromCache = new Map();
@@ -28,16 +40,25 @@ self.addEventListener("install", (event) => {
         if (!response.ok) throw new Error(`precache ${url}: ${response.status}`);
         await store(PAGES, url, await stamped(response), MAX_PAGES);
       }
+      // Only for nicer titles on the offline page: a failure here must not stop the install.
+      try {
+        const titles = await fetch(TITLES);
+        if (titles.ok) await store(ASSETS, TITLES, titles, MAX_ASSETS);
+      } catch {
+        // The offline page falls back to titles made from the slug.
+      }
       await self.skipWaiting();
     })(),
   );
 });
 
 self.addEventListener("activate", (event) => {
+  const keep = [PAGES, DATA, PREFETCH, ASSETS];
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("cv-") && k !== PAGES && k !== ASSETS).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("cv-") && !keep.includes(k)).map((k) => caches.delete(k))))
+      .then(prunePages)
       .then(() => self.clients.claim()),
   );
 });
@@ -61,6 +82,19 @@ self.addEventListener("message", (event) => {
   fromCache.delete(id);
 });
 
+/** Which cache a request's copy belongs in, and that cache's cap. */
+function cacheFor(request) {
+  if (request.mode === "navigate") return [PAGES, MAX_PAGES];
+  const prefetch = request.headers.get("Next-Router-Prefetch") === "1" || /\/__next\.[^/]*\.txt$/.test(new URL(request.url).pathname);
+  return prefetch ? [PREFETCH, MAX_PREFETCH] : [DATA, MAX_DATA];
+}
+
+/** Before PAGES held only page loads it held every request: drop what isn't a page (pages end in "/"). */
+async function prunePages() {
+  const cache = await caches.open(PAGES);
+  for (const key of await cache.keys()) if (!new URL(key.url).pathname.endsWith("/")) await cache.delete(key);
+}
+
 async function cacheFirst(request) {
   const cached = await caches.match(request);
   if (cached) return cached;
@@ -69,26 +103,51 @@ async function cacheFirst(request) {
   return response;
 }
 
+const LATE = Symbol("late");
+
 async function networkFirst(event) {
   const request = event.request;
+  const navigate = request.mode === "navigate";
+  const network = fetch(request);
+  // Registered before anything hands the response out, so the copy is taken before the page reads the body.
+  const copy = network.then(
+    (response) => (response.ok ? response.clone() : null),
+    () => null,
+  );
+  const [cacheName, max] = cacheFor(request);
+  event.waitUntil(
+    copy.then(async (c) => {
+      if (c) await store(cacheName, request, await stamped(c), max);
+    }).catch(() => {}),
+  );
   try {
-    const response = await fetch(request);
-    if (response.ok) await store(PAGES, request, await stamped(response.clone()), MAX_PAGES);
-    return response;
+    if (!navigate) return await network;
+    let timer;
+    const late = new Promise((resolve) => (timer = setTimeout(resolve, NAV_TIMEOUT_MILLIS, LATE)));
+    const first = await Promise.race([network, late]);
+    clearTimeout(timer);
+    if (first !== LATE) return first;
+    // A slow connection: answer with the saved copy now (the fetch still finishes and refreshes it).
+    const cached = await caches.match(request, { ignoreSearch: true });
+    if (cached) return servedFromCache(event, cached);
+    return await network;
   } catch (error) {
     // RSC payload URLs carry a changing ?_rsc= value, so match on the path alone.
     const cached = await caches.match(request, { ignoreSearch: true });
-    if (cached) {
-      if (request.mode === "navigate" && event.resultingClientId) {
-        // Old entries only: a tab that never asks (closed at once) must not make the map grow forever.
-        if (fromCache.size >= 50) fromCache.delete(fromCache.keys().next().value);
-        fromCache.set(event.resultingClientId, Number(cached.headers.get(SAVED_AT)) || null);
-      }
-      return cached;
-    }
-    if (request.mode === "navigate") return offlinePage();
+    if (cached) return navigate ? servedFromCache(event, cached) : cached;
+    if (navigate) return offlinePage();
     throw error;
   }
+}
+
+/** Remembers that this tab's page load came from the cache, so the page can show the offline bar. */
+function servedFromCache(event, cached) {
+  if (event.resultingClientId) {
+    // Old entries only: a tab that never asks (closed at once) must not make the map grow forever.
+    if (fromCache.size >= 50) fromCache.delete(fromCache.keys().next().value);
+    fromCache.set(event.resultingClientId, Number(cached.headers.get(SAVED_AT)) || null);
+  }
+  return cached;
 }
 
 /** A copy of the response carrying the time it was saved, so the offline bar can say how old it is. */
@@ -106,7 +165,21 @@ async function store(cacheName, request, response, max) {
   for (const key of keys.slice(0, Math.max(0, keys.length - max))) await cache.delete(key);
 }
 
+/** slug → title, from the copy of /concept-titles.json saved on install; empty if there is none. */
+async function conceptTitles() {
+  try {
+    const saved = await caches.match(TITLES);
+    const titles = saved ? await saved.json() : {};
+    return titles && typeof titles === "object" ? titles : {};
+  } catch {
+    return {};
+  }
+}
+
+const escapeHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
 async function offlinePage() {
+  const titles = await conceptTitles();
   const cache = await caches.open(PAGES);
   const paths = (await cache.keys())
     .map((r) => new URL(r.url).pathname)
@@ -115,8 +188,8 @@ async function offlinePage() {
     .sort()
     .map((p) => {
       const slug = p.split("/")[2];
-      const title = slug.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
-      return `<li><a href="${p}">${title}</a></li>`;
+      const title = titles[slug] || slug.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
+      return `<li><a href="${p}">${escapeHtml(title)}</a></li>`;
     })
     .join("");
   const list = items

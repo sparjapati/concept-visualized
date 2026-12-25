@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const ORIGIN = "https://concepts.example";
 const SOURCE = readFileSync(path.resolve(__dirname, "../../public/sw.js"), "utf8");
@@ -64,21 +64,48 @@ function loadWorker(fetchImpl: (r: Request | string) => Promise<Response>) {
     skipWaiting: vi.fn(async () => {}),
     clients: { claim: vi.fn(async () => {}) },
   };
-  vm.runInNewContext(SOURCE, { self, caches: caches.api, fetch: fetchImpl, Response, Request, Headers, URL, Set, Map, Promise, Math, Date, Number, String, Error });
+  vm.runInNewContext(SOURCE, {
+    self,
+    caches: caches.api,
+    fetch: fetchImpl,
+    Response,
+    Request,
+    Headers,
+    URL,
+    Set,
+    Map,
+    Promise,
+    Math,
+    Date,
+    Number,
+    String,
+    Error,
+    Symbol,
+    // Looked up at call time, so vi.useFakeTimers() reaches the worker too.
+    setTimeout: (...a: Parameters<typeof setTimeout>) => setTimeout(...a),
+    clearTimeout: (id: ReturnType<typeof setTimeout>) => clearTimeout(id),
+  });
+  /** Background work (saving copies) that fetch events handed to waitUntil. */
+  const pending: Promise<unknown>[] = [];
+  const settled = () => Promise.all(pending.splice(0));
   const lifecycle = async (type: string) => {
     let done: Promise<unknown> = Promise.resolve();
     handlers[type]({ waitUntil: (p) => (done = p) });
     await done;
   };
   /** Dispatches a fetch event; undefined means the worker let the browser handle it. */
-  const request = async (url: string, init: RequestInit & { mode?: RequestMode; clientId?: string } = {}) => {
+  const request = async (url: string, init: RequestInit & { mode?: RequestMode; clientId?: string } = {}, wait = true) => {
     // The Request constructor refuses mode "navigate", so set it after construction like a browser would.
     const { mode, clientId, ...rest } = init;
     const req = new Request(new URL(url, ORIGIN).href, rest);
     if (mode) Object.defineProperty(req, "mode", { value: mode });
     let reply: Promise<Response> | undefined;
-    handlers.fetch({ request: req, resultingClientId: clientId, respondWith: (p) => (reply = p), waitUntil: () => {} });
-    return reply;
+    handlers.fetch({ request: req, resultingClientId: clientId, respondWith: (p) => (reply = p), waitUntil: (p) => void pending.push(p) });
+    if (!wait) return reply;
+    // Like a browser keeping the worker alive: the reply first, then its background saves.
+    const res = reply && (await reply.catch((e) => Promise.reject(e)));
+    await settled();
+    return res;
   };
   /** What the worker replies when the tab with this client id asks whether its page came from the cache. */
   const status = (id: string) => {
@@ -86,7 +113,7 @@ function loadWorker(fetchImpl: (r: Request | string) => Promise<Response>) {
     handlers.message({ data: { type: "cv-status" }, source: { id, postMessage } });
     return postMessage.mock.calls[0]?.[0];
   };
-  return { caches, lifecycle, request, status, self };
+  return { caches, lifecycle, request, status, self, settled };
 }
 
 // The worker passes a Request, or a plain path when precaching.
@@ -159,6 +186,34 @@ describe("service worker", () => {
     expect(html).toContain('<a href="/concepts/cdn/">Cdn</a>');
   });
 
+  it("titles the offline page's links from the concept titles saved on install, escaped", async () => {
+    let net = async (r: Request | string) => {
+      const path = new URL(typeof r === "string" ? r : r.url, ORIGIN).pathname;
+      if (path === "/concept-titles.json") return Response.json({ cdn: "CDN", mfa: "2FA & MFA" });
+      return new Response(`fresh ${path}`);
+    };
+    const w = loadWorker((r) => net(r));
+    await w.lifecycle("install");
+    await w.request("/concepts/cdn/", { mode: "navigate" });
+    await w.request("/concepts/mfa/", { mode: "navigate" });
+    await w.request("/concepts/bloom-filters/", { mode: "navigate" });
+    net = offline;
+    const html = await (await w.request("/concepts/raft-leader-election/", { mode: "navigate" }))!.text();
+    expect(html).toContain('<a href="/concepts/cdn/">CDN</a>');
+    expect(html).toContain('<a href="/concepts/mfa/">2FA &amp; MFA</a>');
+    expect(html).toContain('<a href="/concepts/bloom-filters/">Bloom filters</a>');
+  });
+
+  it("still installs when the concept titles can't be fetched", async () => {
+    const w = loadWorker(async (r) => {
+      const path = new URL(typeof r === "string" ? r : r.url, ORIGIN).pathname;
+      if (path === "/concept-titles.json") throw new TypeError("Failed to fetch");
+      return new Response(`fresh ${path}`);
+    });
+    await w.lifecycle("install");
+    expect(w.self.skipWaiting).toHaveBeenCalled();
+  });
+
   it("tells a tab its page load came from the cache, with the time the copy was saved, once", async () => {
     let net = online;
     const w = loadWorker((r) => net(r));
@@ -199,6 +254,93 @@ describe("service worker", () => {
     const w = loadWorker(async () => new Response("nope", { status: 404 }));
     await w.request("/concepts/missing/", { mode: "navigate" });
     expect(w.caches.stores.get("cv-pages-v1")?.size ?? 0).toBe(0);
+  });
+
+  it("hands the page its response without waiting for the copy to be saved", async () => {
+    const w = loadWorker(online);
+    const open = w.caches.api.open;
+    let release = () => {};
+    const gate = new Promise<void>((r) => (release = r));
+    w.caches.api.open = async (name: string) => {
+      const cache = await open(name);
+      return { ...cache, put: async (r: Request | string, res: Response) => (await gate, cache.put(r, res)) };
+    };
+    const res = await (await w.request("/concepts/cdn/", { mode: "navigate" }, false))!;
+    expect(await res.text()).toBe("fresh /concepts/cdn/");
+    expect(w.caches.stores.get("cv-pages-v1")?.has(`${ORIGIN}/concepts/cdn/`) ?? false).toBe(false);
+    release();
+    await w.settled();
+    expect(w.caches.stores.get("cv-pages-v1")!.has(`${ORIGIN}/concepts/cdn/`)).toBe(true);
+  });
+
+  describe("on a slow connection", () => {
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
+    it("answers a page load from the saved copy after 3.5 s, and flags the tab", async () => {
+      let net: (r: Request | string) => Promise<Response> = online;
+      const w = loadWorker((r) => net(r));
+      await w.request("/concepts/cdn/", { mode: "navigate" });
+      net = () => new Promise(() => {});
+      const reply = w.request("/concepts/cdn/", { mode: "navigate", clientId: "slow" }, false);
+      await vi.advanceTimersByTimeAsync(3.5 * 1000);
+      expect(await (await reply)!.text()).toBe("fresh /concepts/cdn/");
+      expect(w.status("slow").fromCache).toBe(true);
+    });
+
+    it("keeps waiting for the network when there is no saved copy", async () => {
+      let finish: (r: Response) => void = () => {};
+      const w = loadWorker(() => new Promise((r) => (finish = r)));
+      let done = false;
+      const reply = w.request("/concepts/cdn/", { mode: "navigate" }, false)!.then((r) => ((done = true), r));
+      await vi.advanceTimersByTimeAsync(10 * 1000);
+      expect(done).toBe(false);
+      finish(new Response("late but fresh"));
+      expect(await (await reply)!.text()).toBe("late but fresh");
+    });
+
+    it("does not time out background requests", async () => {
+      let finish: (r: Response) => void = () => {};
+      const w = loadWorker(() => new Promise((r) => (finish = r)));
+      let done = false;
+      const reply = w.request("/concepts/cdn/index.txt?_rsc=a", {}, false)!.then((r) => ((done = true), r));
+      await vi.advanceTimersByTimeAsync(10 * 1000);
+      expect(done).toBe(false);
+      finish(new Response("payload"));
+      expect(await (await reply)!.text()).toBe("payload");
+    });
+  });
+
+  it("keeps page loads, navigation payloads and prefetches in separate caches", async () => {
+    const w = loadWorker(online);
+    await w.request("/concepts/cdn/", { mode: "navigate" });
+    await w.request("/concepts/cdn/index.txt?_rsc=a", { headers: { RSC: "1" } });
+    await w.request("/concepts/zookeeper/__next._tree.txt?_rsc=b", { headers: { RSC: "1", "Next-Router-Prefetch": "1" } });
+    await w.request("/concepts/zookeeper/__next.concepts.zookeeper.__PAGE__.txt?_rsc=b");
+    const keys = (name: string) => [...(w.caches.stores.get(name)?.keys() ?? [])].map((u) => new URL(u).pathname);
+    expect(keys("cv-pages-v1")).toEqual(["/concepts/cdn/"]);
+    expect(keys("cv-data-v1")).toEqual(["/concepts/cdn/index.txt"]);
+    expect(keys("cv-prefetch-v1")).toEqual(["/concepts/zookeeper/__next._tree.txt", "/concepts/zookeeper/__next.concepts.zookeeper.__PAGE__.txt"]);
+  });
+
+  it("never lets a flood of prefetches evict a saved page", async () => {
+    let net = online;
+    const w = loadWorker((r) => net(r));
+    await w.request("/concepts/cdn/", { mode: "navigate" });
+    for (let i = 0; i < 300; i++) await w.request(`/concepts/page-${i}/__next._tree.txt?_rsc=x`, { headers: { "Next-Router-Prefetch": "1" } });
+    expect(w.caches.stores.get("cv-prefetch-v1")!.size).toBe(100);
+    net = offline;
+    expect(await (await w.request("/concepts/cdn/", { mode: "navigate" }))!.text()).toBe("fresh /concepts/cdn/");
+  });
+
+  it("drops non-page entries an older worker left in the pages cache, on activate", async () => {
+    const w = loadWorker(online);
+    const pages = await w.caches.api.open("cv-pages-v1");
+    await pages.put(`${ORIGIN}/concepts/cdn/`, new Response("page"));
+    await pages.put(`${ORIGIN}/concepts/cdn/__next._tree.txt?_rsc=a`, new Response("tree"));
+    await pages.put(`${ORIGIN}/concepts/cdn/index.txt?_rsc=a`, new Response("rsc"));
+    await w.lifecycle("activate");
+    expect([...w.caches.stores.get("cv-pages-v1")!.keys()]).toEqual([`${ORIGIN}/concepts/cdn/`]);
   });
 
   it("leaves non-GET and cross-origin requests to the browser", async () => {
