@@ -74,15 +74,15 @@ export default function Home() {
               <ArrowRight aria-hidden className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
             </Link>
           ) : (
-            <div className="grid gap-x-6 gap-y-10 md:grid-cols-2">
+            <div className="grid items-start gap-x-6 gap-y-10 md:grid-cols-2">
               {areas.map((area) => (
                 <section key={area} aria-label={area} className="flex flex-col gap-3">
                   <h3 className="font-mono text-xs font-medium tracking-widest text-muted-foreground uppercase">{area}</h3>
-                  <ul className="flex flex-1 flex-col gap-4">
+                  <ul className="flex flex-col gap-4">
                     {concepts
                       .filter((c) => c.area === area)
                       .map((c) => (
-                        <li key={c.slug} className="flex-1">
+                        <li key={c.slug}>
                           <ConceptCard concept={c} />
                         </li>
                       ))}
