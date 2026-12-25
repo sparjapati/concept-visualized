@@ -5,6 +5,8 @@
  *   online visit; the last copy is kept and served when offline.
  * - /_next/static/*: cache first. Those files are content-hashed and never change under the same URL.
  * - Offline and never visited: a small page that lists the concept pages this device has cached.
+ * - Saved pages carry the time they were saved (SAVED_AT header). When a full page load is answered from the cache,
+ *   the worker remembers that tab, and the page asks on load ({ type: "cv-status" }) so it can show the offline bar.
  *
  * Bump VERSION to drop every cached copy on the next visit.
  */
@@ -14,13 +16,20 @@ const ASSETS = `cv-assets-${VERSION}`;
 const MAX_PAGES = 200;
 const MAX_ASSETS = 400;
 const PRECACHE = ["/", "/roadmap/"];
+const SAVED_AT = "X-CV-Saved-At";
+/** Tabs whose current page load was answered from the cache: client id → saved time (or null). */
+const fromCache = new Map();
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches
-      .open(PAGES)
-      .then((cache) => cache.addAll(PRECACHE))
-      .then(() => self.skipWaiting()),
+    (async () => {
+      for (const url of PRECACHE) {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`precache ${url}: ${response.status}`);
+        await store(PAGES, url, await stamped(response), MAX_PAGES);
+      }
+      await self.skipWaiting();
+    })(),
   );
 });
 
@@ -42,7 +51,14 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(cacheFirst(request));
     return;
   }
-  event.respondWith(networkFirst(request));
+  event.respondWith(networkFirst(event));
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data?.type !== "cv-status" || !event.source) return;
+  const id = event.source.id;
+  event.source.postMessage({ type: "cv-status", fromCache: fromCache.has(id), savedAt: fromCache.get(id) ?? null });
+  fromCache.delete(id);
 });
 
 async function cacheFirst(request) {
@@ -53,18 +69,33 @@ async function cacheFirst(request) {
   return response;
 }
 
-async function networkFirst(request) {
+async function networkFirst(event) {
+  const request = event.request;
   try {
     const response = await fetch(request);
-    if (response.ok) await store(PAGES, request, response.clone(), MAX_PAGES);
+    if (response.ok) await store(PAGES, request, await stamped(response.clone()), MAX_PAGES);
     return response;
   } catch (error) {
     // RSC payload URLs carry a changing ?_rsc= value, so match on the path alone.
     const cached = await caches.match(request, { ignoreSearch: true });
-    if (cached) return cached;
+    if (cached) {
+      if (request.mode === "navigate" && event.resultingClientId) {
+        // Old entries only: a tab that never asks (closed at once) must not make the map grow forever.
+        if (fromCache.size >= 50) fromCache.delete(fromCache.keys().next().value);
+        fromCache.set(event.resultingClientId, Number(cached.headers.get(SAVED_AT)) || null);
+      }
+      return cached;
+    }
     if (request.mode === "navigate") return offlinePage();
     throw error;
   }
+}
+
+/** A copy of the response carrying the time it was saved, so the offline bar can say how old it is. */
+async function stamped(response) {
+  const headers = new Headers(response.headers);
+  headers.set(SAVED_AT, String(Date.now()));
+  return new Response(await response.blob(), { status: response.status, statusText: response.statusText, headers });
 }
 
 async function store(cacheName, request, response, max) {

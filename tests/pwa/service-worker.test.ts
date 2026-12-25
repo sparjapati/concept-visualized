@@ -46,9 +46,16 @@ function fakeCaches() {
   };
 }
 
-type Handler = (event: { request?: Request; respondWith?: (p: Promise<Response>) => void; waitUntil: (p: Promise<unknown>) => void }) => void;
+type Handler = (event: {
+  request?: Request;
+  resultingClientId?: string;
+  respondWith?: (p: Promise<Response>) => void;
+  waitUntil?: (p: Promise<unknown>) => void;
+  data?: unknown;
+  source?: { id: string; postMessage: (m: unknown) => void };
+}) => void;
 
-function loadWorker(fetchImpl: (r: Request) => Promise<Response>) {
+function loadWorker(fetchImpl: (r: Request | string) => Promise<Response>) {
   const handlers: Record<string, Handler> = {};
   const caches = fakeCaches();
   const self = {
@@ -57,26 +64,33 @@ function loadWorker(fetchImpl: (r: Request) => Promise<Response>) {
     skipWaiting: vi.fn(async () => {}),
     clients: { claim: vi.fn(async () => {}) },
   };
-  vm.runInNewContext(SOURCE, { self, caches: caches.api, fetch: fetchImpl, Response, Request, URL, Set, Promise, Math });
+  vm.runInNewContext(SOURCE, { self, caches: caches.api, fetch: fetchImpl, Response, Request, Headers, URL, Set, Map, Promise, Math, Date, Number, String, Error });
   const lifecycle = async (type: string) => {
     let done: Promise<unknown> = Promise.resolve();
     handlers[type]({ waitUntil: (p) => (done = p) });
     await done;
   };
   /** Dispatches a fetch event; undefined means the worker let the browser handle it. */
-  const request = async (url: string, init: RequestInit & { mode?: RequestMode } = {}) => {
+  const request = async (url: string, init: RequestInit & { mode?: RequestMode; clientId?: string } = {}) => {
     // The Request constructor refuses mode "navigate", so set it after construction like a browser would.
-    const { mode, ...rest } = init;
+    const { mode, clientId, ...rest } = init;
     const req = new Request(new URL(url, ORIGIN).href, rest);
     if (mode) Object.defineProperty(req, "mode", { value: mode });
     let reply: Promise<Response> | undefined;
-    handlers.fetch({ request: req, respondWith: (p) => (reply = p), waitUntil: () => {} });
+    handlers.fetch({ request: req, resultingClientId: clientId, respondWith: (p) => (reply = p), waitUntil: () => {} });
     return reply;
   };
-  return { caches, lifecycle, request, self };
+  /** What the worker replies when the tab with this client id asks whether its page came from the cache. */
+  const status = (id: string) => {
+    const postMessage = vi.fn();
+    handlers.message({ data: { type: "cv-status" }, source: { id, postMessage } });
+    return postMessage.mock.calls[0]?.[0];
+  };
+  return { caches, lifecycle, request, status, self };
 }
 
-const online = vi.fn(async (r: Request) => new Response(`fresh ${new URL(r.url).pathname}`));
+// The worker passes a Request, or a plain path when precaching.
+const online = vi.fn(async (r: Request | string) => new Response(`fresh ${new URL(typeof r === "string" ? r : r.url, ORIGIN).pathname}`));
 const offline = vi.fn(async () => {
   throw new TypeError("Failed to fetch");
 });
@@ -90,7 +104,9 @@ describe("service worker", () => {
   it("precaches the home and roadmap pages on install and takes over at once", async () => {
     const w = loadWorker(online);
     await w.lifecycle("install");
-    expect([...w.caches.stores.get("cv-pages-v1")!.keys()]).toEqual([`${ORIGIN}/`, `${ORIGIN}/roadmap/`]);
+    const pages = w.caches.stores.get("cv-pages-v1")!;
+    expect([...pages.keys()]).toEqual([`${ORIGIN}/`, `${ORIGIN}/roadmap/`]);
+    expect(Number(pages.get(`${ORIGIN}/`)!.headers.get("X-CV-Saved-At"))).toBeGreaterThan(0);
     expect(w.self.skipWaiting).toHaveBeenCalled();
   });
 
@@ -141,6 +157,29 @@ describe("service worker", () => {
     expect(html).toContain("You’re offline");
     expect(html).toContain('<a href="/concepts/bloom-filters/">Bloom filters</a>');
     expect(html).toContain('<a href="/concepts/cdn/">Cdn</a>');
+  });
+
+  it("tells a tab its page load came from the cache, with the time the copy was saved, once", async () => {
+    let net = online;
+    const w = loadWorker((r) => net(r));
+    const before = Date.now();
+    await w.request("/concepts/cdn/", { mode: "navigate", clientId: "first" });
+    expect(w.status("first")).toEqual({ type: "cv-status", fromCache: false, savedAt: null });
+    net = offline;
+    await w.request("/concepts/cdn/", { mode: "navigate", clientId: "second" });
+    const reply = w.status("second");
+    expect(reply.fromCache).toBe(true);
+    expect(reply.savedAt).toBeGreaterThanOrEqual(before);
+    expect(w.status("second").fromCache).toBe(false);
+  });
+
+  it("does not flag a tab when only a background request fell back to the cache", async () => {
+    let net = online;
+    const w = loadWorker((r) => net(r));
+    await w.request("/concepts/cdn/index.txt?_rsc=a");
+    net = offline;
+    await w.request("/concepts/cdn/index.txt?_rsc=b", { clientId: "tab" });
+    expect(w.status("tab").fromCache).toBe(false);
   });
 
   it("fails a non-page request that was never saved instead of inventing a response", async () => {
