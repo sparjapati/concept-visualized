@@ -1,6 +1,6 @@
 /**
  * Layout check for every published page, in a headless Chromium (nothing opens on screen):
- * horizontal overflow at 390px, header overflow, sim frames wider than themselves, main sims
+ * horizontal overflow at 390px, header overflow or overlap, sim frames wider than themselves, main sims
  * taller than the 852px a 1280x900 screen shows beside the prose, and console errors.
  * Needs the dev server on :3000 and a local playwright-core plus a Chromium headless shell:
  *   PW=<path to playwright-core> EXE=<path to chrome-headless-shell> node scripts/check-layout.mjs [slug...]
@@ -34,6 +34,11 @@ for (const [vw, vh, tag] of [[1280, 900, "desktop"], [390, 844, "phone"]]) {
       if (doc.scrollWidth > vw + 1) issues.push(`page overflows horizontally: ${doc.scrollWidth}px`);
       const header = document.querySelector("header > div");
       if (header && header.scrollWidth > header.clientWidth + 1) issues.push(`header overflows by ${header.scrollWidth - header.clientWidth}px`);
+      // The breadcrumb can shrink below its content without overflowing the header, sliding under the buttons instead.
+      const crumbs = header ? [...header.querySelectorAll("nav *")].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0) : [];
+      const actions = header?.lastElementChild?.getBoundingClientRect();
+      const crumbRight = Math.max(0, ...crumbs.map((r) => r.right));
+      if (actions && crumbRight > actions.left + 1) issues.push(`header breadcrumb runs ${Math.round(crumbRight - actions.left)}px under the buttons`);
       const sticky = document.querySelector("div.lg\\:sticky");
       let stickyH = null;
       if (sticky) {
