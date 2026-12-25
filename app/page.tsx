@@ -74,26 +74,34 @@ export default function Home() {
               <ArrowRight aria-hidden className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
             </Link>
           ) : (
-            <div className="grid items-start gap-x-6 gap-y-10 md:grid-cols-2">
+            <div className="space-y-10">
+              {/* Every area gets a full-width row with its cards two across, so a long area never sits beside a short one. */}
               {areas.map((area) => (
-                <section key={area} aria-label={area} className="flex flex-col gap-3">
-                  <h3 className="font-mono text-xs font-medium tracking-widest text-muted-foreground uppercase">{area}</h3>
-                  <ul className="flex flex-col gap-4">
-                    {concepts
-                      .filter((c) => c.area === area)
-                      .map((c) => (
-                        <li key={c.slug}>
-                          <ConceptCard concept={c} />
-                        </li>
-                      ))}
-                  </ul>
-                </section>
+                <AreaGroup key={area} area={area} concepts={concepts} />
               ))}
             </div>
           )}
         </section>
       ))}
     </div>
+  );
+}
+
+/** One area's heading and its cards, two across from md up. */
+function AreaGroup({ area, concepts }: { area: ConceptArea; concepts: Concept[] }) {
+  return (
+    <section aria-label={area} className="flex flex-col gap-3">
+      <h3 className="font-mono text-xs font-medium tracking-widest text-muted-foreground uppercase">{area}</h3>
+      <ul className="grid gap-x-6 gap-y-4 md:grid-cols-2">
+        {concepts
+          .filter((c) => c.area === area)
+          .map((c) => (
+            <li key={c.slug}>
+              <ConceptCard concept={c} />
+            </li>
+          ))}
+      </ul>
+    </section>
   );
 }
 
