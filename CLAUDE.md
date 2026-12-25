@@ -70,6 +70,9 @@ Before building a new visual or page section, reuse what exists; extract a new s
 
 ## Working agreements
 
+- **Concept backlog: `concepts-to-be-added.md`.** When Sanjay mentions a concept to add later, add one line there. At the start of every session, if the file lists anything, remind Sanjay of what is still left (titles only, briefly). When a listed concept's page is published, remove its line in the same commit.
+- **Standing instructions go in CLAUDE.md, not only in memory.** When Sanjay says something should hold across sessions ("from now on", "always", "remind me", "keep track of"), write it into this file (or his global CLAUDE.md if it isn't specific to this repo) so every session sees it. Memory is only for supporting context.
+
 - **Verify**, in this order: `npm run lint`, `npx tsc --noEmit`, `npx vitest run`, then stop any running dev server and `npm run build` (a build while `next dev` runs leaves the dev server serving stale modules, e.g. "unknown concept slug" 500s), then `npx vitest run` again so the build-output test runs against `out/`. Restart the dev server afterwards if it was running.
 - **Check layout without a browser window**: with the dev server up, `PW=<playwright-core path> EXE=<chrome-headless-shell path> node scripts/check-layout.mjs` (headless; a cached copy usually lives under `~/.npm/_npx/*/node_modules/playwright-core` and `~/Library/Caches/ms-playwright/chromium_headless_shell-*/`). It reports phone overflow, sims taller than 852px and console errors. Never open pages in Sanjay's browser and never check the Netlify site; `curl` the dev server for 200s.
 - Don't start the dev server unless Sanjay asks; when asked, run it in the background and stop it before a build.
