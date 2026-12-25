@@ -408,7 +408,7 @@ export const CONCEPTS: Concept[] = [
     area: "Distributed Data",
     track: "system-design",
     tryIt: "Take a lock, pause the holder past its lease, and see a fencing token stop the stale write.",
-    related: ["zookeeper", "distributed-transactions", "contention-and-locking", "java-locks", "idempotency", "redis-single-threaded", "redis-persistence", "consistency-and-quorums"],
+    related: ["zookeeper", "distributed-transactions", "contention-and-locking", "java-locks", "idempotency", "redis-single-threaded", "redis-persistence", "consistency-and-quorums", "clock-synchronization"],
   },
   {
     slug: "real-time-updates",
@@ -465,13 +465,22 @@ export const CONCEPTS: Concept[] = [
     related: ["latency-percentiles", "database-scaling", "caching-fundamentals", "cdn", "blobs-and-large-objects", "consistent-hashing", "sql-vs-nosql", "load-balancing", "tomcat-threading", "java-thread-pools", "kafka-delivery-guarantees"],
   },
   {
+    slug: "clock-synchronization",
+    title: "Clock Synchronization",
+    tagline: "How NTP, PTP and TrueTime keep machine clocks close, why they never agree exactly, and how much error to design for.",
+    area: "Distributed Data",
+    track: "system-design",
+    tryIt: "Run an NTP exchange: set each direction's network delay, the true offset and the client's drift, and see the offset NTP computes, the error uneven delays hide, and how far the clock drifts before the next sync.",
+    related: ["gossip-heartbeats-clocks", "distributed-locks", "consistency-and-quorums"],
+  },
+  {
     slug: "gossip-heartbeats-clocks",
     title: "Gossip, Heartbeats and Logical Clocks",
     tagline: "How nodes notice failures, spread news without a coordinator, and order events without trusting wall clocks.",
     area: "Distributed Data",
     track: "system-design",
     tryIt: "Start a rumour and watch it reach every node in about log n rounds, GC-pause or crash a node under a fixed timeout and a phi accrual detector, and compare Lamport and vector clocks on concurrent writes.",
-    related: ["consistency-and-quorums", "raft-leader-election", "consistent-hashing", "cap-theorem", "zookeeper", "distributed-locks", "database-scaling", "kafka-delivery-guarantees"],
+    related: ["consistency-and-quorums", "raft-leader-election", "consistent-hashing", "cap-theorem", "zookeeper", "distributed-locks", "database-scaling", "kafka-delivery-guarantees", "clock-synchronization"],
   },
   // Java and Spring Boot pages: placeholder text until each page is built (not in PUBLISHED yet).
   {
@@ -849,6 +858,7 @@ export const PUBLISHED: Set<string> = new Set([
   "solid-principles",
   "progressive-web-apps",
   "mfa",
+  "clock-synchronization",
   "data-cloning-reflinks",
   "dev-random",
   "sql-injection",
