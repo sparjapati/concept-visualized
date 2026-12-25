@@ -190,7 +190,9 @@ export function QrSim() {
             <p className="text-[10px] leading-3 tracking-wider text-muted-foreground uppercase">
               Codewords: {analysis.code.info.totalData} data, {analysis.code.info.totalEcc} ECC (red = damaged)
             </p>
-            <div className="mt-1 flex flex-wrap gap-[3px]">
+            {/* With a mouse the squares sit 3px apart; on touch screens each button grows to a 24px target around the
+                same 12px square, so a finger can hit one codeword without its neighbour. */}
+            <div className="mt-1 flex flex-wrap gap-[3px] pointer-coarse:gap-0">
               {analysis.code.codewords.map((_, cw) => {
                 const isEcc = cw >= analysis.code.info.totalData;
                 const damaged = analysis.hit.has(cw);
@@ -202,11 +204,16 @@ export function QrSim() {
                     aria-label={`Codeword ${cw}, ${isEcc ? "error correction" : "data"}, ${damaged ? "damaged" : "intact"}`}
                     aria-pressed={damaged}
                     onClick={() => dispatch({ type: "toggle", indices: [modulesOfCodeword(analysis.code, cw)[0]] })}
-                    className={cn(
-                      "size-3 rounded-[2px] border transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
-                      damaged ? "border-flow-failure bg-flow-failure" : isEcc ? "border-flow-success/60 bg-flow-success/30" : cw < Math.ceil((12 + analysis.code.bytes.length * 8) / 8) ? "border-foreground/40 bg-foreground/30" : "border-foreground/20 bg-foreground/10",
-                    )}
-                  />
+                    className="group grid size-3 place-items-center outline-none pointer-coarse:size-6"
+                  >
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "size-3 rounded-[2px] border transition-colors group-focus-visible:ring-2 group-focus-visible:ring-ring motion-reduce:transition-none",
+                        damaged ? "border-flow-failure bg-flow-failure" : isEcc ? "border-flow-success/60 bg-flow-success/30" : cw < Math.ceil((12 + analysis.code.bytes.length * 8) / 8) ? "border-foreground/40 bg-foreground/30" : "border-foreground/20 bg-foreground/10",
+                      )}
+                    />
+                  </button>
                 );
               })}
             </div>

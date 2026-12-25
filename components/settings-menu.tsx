@@ -17,6 +17,7 @@ import {
 import { useResumeSetting } from "@/hooks/use-resume-setting";
 import { useSimSpeed } from "@/hooks/use-sim-speed";
 import { SPEEDS, speedLabel, type Speed } from "@/lib/sim-speed";
+import { cn } from "@/lib/utils";
 
 /** Dispatched on window (by the ⌘K palette) to open this menu. */
 export const OPEN_SETTINGS_EVENT = "sdv:open-settings";
@@ -36,7 +37,7 @@ export function SettingsMenu() {
 
   return (
     <DropdownMenu open={open} onOpenChange={setOpen}>
-      <DropdownMenuTrigger className={buttonVariants({ variant: "ghost", size: "icon" })} aria-label="Settings">
+      <DropdownMenuTrigger className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "max-sm:size-10")} aria-label="Settings">
         <SettingsIcon aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-72 max-w-[calc(100vw-2rem)]">

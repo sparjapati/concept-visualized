@@ -71,7 +71,7 @@ export function CommandPalette({ currentId }: { currentId?: string }) {
       <Dialog.Trigger
         aria-label="Search"
         className={cn(
-          "flex items-center gap-1.5 rounded-md px-2 py-1.5 text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50",
+          "flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-sm max-sm:size-10 max-sm:p-0 text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50",
         )}
       >
         <SearchIcon aria-hidden className="size-4" />

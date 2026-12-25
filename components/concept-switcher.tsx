@@ -16,7 +16,7 @@ export function ConceptSwitcher({ currentSlug }: { currentSlug: string }) {
 
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
-      <Popover.Trigger className={cn(buttonVariants({ variant: "outline" }), "max-w-[60vw] min-w-0 shrink sm:max-w-xs")}>
+      <Popover.Trigger className={cn(buttonVariants({ variant: "outline" }), "max-w-[60vw] min-w-0 shrink max-sm:h-10 sm:max-w-xs")}>
         <span className="sr-only">Concept: </span>
         <span className="truncate">{current?.title ?? "Concepts"}</span>
         <ChevronsUpDownIcon aria-hidden className="text-muted-foreground" />

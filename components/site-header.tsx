@@ -36,7 +36,7 @@ export function SiteHeader() {
         <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-3">
           <Link
             href="/"
-            className="flex shrink-0 items-center gap-2 rounded-md font-semibold tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="flex shrink-0 items-center gap-2 rounded-md font-semibold max-sm:min-h-10 max-sm:min-w-10 max-sm:justify-center tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <Waypoints aria-hidden className="size-5 text-flow-primary" />
             {/* On a concept or roadmap page the breadcrumb needs the room on phones, so the name shrinks to the mark. */}
@@ -61,13 +61,13 @@ export function SiteHeader() {
             </>
           )}
         </nav>
-        <div className="ml-auto flex shrink-0 items-center gap-1">
+        <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
           <CommandPalette currentId={slug ?? (roadmap ? "roadmap" : pathname === "/" ? "home" : undefined)} />
           <Link
             href="/roadmap/"
             aria-current={roadmap ? "page" : undefined}
             className={cn(
-              "flex items-center gap-1.5 rounded-md px-2 py-1.5 text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50",
+              "flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-sm text-muted-foreground max-sm:size-10 max-sm:p-0 transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50",
               roadmap && "text-foreground",
             )}
           >
