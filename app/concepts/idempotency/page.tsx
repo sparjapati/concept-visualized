@@ -88,7 +88,7 @@ export default function IdempotencyPage() {
                 items={[
                   <>
                     <strong>HTTP methods.</strong> <code>PUT</code> and <code>DELETE</code> are idempotent by convention:{" "}
-                    <code>PUT /users/5 {"{name: \"Sanjay\"}"}</code> once or five times leaves user 5 named Sanjay.{" "}
+                    <code>PUT /users/5 {"{name: \"Alex\"}"}</code> once or five times leaves user 5 named Alex.{" "}
                     <code>POST /orders</code> is not: three calls create three orders. That’s why retrying a <code>POST</code>{" "}
                     is dangerous: the client can’t tell whether the first one succeeded before the connection dropped.
                   </>,
