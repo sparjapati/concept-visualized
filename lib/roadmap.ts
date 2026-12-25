@@ -203,6 +203,12 @@ export const ROADMAP: RoadmapStage[] = [
     goal: "Ideas for keeping code easy to change.",
     steps: [{ slug: "solid-principles", why: "The vocabulary of code reviews." }],
   },
+  {
+    track: "general",
+    title: "Web platform",
+    goal: "What browsers can do beyond showing pages.",
+    steps: [{ slug: "progressive-web-apps", why: "Websites that install and work offline." }],
+  },
 ];
 
 export const isPublishedStep = (s: RoadmapStep): s is { slug: string; why: string } => "slug" in s;

@@ -33,7 +33,8 @@ export type ConceptArea =
   // General
   | "Formats & Encodings"
   | "Operating Systems"
-  | "Engineering Principles";
+  | "Engineering Principles"
+  | "Web Platform";
 
 export type Concept = {
   slug: string;
@@ -781,6 +782,15 @@ export const CONCEPTS: Concept[] = [
     related: ["monolith-vs-microservices", "java-concurrency", "spring-request-lifecycle"],
   },
   {
+    slug: "progressive-web-apps",
+    title: "Progressive Web Apps",
+    tagline: "A website that installs like an app and keeps working offline: the manifest, the service worker, and the caching strategy behind every request.",
+    area: "Web Platform",
+    track: "general",
+    tryIt: "Pick a service-worker caching strategy, switch the network between online, slow and offline, deploy a new version and fire requests to see whether each answer came from the cache or the network, how long it took and whether it was stale.",
+    related: ["caching-fundamentals", "cdn", "http-headers", "real-time-updates", "websockets"],
+  },
+  {
     slug: "exception-handlers",
     title: "Exception Handlers",
     tagline: "How Spring turns an exception into a response, and the failures it never sees.",
@@ -828,6 +838,7 @@ export const PUBLISHED: Set<string> = new Set([
   "passkeys",
   "totp",
   "solid-principles",
+  "progressive-web-apps",
   "data-cloning-reflinks",
   "dev-random",
   "sql-injection",
