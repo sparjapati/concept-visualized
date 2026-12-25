@@ -1,16 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { NotFoundBody } from "@/components/not-found/not-found-body";
+import { CONCEPTS, PUBLISHED } from "@/lib/concepts";
 
-export const metadata: Metadata = { title: "Page not found" };
+export const metadata: Metadata = { title: "Page not found", robots: { index: false } };
 
+/** The static export writes this as out/404.html, which Netlify serves for any unknown URL. */
 export default function NotFound() {
-  return (
-    <div className="space-y-3">
-      <h1 className="text-2xl font-semibold">Page not found</h1>
-      <p className="text-muted-foreground">That page does not exist.</p>
-      <Link href="/" className="underline underline-offset-4">
-        Back to all concepts
-      </Link>
-    </div>
-  );
+  const pages = CONCEPTS.filter((c) => PUBLISHED.has(c.slug)).map(({ slug, title }) => ({ slug, title }));
+  return <NotFoundBody pages={pages} />;
 }
