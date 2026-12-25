@@ -70,7 +70,8 @@
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  /* 0.54 rather than shadcn's 0.556: 4.6:1 on bg-muted, not 4.3:1 */
+  --muted-foreground: oklch(0.54 0 0);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
@@ -96,6 +97,11 @@
   --flow-failure: oklch(0.58 0.22 27);
   --flow-primary: oklch(0.55 0.19 255);
   --flow-side: oklch(0.65 0.18 55);
+  /* The same colours as TEXT: darker in light mode so small text reaches 4.5:1 on the background and on bg-muted
+     (success 4.9, side 4.7, failure 4.9 on muted). Fills, strokes and backgrounds keep the colours above. */
+  --flow-success-text: oklch(0.51 0.15 150);
+  --flow-failure-text: oklch(0.555 0.21 27);
+  --flow-side-text: oklch(0.55 0.16 50);
   /* entity identity colours (servers, replicas, services): categorical, no success/failure meaning */
   --entity-1: oklch(0.6 0.16 255);
   --entity-2: oklch(0.68 0.15 75);
@@ -141,6 +147,10 @@
   --flow-failure: oklch(0.7 0.19 22);
   --flow-primary: oklch(0.72 0.14 255);
   --flow-side: oklch(0.78 0.15 60);
+  /* Dark mode text uses the flow colours unchanged: they already pass on the dark background. */
+  --flow-success-text: var(--flow-success);
+  --flow-failure-text: var(--flow-failure);
+  --flow-side-text: var(--flow-side);
   --entity-1: oklch(0.68 0.15 255);
   --entity-2: oklch(0.76 0.14 75);
   --entity-3: oklch(0.68 0.16 315);
@@ -167,6 +177,33 @@
   }
   main code {
     overflow-wrap: anywhere;
+  }
+}
+/*
+ * text-flow-success / -failure / -side use the --flow-*-text variants. Tailwind generates these utilities from the
+ * same --color-flow-* token as bg-, fill- and stroke-, so the text rules are overridden here; the :root prefix
+ * outranks the generated rule whatever the order.
+ */
+@layer utilities {
+  :root .text-flow-success {
+    color: var(--flow-success-text);
+  }
+  :root .text-flow-failure {
+    color: var(--flow-failure-text);
+  }
+  :root .text-flow-side {
+    color: var(--flow-side-text);
+  }
+  @media (hover: hover) {
+    :root .hover\:text-flow-success:hover {
+      color: var(--flow-success-text);
+    }
+    :root .hover\:text-flow-failure:hover {
+      color: var(--flow-failure-text);
+    }
+    :root .hover\:text-flow-side:hover {
+      color: var(--flow-side-text);
+    }
   }
 }
 @media (prefers-reduced-motion: reduce) {
