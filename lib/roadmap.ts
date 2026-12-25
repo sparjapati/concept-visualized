@@ -182,6 +182,7 @@ export const ROADMAP: RoadmapStage[] = [
     title: "Codes and keys",
     goal: "How devices prove who you are without sending a password.",
     steps: [
+      { slug: "mfa", why: "Which second factors stop which attacks." },
       { slug: "totp", why: "The second factor most apps use." },
       { slug: "passkeys", why: "Where login is heading." },
       { slug: "dev-random", why: "Every key starts as random bytes." },

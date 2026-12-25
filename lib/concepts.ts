@@ -719,6 +719,15 @@ export const CONCEPTS: Concept[] = [
   },
   // General pages: placeholder text until each page is built (not in PUBLISHED yet).
   {
+    slug: "mfa",
+    title: "2FA and MFA",
+    tagline: "Two factors only help when an attacker can’t steal both the same way: which methods stop which attacks, and why recovery is the back door.",
+    area: "Security",
+    track: "general",
+    tryIt: "Pick the factors a login asks for and an attack, from a leaked password to a phishing proxy, SIM swap, push fatigue, cookie theft or account recovery abuse, and step through whether the attacker gets in and which factor stopped them.",
+    related: ["totp", "passkeys", "authentication", "rate-limiters"],
+  },
+  {
     slug: "totp",
     title: "TOTP",
     tagline: "Six-digit codes that a phone and a server compute independently from a shared secret and the clock.",
@@ -839,6 +848,7 @@ export const PUBLISHED: Set<string> = new Set([
   "totp",
   "solid-principles",
   "progressive-web-apps",
+  "mfa",
   "data-cloning-reflinks",
   "dev-random",
   "sql-injection",
