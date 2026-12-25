@@ -11,6 +11,15 @@ describe.skipIf(!existsSync(OUT))("static build output", () => {
     expect(existsSync(path.join(OUT, "404.html"))).toBe(true);
   });
 
+  it("ships the web app manifest, service worker and icons, and links the manifest from the home page", () => {
+    for (const f of ["manifest.webmanifest", "sw.js", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "apple-icon.png"]) {
+      expect(existsSync(path.join(OUT, f)), f).toBe(true);
+    }
+    const manifest = JSON.parse(readFileSync(path.join(OUT, "manifest.webmanifest"), "utf8"));
+    expect(manifest.display).toBe("standalone");
+    expect(readFileSync(path.join(OUT, "index.html"), "utf8")).toMatch(/<link rel="manifest" href="\/manifest\.webmanifest"/);
+  });
+
   it("has a page for every published concept", () => {
     for (const slug of PUBLISHED) {
       expect(existsSync(path.join(OUT, "concepts", slug, "index.html")), slug).toBe(true);

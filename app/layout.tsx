@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { RegisterServiceWorker } from "@/components/register-service-worker";
 import { SiteHeader } from "@/components/site-header";
 import { ThemeProvider } from "@/components/theme-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -13,6 +14,15 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
   description: "Interactive, hands-on visualisations of system design, Java, Spring Boot and general computing concepts.",
+  appleWebApp: { title: "Concepts", capable: true, statusBarStyle: "default" },
+};
+
+/** Browser and installed-app chrome colour, matching the page background in each colour scheme. */
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+  ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -27,6 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <TooltipProvider>
             <SiteHeader />
             <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">{children}</main>
+            <RegisterServiceWorker />
           </TooltipProvider>
         </ThemeProvider>
       </body>
