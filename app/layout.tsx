@@ -37,8 +37,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="flex min-h-full flex-col">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <TooltipProvider>
+            <a
+              href="#main-content"
+              className="sr-only rounded-md bg-background px-3 py-2 text-sm font-medium shadow-md ring-1 ring-foreground/10 outline-none focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              Skip to content
+            </a>
             <SiteHeader />
-            <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">{children}</main>
+            <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 scroll-mt-4 px-4 py-8 outline-none">
+              {children}
+            </main>
             <RegisterServiceWorker />
             <BackToTop />
             <OfflineBanner />

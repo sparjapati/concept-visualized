@@ -21,17 +21,19 @@ export function Section({
   const Heading = level === 3 ? "h3" : "h2";
   return (
     <section id={id} aria-labelledby={headingId} className={cn("scroll-mt-20 space-y-4", className)}>
-      <Heading id={headingId} className="group text-2xl font-semibold tracking-tight text-balance">
-        <a href={`#${id}`} className="rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+      {/* The heading stays a plain heading for screen readers; the "#" beside it is its own small link to the section. */}
+      <div className="group flex items-baseline gap-2">
+        <Heading id={headingId} className="text-2xl font-semibold tracking-tight text-balance">
           {title}
-          <span
-            aria-hidden
-            className="ml-2 font-normal text-muted-foreground/0 transition-colors group-hover:text-muted-foreground group-focus-within:text-muted-foreground"
-          >
-            #
-          </span>
+        </Heading>
+        <a
+          href={`#${id}`}
+          aria-label={`Link to section: ${title}`}
+          className="rounded-sm px-1 text-xl text-muted-foreground opacity-0 transition-opacity outline-none group-hover:opacity-100 hover:text-foreground focus-visible:opacity-100 focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transition-none"
+        >
+          #
         </a>
-      </Heading>
+      </div>
       <div className="space-y-4 leading-7 text-foreground/90 [&_:not(pre)>code]:rounded [&_:not(pre)>code]:bg-muted [&_:not(pre)>code]:px-1.5 [&_:not(pre)>code]:py-0.5 [&_code]:font-mono [&_:not(pre)>code]:text-[0.875em]">
         {children}
       </div>
