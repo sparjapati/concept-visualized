@@ -20,8 +20,8 @@ import { Salting } from "@/components/sims/db-scaling/salting";
 import { ShardKeySim } from "@/components/sims/db-scaling/shard-key-sim";
 import { ReplicationProvider, ShardKeyProvider, ShowMeReplication, ShowMeShardKey } from "@/components/sims/db-scaling/store";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import type { ReplicationMode, ReplicationScenario, ShardKey } from "@/lib/sim/db-scaling";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   ASYNC,
   BOTTLENECKS,
@@ -76,12 +76,8 @@ import {
 } from "./content";
 
 const SLUG = "database-scaling";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 const twoColumn = "grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-12";

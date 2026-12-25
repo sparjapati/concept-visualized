@@ -19,8 +19,8 @@ import type { KafkaSettings } from "@/components/sims/kafka-delivery-guarantees/
 import { KafkaProvider, ShowMeKafka } from "@/components/sims/kafka-delivery-guarantees/store";
 import { FlowChain } from "@/components/viz/flow-chain";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import { TOTAL_RECORDS, type ScriptEvent } from "@/lib/sim/kafka-delivery-guarantees";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   ACKS_ROWS,
   AT_LEAST_ONCE_KOTLIN,
@@ -48,12 +48,8 @@ import {
 } from "./content";
 
 const SLUG = "kafka-delivery-guarantees";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 const ext = { target: "_blank", rel: "noreferrer", className: link } as const;

@@ -18,8 +18,8 @@ import { RaftSim } from "@/components/sims/raft-leader-election/raft-sim";
 import { RaftProvider, ShowMeRaft } from "@/components/sims/raft-leader-election/store";
 import { FlowChain } from "@/components/viz/flow-chain";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import type { ScenarioName } from "@/lib/sim/raft-leader-election";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   COMMITTEE_ANALOGY,
   DECIDE_OPTIONS,
@@ -37,12 +37,8 @@ import {
 } from "./content";
 
 const SLUG = "raft-leader-election";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 const ext = { target: "_blank", rel: "noreferrer", className: link } as const;

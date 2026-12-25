@@ -7,6 +7,7 @@ import { RegisterServiceWorker } from "@/components/register-service-worker";
 import { SiteHeader } from "@/components/site-header";
 import { ThemeProvider } from "@/components/theme-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { OG_IMAGE } from "@/lib/metadata";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -17,6 +18,9 @@ export const metadata: Metadata = {
   title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
   description: "Interactive, hands-on visualisations of system design, Java, Spring Boot and general computing concepts.",
   appleWebApp: { title: "Concepts", capable: true, statusBarStyle: "default" },
+  // Fallback preview for pages without their own (pageMetadata / conceptMetadata in lib/metadata.ts).
+  openGraph: { type: "website", siteName: SITE_NAME, images: [OG_IMAGE] },
+  twitter: { card: "summary_large_image", images: [OG_IMAGE.url] },
 };
 
 /** Browser and installed-app chrome colour, matching the page background in each colour scheme. */

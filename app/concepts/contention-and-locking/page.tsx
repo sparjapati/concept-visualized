@@ -19,7 +19,7 @@ import type { ContentionSettings } from "@/components/sims/contention-and-lockin
 import { ContentionProvider, ShowMeContention } from "@/components/sims/contention-and-locking/store";
 import { FlowChain } from "@/components/viz/flow-chain";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   ANATOMY_NOTE,
   ANOMALIES,
@@ -53,12 +53,8 @@ import {
 } from "./content";
 
 const SLUG = "contention-and-locking";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 const ext = { target: "_blank", rel: "noreferrer", className: link } as const;

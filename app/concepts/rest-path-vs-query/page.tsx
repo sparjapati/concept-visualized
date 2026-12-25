@@ -13,17 +13,13 @@ import { CacheKeys } from "@/components/sims/rest-params/cache-keys";
 import { ShowMeUrl, UrlProvider } from "@/components/sims/rest-params/store";
 import { UrlSim } from "@/components/sims/rest-params/url-sim";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import type { Intent, Style } from "@/lib/sim/rest-params";
+import { conceptMetadata } from "@/lib/metadata";
 import { DECIDE_OPTIONS, DECIDE_ROWS, KOTLIN_CODE, PATH_REQUEST, POSTAL_ANALOGY, QUERY_REQUEST, TAKEAWAYS } from "./content";
 
 const SLUG = "rest-path-vs-query";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 

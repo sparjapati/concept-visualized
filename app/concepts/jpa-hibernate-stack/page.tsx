@@ -13,8 +13,8 @@ import { PoolSim } from "@/components/sims/jpa-stack/pool-sim";
 import { StackSim } from "@/components/sims/jpa-stack/stack-sim";
 import { ShowMeStack, StackProvider } from "@/components/sims/jpa-stack/store";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import { PRESETS } from "@/lib/sim/jpa-stack";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   CACHE_NOTE,
   CHAIN,
@@ -32,12 +32,8 @@ import {
 } from "./content";
 
 const SLUG = "jpa-hibernate-stack";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 

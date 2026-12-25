@@ -15,8 +15,8 @@ import { ResolverGrid } from "@/components/sims/spring-request/resolver-grid";
 import { RequestSim } from "@/components/sims/spring-request/request-sim";
 import { RequestProvider, ShowMeRequest } from "@/components/sims/spring-request/store";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import type { AdviceMode, Fault } from "@/lib/sim/spring-request";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   AIRPORT_ANALOGY,
   BEANS,
@@ -33,12 +33,8 @@ import {
 } from "./content";
 
 const SLUG = "spring-request-lifecycle";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 

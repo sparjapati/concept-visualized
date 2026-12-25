@@ -13,7 +13,7 @@ import { DeleteSim } from "@/components/sims/derived-queries/delete-sim";
 import { ParserSim } from "@/components/sims/derived-queries/parser-sim";
 import { QueryProvider, ShowMeQuery } from "@/components/sims/derived-queries/store";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   DECIDE_OPTIONS,
   DECIDE_ROWS,
@@ -31,12 +31,8 @@ import {
 } from "./content";
 
 const SLUG = "derived-query-methods";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 

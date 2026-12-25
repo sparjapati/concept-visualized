@@ -14,17 +14,13 @@ import { MemorySim } from "@/components/sims/java-memory/memory-sim";
 import { OopsSim } from "@/components/sims/java-memory/oops-sim";
 import { MemoryProvider, OopsProvider, ShowMeMemory, ShowMeOops } from "@/components/sims/java-memory/store";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import type { Scenario } from "@/lib/sim/java-memory";
+import { conceptMetadata } from "@/lib/metadata";
 import { ANALOGY, COOPS_CHECK, HEADER_TABLE, LOCALS_CODE, OOPS_CODE, PER_THREAD, PITFALLS, SHARED, STRING_CODE, TAKEAWAYS } from "./content";
 
 const SLUG = "java-memory-management";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 

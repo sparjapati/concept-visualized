@@ -20,8 +20,8 @@ import { MapSim } from "@/components/sims/java-concurrent-collections/map-sim";
 import { SharedMapProvider, ShowMeMap } from "@/components/sims/java-concurrent-collections/store";
 import { FlowChain } from "@/components/viz/flow-chain";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import type { CountKind, IterKind } from "@/lib/sim/java-concurrent-collections";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   ADDER_CODE,
   ANALOGY,
@@ -43,12 +43,8 @@ import {
 } from "./content";
 
 const SLUG = "java-concurrent-collections";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 const ext = { target: "_blank", rel: "noreferrer", className: link } as const;

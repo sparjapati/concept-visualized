@@ -15,8 +15,8 @@ import { ContextMatrix } from "@/components/sims/spring-execution/context-matrix
 import { ExecutionSim } from "@/components/sims/spring-execution/execution-sim";
 import { ExecProvider, ShowMeExec } from "@/components/sims/spring-execution/store";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import { DEFAULT_INPUTS, type Inputs } from "@/lib/sim/spring-execution";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   ANALOGY,
   ASYNC_CODE,
@@ -39,12 +39,8 @@ import {
 } from "./content";
 
 const SLUG = "spring-execution-contexts";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 

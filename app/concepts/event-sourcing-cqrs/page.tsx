@@ -18,7 +18,7 @@ import type { Demo } from "@/components/sims/event-sourcing-cqrs/state";
 import { EventSourcingProvider, ShowMeEventSourcing } from "@/components/sims/event-sourcing-cqrs/store";
 import { FlowChain } from "@/components/viz/flow-chain";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   APPEND_KOTLIN,
   APPEND_SQL,
@@ -51,12 +51,8 @@ import {
 } from "./content";
 
 const SLUG = "event-sourcing-cqrs";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 const ext = { target: "_blank", rel: "noreferrer", className: link } as const;

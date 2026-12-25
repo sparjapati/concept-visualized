@@ -19,7 +19,7 @@ import { CounterSim } from "@/components/sims/java-atomics/counter-sim";
 import { AtomicsProvider, ShowMeAtomics } from "@/components/sims/java-atomics/store";
 import { FlowChain } from "@/components/viz/flow-chain";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   ABA_CODE,
   ACCESS_MODES,
@@ -42,12 +42,8 @@ import {
 } from "./content";
 
 const SLUG = "java-atomics";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 const ext = { target: "_blank", rel: "noreferrer", className: link } as const;

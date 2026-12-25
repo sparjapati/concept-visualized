@@ -18,8 +18,8 @@ import { ForkJoinSimView } from "@/components/sims/java-fork-join/fork-join-sim"
 import { SplitTree } from "@/components/sims/java-fork-join/split-tree";
 import { ForkJoinProvider, ShowMeForkJoin } from "@/components/sims/java-fork-join/store";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import type { PresetKey } from "@/lib/sim/java-fork-join";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   API_TERMS,
   BLOCKER_CODE,
@@ -37,12 +37,8 @@ import {
 } from "./content";
 
 const SLUG = "java-fork-join";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 const ext = { target: "_blank", rel: "noreferrer", className: link } as const;

@@ -1,7 +1,14 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, MousePointerClick } from "lucide-react";
 import { Legend } from "@/components/viz/legend";
 import { CONCEPTS, PUBLISHED, TRACKS, type Concept, type ConceptArea } from "@/lib/concepts";
+import { pageMetadata } from "@/lib/metadata";
+
+export const metadata: Metadata = pageMetadata({
+  description: "Interactive, hands-on visualisations of system design, Java, Spring Boot and general computing concepts.",
+  path: "/",
+});
 
 const COLOUR_KEY = [
   { label: "success", colour: "var(--flow-success)" },

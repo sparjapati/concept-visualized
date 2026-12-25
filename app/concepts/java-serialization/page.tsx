@@ -15,8 +15,8 @@ import { RewriteSim } from "@/components/sims/serialization/rewrite-sim";
 import { RoundTripSim } from "@/components/sims/serialization/roundtrip-sim";
 import { RoundTripProvider, ShowMeRoundTrip } from "@/components/sims/serialization/store";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import type { RoundTripConfig } from "@/lib/sim/serialization";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   ADDRESS_REASONS,
   COLLECTIONS_AFTER,
@@ -78,12 +78,8 @@ import {
 } from "./content";
 
 const SLUG = "java-serialization";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 function Show({ patch, children }: { patch: Partial<RoundTripConfig>; children: React.ReactNode }) {
   return <ShowMeRoundTrip action={{ type: "set", patch }}>{children}</ShowMeRoundTrip>;

@@ -14,8 +14,8 @@ import { PathSim } from "@/components/sims/proxies/path-sim";
 import { PathProvider, ShowMePath } from "@/components/sims/proxies/store";
 import { XffWidget } from "@/components/sims/proxies/xff-widget";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import type { Path } from "@/lib/sim/proxies";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   CONNECT_FLOW,
   EDGE_INTERACTIONS,
@@ -38,12 +38,8 @@ import {
 } from "./content";
 
 const SLUG = "forward-reverse-proxy-vpn";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 

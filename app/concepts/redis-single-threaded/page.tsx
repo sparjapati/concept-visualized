@@ -14,17 +14,13 @@ import { RaceSim } from "@/components/sims/redis-single-threaded/race-sim";
 import { SlowCommand } from "@/components/sims/redis-single-threaded/slow-command";
 import { RedisRaceProvider, ShowMeRedisRace } from "@/components/sims/redis-single-threaded/store";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import type { Race } from "@/lib/sim/redis-single-threaded";
+import { conceptMetadata } from "@/lib/metadata";
 import { CASHIER_ANALOGY, DECIDE_OPTIONS, DECIDE_ROWS, GET_SET_CODE, INCR_CODE, MULTI_CODE, TAKEAWAYS, USE_CASES } from "./content";
 
 const SLUG = "redis-single-threaded";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 

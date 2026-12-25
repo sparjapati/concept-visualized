@@ -21,7 +21,7 @@ import { LoadBalancerProvider, ShowMeButton } from "@/components/sims/load-balan
 import { TwoChoices } from "@/components/sims/load-balancing/two-choices";
 import { ZoneRouting } from "@/components/sims/load-balancing/zone-routing";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   DECIDE_OPTIONS,
   DECIDE_ROWS,
@@ -41,12 +41,8 @@ import {
 } from "./content";
 
 const SLUG = "load-balancing";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 

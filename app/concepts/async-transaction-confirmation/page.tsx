@@ -14,17 +14,13 @@ import { ConfirmSim } from "@/components/sims/async-confirmation/confirm-sim";
 import { ReconnectRace } from "@/components/sims/async-confirmation/reconnect-race";
 import { ConfirmProvider, ShowMeConfirm } from "@/components/sims/async-confirmation/store";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import type { Channel, Situation } from "@/lib/sim/async-confirmation";
+import { conceptMetadata } from "@/lib/metadata";
 import { DECIDE_OPTIONS, DECIDE_ROWS, RACE_TABLE, RESTAURANT_ANALOGY, SUBMIT_REQUEST, SUBMIT_RESPONSE, TAKEAWAYS } from "./content";
 
 const SLUG = "async-transaction-confirmation";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 

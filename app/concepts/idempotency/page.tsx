@@ -18,8 +18,8 @@ import { IdemProvider, ShowMeIdem } from "@/components/sims/idempotency/store";
 import { FlowChain } from "@/components/viz/flow-chain";
 import { StickySim } from "@/components/viz/sticky-sim";
 import { ATOMIC_INSERT_ROWS, CHECK_THEN_INSERT_ROWS } from "@/app/concepts/distributed-transactions/content";
-import { getConcept } from "@/lib/concepts";
 import type { ClientScenario, ServerMode } from "@/lib/sim/idempotency";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   ATOMIC_SQL,
   CONSUME_SQL,
@@ -37,12 +37,8 @@ import {
 } from "./content";
 
 const SLUG = "idempotency";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 

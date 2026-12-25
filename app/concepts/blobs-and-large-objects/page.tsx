@@ -14,8 +14,8 @@ import { PlacementSim } from "@/components/sims/blob-storage/placement-sim";
 import { BlobProvider, ShowMeBlob } from "@/components/sims/blob-storage/store";
 import { UploadFlow } from "@/components/sims/blob-storage/upload-flow";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import type { Op, Place } from "@/lib/sim/blob-storage";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   DECIDE_OPTIONS,
   DECIDE_ROWS,
@@ -30,12 +30,8 @@ import {
 } from "./content";
 
 const SLUG = "blobs-and-large-objects";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 

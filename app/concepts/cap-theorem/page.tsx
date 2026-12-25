@@ -22,7 +22,8 @@ import { CapProvider, ShowMeButton } from "@/components/sims/cap/store";
 import { TimeoutDial } from "@/components/sims/cap/timeout-dial";
 import { FlowChain } from "@/components/viz/flow-chain";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept, PUBLISHED } from "@/lib/concepts";
+import { PUBLISHED } from "@/lib/concepts";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   AP,
   BANK_BRANCHES,
@@ -56,12 +57,8 @@ import {
 } from "./content";
 
 const SLUG = "cap-theorem";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 export default function CapTheoremPage() {
   const sagaPublished = PUBLISHED.has("saga-pattern");

@@ -18,8 +18,8 @@ import { NeighbourShapes } from "@/components/sims/proximity-search/neighbour-sh
 import { ProximitySim } from "@/components/sims/proximity-search/proximity-sim";
 import { ProximityProvider, ShowMeProximity } from "@/components/sims/proximity-search/store";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import type { PRESETS, SearchConfig } from "@/lib/sim/proximity-search";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   CELL_SIZE_ROWS,
   CHAIN_ROWS,
@@ -43,12 +43,8 @@ import {
 } from "./content";
 
 const SLUG = "proximity-search";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 const ext = { target: "_blank", rel: "noreferrer", className: link } as const;

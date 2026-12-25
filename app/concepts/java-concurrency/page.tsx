@@ -17,8 +17,8 @@ import { DeadlockSim } from "@/components/sims/java-concurrency/deadlock-sim";
 import { PoolSim } from "@/components/sims/java-concurrency/pool-sim";
 import { CounterProvider, LocksProvider, PoolProvider, ShowMeCounter, ShowMeLocks, ShowMePool } from "@/components/sims/java-concurrency/store";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import type { LockOrder, Mode, ThreadId } from "@/lib/sim/java-concurrency";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   ATOMIC_CODE,
   COLLECTIONS,
@@ -49,12 +49,8 @@ import {
 } from "./content";
 
 const SLUG = "java-concurrency";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 const BAD: ThreadId[] = [0, 1, 0, 1, 0, 1];

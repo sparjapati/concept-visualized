@@ -16,7 +16,7 @@ import { ModNComparison } from "@/components/sims/hash-ring/mod-n-comparison";
 import { ReplicaWalk } from "@/components/sims/hash-ring/replica-walk";
 import { HashRingProvider, ShowMeButton } from "@/components/sims/hash-ring/store";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   REQUIREMENT_OPTIONS,
   REQUIREMENTS,
@@ -38,12 +38,8 @@ import {
 } from "./content";
 
 const SLUG = "consistent-hashing";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const FOUR = ["N1", "N2", "N3", "N4"];
 

@@ -14,16 +14,12 @@ import { MaskSim } from "@/components/sims/qr/mask-sim";
 import { QrSim } from "@/components/sims/qr/qr-sim";
 import { QrProvider, ShowMeQr, type QrAction } from "@/components/sims/qr/store";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
+import { conceptMetadata } from "@/lib/metadata";
 import { ANATOMY, LEVEL_OPTIONS, LEVEL_ROWS, LEVEL_TABLE, MASK_CODE, MORSE_ANALOGY, RS_CODE, TAKEAWAYS, WHOLE_ANALOGY } from "./content";
 
 const SLUG = "qr-codes";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 

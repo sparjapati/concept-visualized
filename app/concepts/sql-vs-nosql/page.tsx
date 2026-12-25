@@ -14,8 +14,8 @@ import { EmbedOrReference } from "@/components/sims/sql-vs-nosql/embed-or-refere
 import { ShapesSim } from "@/components/sims/sql-vs-nosql/shapes-sim";
 import { ShapesProvider, ShowMeShapes } from "@/components/sims/sql-vs-nosql/store";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import type { Model, Op } from "@/lib/sim/sql-vs-nosql";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   DECIDE_OPTIONS,
   DECIDE_ROWS,
@@ -29,12 +29,8 @@ import {
 } from "./content";
 
 const SLUG = "sql-vs-nosql";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 

@@ -18,8 +18,8 @@ import { CdnSim } from "@/components/sims/cdn/cdn-sim";
 import { CdnProvider, ShowMeCdn } from "@/components/sims/cdn/store";
 import { FlowChain } from "@/components/viz/flow-chain";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import type { CdnConfig } from "@/lib/sim/cdn";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   CACHE_KEY_ROWS,
   CDN_CONS,
@@ -50,12 +50,8 @@ import {
 } from "./content";
 
 const SLUG = "cdn";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 const ext = { target: "_blank", rel: "noreferrer", className: link } as const;

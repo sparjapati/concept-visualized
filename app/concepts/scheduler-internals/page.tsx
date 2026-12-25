@@ -12,17 +12,13 @@ import { ShowMeTimers, TimersProvider } from "@/components/sims/scheduler/store"
 import { TimersSim } from "@/components/sims/scheduler/timers-sim";
 import { WheelStepper } from "@/components/sims/scheduler/wheel-stepper";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import type { Strategy } from "@/lib/sim/scheduler";
+import { conceptMetadata } from "@/lib/metadata";
 import { ALARM_ANALOGY, DECIDE_OPTIONS, DECIDE_ROWS, LOOP_CODE, SCHEDULED_CODE, TAKEAWAYS, WHEEL_ANALOGY } from "./content";
 
 const SLUG = "scheduler-internals";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 

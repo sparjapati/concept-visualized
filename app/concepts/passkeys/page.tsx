@@ -12,17 +12,13 @@ import { Takeaways } from "@/components/concept/takeaways";
 import { PasskeySim } from "@/components/sims/passkeys/passkey-sim";
 import { PasskeyProvider, ShowMePasskey } from "@/components/sims/passkeys/store";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import type { Attack, Ceremony } from "@/lib/sim/passkeys";
+import { conceptMetadata } from "@/lib/metadata";
 import { CHECKS, KEYCHAIN_ANALOGY, SYNC_OPTIONS, SYNC_ROWS, TAKEAWAYS, VERIFY_CODE } from "./content";
 
 const SLUG = "passkeys";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 

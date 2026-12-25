@@ -20,7 +20,7 @@ import type { IndexDemo } from "@/components/sims/database-indexing/state";
 import { IndexProvider, ShowMeIndex } from "@/components/sims/database-indexing/store";
 import { FlowChain } from "@/components/viz/flow-chain";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   AMPLIFICATION,
   BTREE_TERMS,
@@ -50,12 +50,8 @@ import {
 } from "./content";
 
 const SLUG = "database-indexing";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 const ext = { target: "_blank", rel: "noreferrer", className: link } as const;

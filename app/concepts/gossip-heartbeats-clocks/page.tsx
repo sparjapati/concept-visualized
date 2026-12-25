@@ -17,7 +17,7 @@ import { GossipSim } from "@/components/sims/gossip-heartbeats-clocks/gossip-sim
 import { GossipClocksProvider, ShowMeGossip } from "@/components/sims/gossip-heartbeats-clocks/store";
 import { FlowChain } from "@/components/viz/flow-chain";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   AKKA_CONF,
   CHAIN_ROWS,
@@ -43,12 +43,8 @@ import {
 } from "./content";
 
 const SLUG = "gossip-heartbeats-clocks";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 const ext = { target: "_blank", rel: "noreferrer", className: link } as const;

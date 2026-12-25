@@ -18,8 +18,8 @@ import { SagaProvider, ShowMeButton } from "@/components/sims/saga/store";
 import { TimeoutAmbiguity } from "@/components/sims/saga/timeout-ambiguity";
 import { FlowChain } from "@/components/viz/flow-chain";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import { TRANSIENT_FAILURES } from "@/lib/sim/saga";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   CHOREOGRAPHY,
   CHOREOGRAPHY_CODE,
@@ -51,12 +51,8 @@ import {
 } from "./content";
 
 const SLUG = "saga-pattern";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 /** Forward step, what a rollback would mean, and what the compensation really is. */
 function RollbackTable() {

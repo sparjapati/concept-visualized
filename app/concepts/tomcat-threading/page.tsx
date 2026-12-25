@@ -16,7 +16,7 @@ import { LoadSim } from "@/components/sims/tomcat-threading/load-sim";
 import { NioWalk } from "@/components/sims/tomcat-threading/nio-walk";
 import { LoadProvider, ShowMeLoad, type LoadAction } from "@/components/sims/tomcat-threading/store";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   CALL_CENTRE,
   CONFIG_CODE,
@@ -46,12 +46,8 @@ import {
 } from "./content";
 
 const SLUG = "tomcat-threading";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 

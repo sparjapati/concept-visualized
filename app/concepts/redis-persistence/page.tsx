@@ -13,17 +13,13 @@ import { CowMemory } from "@/components/sims/redis-persistence/cow-memory";
 import { CrashSim } from "@/components/sims/redis-persistence/crash-sim";
 import { RedisCrashProvider, ShowMeRedisCrash } from "@/components/sims/redis-persistence/store";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import type { Mode } from "@/lib/sim/redis-persistence";
+import { conceptMetadata } from "@/lib/metadata";
 import { DECIDE_OPTIONS, DECIDE_ROWS, EXAMPLE, TAKEAWAYS, WHICH, WHITEBOARD_ANALOGY } from "./content";
 
 const SLUG = "redis-persistence";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 

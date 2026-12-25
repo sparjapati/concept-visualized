@@ -13,8 +13,8 @@ import { Takeaways } from "@/components/concept/takeaways";
 import { PageLoadProvider, ShowMePageLoad } from "@/components/sims/http-versions/store";
 import { WaterfallSim } from "@/components/sims/http-versions/waterfall-sim";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import type { Protocol } from "@/lib/sim/http-versions";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   DECIDE_OPTIONS,
   DECIDE_ROWS,
@@ -29,12 +29,8 @@ import {
 } from "./content";
 
 const SLUG = "http-versions";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 

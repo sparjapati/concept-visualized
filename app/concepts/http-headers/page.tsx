@@ -14,8 +14,8 @@ import { CacheControlWidget } from "@/components/sims/http-headers/cache-control
 import { HeadersSim } from "@/components/sims/http-headers/headers-sim";
 import { HeadersProvider, ShowMeHeaders } from "@/components/sims/http-headers/store";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import type { Scenario } from "@/lib/sim/http-headers";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   AUTH,
   AUTH_ROWS,
@@ -54,12 +54,8 @@ import {
 } from "./content";
 
 const SLUG = "http-headers";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 

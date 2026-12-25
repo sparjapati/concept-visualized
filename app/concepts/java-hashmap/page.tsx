@@ -13,17 +13,13 @@ import { PresizeSim } from "@/components/sims/hashmap/presize-sim";
 import { ShowMeHashMap, HashMapProvider } from "@/components/sims/hashmap/store";
 import { SplitSim } from "@/components/sims/hashmap/split-sim";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import { sameHashKeys } from "@/lib/sim/hashmap";
+import { conceptMetadata } from "@/lib/metadata";
 import { CONTRACT_CODE, DECIDE_OPTIONS, DECIDE_ROWS, HASHMAP_ANALOGY, SIZE_CODE, SPLIT_CODE, SPREAD_CODE, TAKEAWAYS } from "./content";
 
 const SLUG = "java-hashmap";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 

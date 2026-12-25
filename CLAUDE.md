@@ -48,6 +48,7 @@ Before building a new visual or page section, reuse what exists; extract a new s
 - `components/settings-menu.tsx`: the header gear menu (beside the theme toggle) holding site settings, built on `DropdownMenuSwitchItem` from `components/ui/dropdown-menu.tsx`.
 - **Every auto-running sim must register with `useStopOnLeave` so leaving the tab/app stops it.** That covers anything with a play, stream or timed animation state (`useStepPlayer` already registers itself). Pass `running`, a `stop` that flips the sim's own state so its controls visibly show it stopped (Play button showing, stream switch off), a `resume` that restarts what was running (only called when the reader turned the setting on), and `settle` for a one-shot transition with no Play control (jump to its end state). Scrolling a sim off-screen is not leaving: `useSimClock` just pauses its frames.
 - Keep a page's text and data in a colocated `content.tsx`, and its layout in `page.tsx`.
+- A page's metadata comes from `lib/metadata.ts`: `export const metadata: Metadata = conceptMetadata(SLUG)` on a concept page (title, tagline as description, canonical URL, Open Graph and Twitter tags with the shared `public/og.png`, which `scripts/render-og.mjs` renders), `pageMetadata(...)` on other pages.
 
 ## Layout and code rules
 

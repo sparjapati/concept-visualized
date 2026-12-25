@@ -16,8 +16,8 @@ import { SearchSim } from "@/components/sims/search-inverted-index/search-sim";
 import { SearchProvider, ShowMeSearch } from "@/components/sims/search-inverted-index/store";
 import { FlowChain } from "@/components/viz/flow-chain";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import type { SearchConfig } from "@/lib/sim/search-inverted-index";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   ALIAS_REINDEX,
   ANALYSIS_STEPS,
@@ -58,12 +58,8 @@ import {
 } from "./content";
 
 const SLUG = "search-inverted-index";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 const ext = { target: "_blank", rel: "noreferrer", className: link } as const;

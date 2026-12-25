@@ -16,8 +16,8 @@ import { GroupCommit } from "@/components/sims/write-ahead-log/group-commit";
 import { ShowMeWal, WalProvider } from "@/components/sims/write-ahead-log/store";
 import { WalSim } from "@/components/sims/write-ahead-log/wal-sim";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import type { WalRun } from "@/lib/sim/write-ahead-log";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   AOF_MAPPING,
   AOF_ORDER,
@@ -44,12 +44,8 @@ import {
 } from "./content";
 
 const SLUG = "write-ahead-log";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 

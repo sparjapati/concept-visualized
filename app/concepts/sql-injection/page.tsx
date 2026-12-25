@@ -13,7 +13,7 @@ import { GapsSim } from "@/components/sims/sql-injection/gaps-sim";
 import { LoginSim } from "@/components/sims/sql-injection/login-sim";
 import { GapProvider, LoginProvider, ShowMeGap, ShowMeLogin, type GapState, type LoginState } from "@/components/sims/sql-injection/store";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   BATCH_CODE,
   BENEFITS,
@@ -45,12 +45,8 @@ import {
 } from "./content";
 
 const SLUG = "sql-injection";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 function ShowLogin({ patch, children }: { patch: Partial<LoginState>; children: React.ReactNode }) {
   return <ShowMeLogin action={{ type: "set", patch }}>{children}</ShowMeLogin>;

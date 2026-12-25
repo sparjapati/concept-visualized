@@ -18,8 +18,8 @@ import { MarkWord } from "@/components/sims/java-synchronized/mark-word";
 import { MonitorSim } from "@/components/sims/java-synchronized/monitor-sim";
 import { ShowMeSynchronized, SynchronizedProvider } from "@/components/sims/java-synchronized/store";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import type { ScenarioId } from "@/lib/sim/java-synchronized";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   BIASED_CONS,
   BIASED_PROS,
@@ -43,12 +43,8 @@ import {
 } from "./content";
 
 const SLUG = "java-synchronized";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 const ext = { target: "_blank", rel: "noreferrer", className: link } as const;

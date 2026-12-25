@@ -19,8 +19,8 @@ import { QuorumProvider, ShowMeQuorum } from "@/components/sims/consistency-and-
 import type { Want } from "@/components/sims/consistency-and-quorums/state";
 import { FlowChain } from "@/components/viz/flow-chain";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import { MAX_N, type Fault, type QuorumConfig } from "@/lib/sim/consistency-and-quorums";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   ANOMALY_OPTIONS,
   ANOMALY_ROWS,
@@ -50,12 +50,8 @@ import {
 } from "./content";
 
 const SLUG = "consistency-and-quorums";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 const ext = { target: "_blank", rel: "noreferrer", className: link } as const;

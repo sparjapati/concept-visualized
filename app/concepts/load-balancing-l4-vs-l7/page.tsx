@@ -17,8 +17,8 @@ import { L47Provider, ShowMeL47 } from "@/components/sims/l4-vs-l7/store";
 import { WhatItReads } from "@/components/sims/l4-vs-l7/what-it-reads";
 import { FlowChain } from "@/components/viz/flow-chain";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import type { Layer, Scenario } from "@/lib/sim/l4-vs-l7";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   ALGORITHM_ROWS,
   DECIDE_OPTIONS,
@@ -32,12 +32,8 @@ import {
 } from "./content";
 
 const SLUG = "load-balancing-l4-vs-l7";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 

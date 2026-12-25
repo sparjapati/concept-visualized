@@ -12,16 +12,12 @@ import { RelaySim } from "@/components/sims/totp/relay-sim";
 import { ClockProvider, ShowMeClock } from "@/components/sims/totp/store";
 import { TotpSim } from "@/components/sims/totp/totp-sim";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
+import { conceptMetadata } from "@/lib/metadata";
 import { DIAL_ANALOGY, ENROLMENT_URI, HOTP_CODE, SECOND_FACTOR_OPTIONS, SECOND_FACTOR_ROWS, TAKEAWAYS, VERIFY_CODE } from "./content";
 
 const SLUG = "totp";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 

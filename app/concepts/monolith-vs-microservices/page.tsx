@@ -13,17 +13,13 @@ import { AvailabilityChain } from "@/components/sims/monolith/availability-chain
 import { CheckoutSim } from "@/components/sims/monolith/checkout-sim";
 import { CheckoutProvider, ShowMeCheckout } from "@/components/sims/monolith/store";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import type { Arch, Situation } from "@/lib/sim/monolith-vs-microservices";
+import { conceptMetadata } from "@/lib/metadata";
 import { BOUNDARY_COSTS, DECIDE_OPTIONS, DECIDE_ROWS, KITCHEN_ANALOGY, OFFICE_ANALOGY, TAKEAWAYS } from "./content";
 
 const SLUG = "monolith-vs-microservices";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 

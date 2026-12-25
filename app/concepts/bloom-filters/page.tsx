@@ -20,7 +20,7 @@ import { CountingDiagram } from "@/components/sims/bloom-filters/counting-diagra
 import type { BloomDemo } from "@/components/sims/bloom-filters/state";
 import { BloomProvider, ShowMeBloom } from "@/components/sims/bloom-filters/store";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   BLOOM_ANALOGY,
   CQL_CODE,
@@ -41,12 +41,8 @@ import {
 } from "./content";
 
 const SLUG = "bloom-filters";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 const ext = { target: "_blank", rel: "noreferrer", className: link } as const;

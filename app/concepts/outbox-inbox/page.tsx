@@ -16,8 +16,8 @@ import { DualWriteProvider, ShowMeDualWrite } from "@/components/sims/dual-write
 import { OutboxInboxSim } from "@/components/sims/outbox-inbox/outbox-inbox-sim";
 import { OutboxProvider, ShowMeOutbox } from "@/components/sims/outbox-inbox/store";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import type { Run } from "@/lib/sim/dual-write";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   CDC,
   CLAIM_VARIANTS,
@@ -47,12 +47,8 @@ import {
 } from "./content";
 
 const SLUG = "outbox-inbox";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 

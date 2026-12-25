@@ -15,17 +15,13 @@ import { DepletionSim } from "@/components/sims/dev-random/depletion-sim";
 import { PrngSim } from "@/components/sims/dev-random/prng-sim";
 import { DevRandomProvider, ShowMeBoot } from "@/components/sims/dev-random/store";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import type { BootState } from "@/components/sims/dev-random/store";
+import { conceptMetadata } from "@/lib/metadata";
 import { APIS, BAKERY_ANALOGY, BELIEFS, INSPECT_CODE, JVM_APIS, MISTAKES, OPTIONS, ROWS, SOURCES, TAKEAWAYS, TOKEN_CODE } from "./content";
 
 const SLUG = "dev-random";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 

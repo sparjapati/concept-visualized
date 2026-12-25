@@ -18,8 +18,8 @@ import { ScopeSteps } from "@/components/sims/java-virtual-threads/scope-steps";
 import { ShowMeVt, VtProvider } from "@/components/sims/java-virtual-threads/store";
 import { VtSimView } from "@/components/sims/java-virtual-threads/vt-sim";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import type { VtPresetKey } from "@/lib/sim/java-virtual-threads";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   CF_CODE,
   COROUTINE_CODE,
@@ -45,12 +45,8 @@ import {
 } from "./content";
 
 const SLUG = "java-virtual-threads";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 const ext = { target: "_blank", rel: "noreferrer", className: link } as const;

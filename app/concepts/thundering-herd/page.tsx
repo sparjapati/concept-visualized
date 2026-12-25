@@ -17,8 +17,8 @@ import { RetryStorm } from "@/components/sims/thundering-herd/retry-storm";
 import { SpikeVsPlateau } from "@/components/sims/thundering-herd/spike-vs-plateau";
 import { HerdProvider, ShowMeHerd } from "@/components/sims/thundering-herd/store";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import type { ColdFix, ColdScenario, Mitigation } from "@/lib/sim/thundering-herd";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   BOTH_FIXES,
   COLD_DECIDE_ROWS,
@@ -40,12 +40,8 @@ import {
 } from "./content";
 
 const SLUG = "thundering-herd";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 

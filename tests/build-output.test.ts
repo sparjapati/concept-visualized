@@ -1,7 +1,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { PUBLISHED } from "@/lib/concepts";
+import { PUBLISHED, getConcept } from "@/lib/concepts";
+import { SITE_URL } from "@/lib/site";
 
 const OUT = path.resolve(__dirname, "../out");
 
@@ -18,6 +19,27 @@ describe.skipIf(!existsSync(OUT))("static build output", () => {
     const manifest = JSON.parse(readFileSync(path.join(OUT, "manifest.webmanifest"), "utf8"));
     expect(manifest.display).toBe("standalone");
     expect(readFileSync(path.join(OUT, "index.html"), "utf8")).toMatch(/<link rel="manifest" href="\/manifest\.webmanifest"/);
+  });
+
+  it("ships a sitemap listing every published concept, and a robots.txt pointing at it", () => {
+    const sitemap = readFileSync(path.join(OUT, "sitemap.xml"), "utf8");
+    expect(sitemap).toContain(`<loc>${SITE_URL}/roadmap/</loc>`);
+    for (const slug of PUBLISHED) expect(sitemap, slug).toContain(`<loc>${SITE_URL}/concepts/${slug}/</loc>`);
+    expect(readFileSync(path.join(OUT, "robots.txt"), "utf8")).toContain(`Sitemap: ${SITE_URL}/sitemap.xml`);
+  });
+
+  it("gives concept pages a canonical URL and link-preview tags, with an image that exists", () => {
+    const slug = [...PUBLISHED][0];
+    const html = readFileSync(path.join(OUT, "concepts", slug, "index.html"), "utf8");
+    expect(html).toContain(`<link rel="canonical" href="${SITE_URL}/concepts/${slug}/"/>`);
+    const title = getConcept(slug).title.replace(/&/g, "&amp;");
+    expect(html).toContain(`<meta property="og:title" content="${title}"/>`);
+    expect(html).toContain(`<meta property="og:url" content="${SITE_URL}/concepts/${slug}/"/>`);
+    expect(html).toContain(`<meta property="og:image" content="${SITE_URL}/og.png"/>`);
+    expect(html).toContain('<meta name="twitter:card" content="summary_large_image"/>');
+    expect(existsSync(path.join(OUT, "og.png"))).toBe(true);
+    const home = readFileSync(path.join(OUT, "index.html"), "utf8");
+    expect(home).toContain(`<link rel="canonical" href="${SITE_URL}/"/>`);
   });
 
   it("has a page for every published concept", () => {

@@ -15,17 +15,13 @@ import { DEFLATE_PRESETS } from "@/components/sims/zip/presets";
 import { DeflateProvider, ShowMeDeflate, ShowMeZip, ZipProvider, type ZipAction } from "@/components/sims/zip/store";
 import { ZipSim } from "@/components/sims/zip/zip-sim";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import { describe, sampleVariant } from "@/lib/sim/zip";
+import { conceptMetadata } from "@/lib/metadata";
 import { BOX_ANALOGY, HUFFMAN_ANALOGY, LOCATE_CODE, LZ77_ANALOGY, METHODS, STRUCTURE, TAKEAWAYS, ZIP_OPTIONS, ZIP_ROWS } from "./content";
 
 const SLUG = "zip-file-format";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 

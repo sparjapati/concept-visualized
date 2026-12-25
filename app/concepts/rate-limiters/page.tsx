@@ -23,7 +23,7 @@ import { BURST_SIZE, LIMIT, REFILL_PER_SEC, WINDOW_MS } from "@/components/sims/
 import { RateLimiterProvider, ShowMeButton } from "@/components/sims/rate-limiters/store";
 import { FlowChain } from "@/components/viz/flow-chain";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   ADVANTAGES,
   ALGORITHMS,
@@ -61,12 +61,8 @@ import {
 } from "./content";
 
 const SLUG = "rate-limiters";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const WINDOW_S = WINDOW_MS / 1000;
 

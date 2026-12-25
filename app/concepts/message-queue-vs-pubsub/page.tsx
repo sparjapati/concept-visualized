@@ -14,8 +14,8 @@ import { BurstAbsorber } from "@/components/sims/message-queue/burst-absorber";
 import { DeliverySim } from "@/components/sims/message-queue/delivery-sim";
 import { DeliveryProvider, ShowMeDelivery } from "@/components/sims/message-queue/store";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import type { Mode } from "@/lib/sim/message-queue-vs-pubsub";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   DECIDE_OPTIONS,
   DECIDE_ROWS,
@@ -31,12 +31,8 @@ import {
 } from "./content";
 
 const SLUG = "message-queue-vs-pubsub";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 

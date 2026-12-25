@@ -18,8 +18,8 @@ import { DeadlockSim } from "@/components/sims/java-deadlock/deadlock-sim";
 import { LivenessTimelines } from "@/components/sims/java-deadlock/liveness-timelines";
 import { DeadlockProvider, ShowMeDeadlock } from "@/components/sims/java-deadlock/store";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import type { Mode, Setup } from "@/lib/sim/java-deadlock";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   ALIEN_CODE,
   COMPARE,
@@ -42,12 +42,8 @@ import {
 } from "./content";
 
 const SLUG = "java-deadlock";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 const ext = { target: "_blank", rel: "noreferrer", className: link } as const;

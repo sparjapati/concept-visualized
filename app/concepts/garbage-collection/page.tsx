@@ -16,7 +16,7 @@ import { GenerationalSim } from "@/components/sims/garbage-collection/generation
 import { ReclaimSim } from "@/components/sims/garbage-collection/reclaim-sim";
 import { ReclaimProvider, ShowMeReclaim } from "@/components/sims/garbage-collection/store";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   BUILDING_ANALOGY,
   CACHE_CODE,
@@ -39,12 +39,8 @@ import {
 } from "./content";
 
 const SLUG = "garbage-collection";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 

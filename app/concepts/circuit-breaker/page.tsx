@@ -19,7 +19,7 @@ import type { BreakerDemo } from "@/components/sims/circuit-breaker/state";
 import { WindowCalculator } from "@/components/sims/circuit-breaker/window-calculator";
 import { FlowChain } from "@/components/viz/flow-chain";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   BREAKER_ANALOGY,
   DECIDE_OPTIONS,
@@ -46,12 +46,8 @@ import {
 } from "./content";
 
 const SLUG = "circuit-breaker";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 const ext = { target: "_blank", rel: "noreferrer", className: link } as const;

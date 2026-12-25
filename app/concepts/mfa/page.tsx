@@ -16,8 +16,8 @@ import { TermList } from "@/components/concept/term-list";
 import { MfaSim } from "@/components/sims/mfa/mfa-sim";
 import { MfaProvider, ShowMeMfa } from "@/components/sims/mfa/store";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import type { Attack, Method, RecoveryPath } from "@/lib/sim/mfa";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   AAL_ROWS,
   ATM_ANALOGY,
@@ -35,12 +35,8 @@ import {
 } from "./content";
 
 const SLUG = "mfa";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 

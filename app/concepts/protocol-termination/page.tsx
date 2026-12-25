@@ -14,8 +14,8 @@ import { ForwardedHeaders } from "@/components/sims/protocol-termination/forward
 import { ShowMeTermination, TerminationProvider } from "@/components/sims/protocol-termination/store";
 import { TerminationSim } from "@/components/sims/protocol-termination/termination-sim";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import type { Backend, Edge } from "@/lib/sim/protocol-termination";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   DECIDE_OPTIONS,
   DECIDE_ROWS,
@@ -30,12 +30,8 @@ import {
 } from "./content";
 
 const SLUG = "protocol-termination";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 

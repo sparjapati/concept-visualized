@@ -17,8 +17,8 @@ import { InvalidationTimeline } from "@/components/sims/caching/invalidation-tim
 import { CachingProvider, ShowMeCaching } from "@/components/sims/caching/store";
 import { FlowChain } from "@/components/viz/flow-chain";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import type { Pattern } from "@/lib/sim/caching";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   CACHE_ASIDE_CODE,
   DRAWER_ANALOGY,
@@ -40,12 +40,8 @@ import {
 } from "./content";
 
 const SLUG = "caching-fundamentals";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 

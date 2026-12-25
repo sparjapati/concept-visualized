@@ -15,7 +15,7 @@ import { AveragingPanel, BucketPanel, CoordinatedOmissionPanel, FanOutPanel } fr
 import { PercentileSim } from "@/components/sims/latency-percentiles/percentile-sim";
 import { SampleProvider, ShowMeSample } from "@/components/sims/latency-percentiles/store";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   CAUSES,
   DECIDE_OPTIONS,
@@ -36,12 +36,8 @@ import {
 } from "./content";
 
 const SLUG = "latency-percentiles";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 

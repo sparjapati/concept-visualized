@@ -14,8 +14,8 @@ import { ElectionSim } from "@/components/sims/zookeeper/election-sim";
 import { QuorumSplit } from "@/components/sims/zookeeper/quorum-split";
 import { ElectionProvider, ShowMeElection } from "@/components/sims/zookeeper/store";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import type { Run } from "@/lib/sim/zookeeper";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   ALTERNATIVES,
   CURATOR_CODE,
@@ -38,12 +38,8 @@ import {
 } from "./content";
 
 const SLUG = "zookeeper";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 

@@ -2,13 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Clock } from "lucide-react";
 import { PUBLISHED, TRACKS, getConcept } from "@/lib/concepts";
+import { pageMetadata } from "@/lib/metadata";
 import { ROADMAP, isPublishedStep, type RoadmapStep } from "@/lib/roadmap";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Roadmap",
   description: "Separate learning orders for system design, Java, Spring Boot and general computing topics.",
-};
+  path: "/roadmap/",
+});
 
 const total = ROADMAP.reduce((n, s) => n + s.steps.length, 0);
 const live = ROADMAP.reduce((n, s) => n + s.steps.filter(isPublishedStep).length, 0);

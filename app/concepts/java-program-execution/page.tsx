@@ -15,8 +15,8 @@ import { ClassLoadingSim } from "@/components/sims/java-execution/class-loading-
 import { JourneySim } from "@/components/sims/java-execution/journey-sim";
 import { JourneyProvider, LoadingProvider, ShowMeJourney, ShowMeLoading, type LoadVariant } from "@/components/sims/java-execution/store";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import { CALL_STEPS, type Shape } from "@/lib/sim/java-execution";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   ANALOGY,
   CLASSPATH_CODE,
@@ -34,12 +34,8 @@ import {
 } from "./content";
 
 const SLUG = "java-program-execution";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 const idx = (calls: number) => CALL_STEPS.indexOf(calls as (typeof CALL_STEPS)[number]);

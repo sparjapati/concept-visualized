@@ -17,8 +17,8 @@ import { ApiSim } from "@/components/sims/api-gateway-and-api-styles/api-sim";
 import { ApiProvider, ShowMeApi } from "@/components/sims/api-gateway-and-api-styles/store";
 import { FlowChain } from "@/components/viz/flow-chain";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import type { ApiConfig } from "@/lib/sim/api-gateway-and-api-styles";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   API_CHAIN,
   BATCH_KOTLIN,
@@ -61,12 +61,8 @@ import {
 } from "./content";
 
 const SLUG = "api-gateway-and-api-styles";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 const ext = { target: "_blank", rel: "noreferrer", className: link } as const;

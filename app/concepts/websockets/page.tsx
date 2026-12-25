@@ -14,8 +14,8 @@ import { ReconnectStorm } from "@/components/sims/websockets/reconnect-storm";
 import { ChatProvider, ShowMeChat } from "@/components/sims/websockets/store";
 import { TransportSim } from "@/components/sims/websockets/transport-sim";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import type { Transport } from "@/lib/sim/websockets";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   ALTERNATIVES,
   BACKPLANE,
@@ -32,12 +32,8 @@ import {
 } from "./content";
 
 const SLUG = "websockets";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 

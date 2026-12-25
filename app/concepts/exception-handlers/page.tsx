@@ -14,8 +14,8 @@ import { BodySim } from "@/components/sims/exception-handlers/body-sim";
 import { HandlerSim } from "@/components/sims/exception-handlers/handler-sim";
 import { HandlersProvider, ShowMeHandlers } from "@/components/sims/exception-handlers/store";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import type { Advice, Config } from "@/lib/sim/exception-handlers";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   DECIDE_OPTIONS,
   DECIDE_ROWS,
@@ -34,12 +34,8 @@ import {
 } from "./content";
 
 const SLUG = "exception-handlers";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 const adv = (profile: Advice["profile"], order: Advice["order"] = 1, reh = false): Advice => ({ profile, reh, order });

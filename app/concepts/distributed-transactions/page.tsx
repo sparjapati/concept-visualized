@@ -30,7 +30,7 @@ import { WorkClaimingSim } from "@/components/sims/work-claiming/work-claiming-s
 import { FlowChain } from "@/components/viz/flow-chain";
 import { entityColour } from "@/components/viz/palette";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   ACID_ROWS,
   ACROSS_SERVICES_ROWS,
@@ -99,13 +99,9 @@ import {
 } from "./content";
 
 const SLUG = "distributed-transactions";
-const concept = getConcept(SLUG);
 const LINK = "underline underline-offset-4 hover:text-flow-primary";
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 /**
  * Opens a chapter: a numbered h2 the chapter map links to. Its topics follow as `<Section level={3}>`

@@ -19,8 +19,8 @@ import { SizingCalculator } from "@/components/sims/java-thread-pools/sizing-cal
 import { PoolProvider, ShowMePool } from "@/components/sims/java-thread-pools/store";
 import { FlowChain } from "@/components/viz/flow-chain";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import type { PresetKey } from "@/lib/sim/java-thread-pools";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   CONSTRUCTOR_TERMS,
   DECIDE_OPTIONS,
@@ -41,12 +41,8 @@ import {
 } from "./content";
 
 const SLUG = "java-thread-pools";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 const ext = { target: "_blank", rel: "noreferrer", className: link } as const;

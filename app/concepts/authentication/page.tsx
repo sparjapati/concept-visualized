@@ -14,8 +14,8 @@ import { AttackSim } from "@/components/sims/auth/attack-sim";
 import { RevocationWindow } from "@/components/sims/auth/revocation-window";
 import { AttackProvider, ShowMeAttack } from "@/components/sims/auth/store";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import type { Attack, Mechanism } from "@/lib/sim/auth";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   BASIC_REQUEST,
   BEARER_REQUEST,
@@ -40,12 +40,8 @@ import {
 } from "./content";
 
 const SLUG = "authentication";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 

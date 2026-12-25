@@ -19,7 +19,7 @@ import type { LockSettings } from "@/components/sims/distributed-locks/state";
 import { LockProvider, ShowMeLock } from "@/components/sims/distributed-locks/store";
 import { FlowChain } from "@/components/viz/flow-chain";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   ALTERNATIVES,
   CURATOR_KOTLIN,
@@ -49,12 +49,8 @@ import {
 } from "./content";
 
 const SLUG = "distributed-locks";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 const ext = { target: "_blank", rel: "noreferrer", className: link } as const;

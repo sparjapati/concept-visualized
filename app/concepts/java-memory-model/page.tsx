@@ -14,7 +14,7 @@ import { JmmSim } from "@/components/sims/java-memory-model/jmm-sim";
 import { JmmProvider, ShowMeJmm } from "@/components/sims/java-memory-model/store";
 import { TearingSim } from "@/components/sims/java-memory-model/tearing-sim";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   BROKEN_DCL_CODE,
   DECIDE_OPTIONS,
@@ -42,12 +42,8 @@ import {
 } from "./content";
 
 const SLUG = "java-memory-model";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 

@@ -17,7 +17,7 @@ import { EstimationSim } from "@/components/sims/back-of-envelope-estimation/est
 import { EstimationProvider, ShowMeEstimation } from "@/components/sims/back-of-envelope-estimation/store";
 import { FlowChain } from "@/components/viz/flow-chain";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   DECIDE_OPTIONS,
   DECIDE_ROWS,
@@ -43,12 +43,8 @@ import {
 } from "./content";
 
 const SLUG = "back-of-envelope-estimation";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 const ext = { target: "_blank", rel: "noreferrer", className: link } as const;

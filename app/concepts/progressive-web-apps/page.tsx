@@ -19,9 +19,9 @@ import { MaskableSafeZone } from "@/components/sims/pwa/safe-zone";
 import { PwaProvider, ShowMePwa } from "@/components/sims/pwa/store";
 import { FlowChain } from "@/components/viz/flow-chain";
 import { StickySim } from "@/components/viz/sticky-sim";
-import { getConcept } from "@/lib/concepts";
 import type { Network, Resource, StrategyId } from "@/lib/sim/pwa";
 import type { Prep } from "@/components/sims/pwa/state";
+import { conceptMetadata } from "@/lib/metadata";
 import {
   APPCACHE_TERMS,
   APP_OPTIONS,
@@ -50,12 +50,8 @@ import {
 } from "./content";
 
 const SLUG = "progressive-web-apps";
-const concept = getConcept(SLUG);
 
-export const metadata: Metadata = {
-  title: concept.title,
-  description: concept.tagline,
-};
+export const metadata: Metadata = conceptMetadata(SLUG);
 
 const link = "underline underline-offset-4 hover:text-flow-primary";
 const ext = { target: "_blank", rel: "noreferrer", className: link } as const;
