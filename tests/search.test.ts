@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PUBLISHED } from "@/lib/concepts";
-import { actionEntries, groupedResults, search, searchEntries, trackEntries } from "@/lib/search";
+import { actionEntries, groupedResults, paletteTrackEntries, search, searchEntries, trackEntries } from "@/lib/search";
 
 const ids = (q: string) => search(q).map((e) => e.id);
 
@@ -70,25 +70,26 @@ describe("actions", () => {
 });
 
 describe("groupedResults", () => {
-  const entries = [...searchEntries(), ...actionEntries({ theme: "light", resume: false })];
+  const entries = [...searchEntries(), ...actionEntries({ theme: "light", resume: false }), ...paletteTrackEntries()];
   const groups = (q: string, current?: string) => [...new Set(groupedResults(q, entries, current).map((o) => o.group))];
 
   it("orders an empty palette as settings, current page, concepts, then pages", () => {
     const ordered = groupedResults("", entries, "zookeeper");
-    expect(groups("", "zookeeper")).toEqual(["actions", "current", "system-design", "java", "spring-boot", "general", "pages"]);
+    expect(groups("", "zookeeper")).toEqual(["actions", "current", "tracks", "system-design", "java", "spring-boot", "general", "pages"]);
     expect(ordered[actionEntries({ theme: "light", resume: false }).length]).toMatchObject({ entry: { id: "zookeeper" }, group: "current" });
     expect(ordered.filter((o) => o.entry.id === "zookeeper")).toHaveLength(1);
     expect(ordered).toHaveLength(entries.length);
   });
 
   it("skips the current-page group off a concept page", () => {
-    expect(groups("", undefined)).toEqual(["actions", "system-design", "java", "spring-boot", "general", "pages"]);
+    expect(groups("", undefined)).toEqual(["actions", "tracks", "system-design", "java", "spring-boot", "general", "pages"]);
     expect(groups("", "home")[1]).toBe("current");
   });
 
   it("groups a query’s results by kind, best group first, keeping rank inside each group", () => {
     expect(groups("dark")[0]).toBe("actions");
     expect(groups("redis")).toEqual(["system-design"]);
+    expect(groups("java track")[0]).toBe("tracks");
     const settings = groupedResults("settings", entries);
     expect(settings[0].entry.id).toBe("open-settings");
   });
@@ -104,5 +105,18 @@ describe("trackEntries", () => {
 
   it("finds a track by the title of a concept inside it", () => {
     expect(search("hashmap", trackEntries())[0].id).toBe("track:java");
+  });
+});
+
+describe("paletteTrackEntries", () => {
+  it("lists every track, each going to its section on the home page", () => {
+    const tracks = paletteTrackEntries();
+    expect(tracks.map((t) => t.href)).toEqual(["/#system-design", "/#java", "/#spring-boot", "/#general"]);
+    expect(tracks.every((t) => t.kind === "track")).toBe(true);
+  });
+
+  it("finds a track by its name, but not by the title of a concept inside it", () => {
+    expect(search("spring boot", paletteTrackEntries())[0].id).toBe("track:spring-boot");
+    expect(search("hashmap", paletteTrackEntries())).toEqual([]);
   });
 });

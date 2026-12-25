@@ -18,7 +18,7 @@ export type SearchEntry = {
   subtitle: string;
   /** Extra text that can match but isn’t shown. */
   body: string;
-  kind: "concept" | "page" | "action";
+  kind: "concept" | "page" | "track" | "action";
   /** For a concept: the track it belongs to, which is also its palette group. */
   track?: Track;
   /** For an action that is a setting: whether it is currently on. */
@@ -103,6 +103,25 @@ export function trackEntries(): SearchEntry[] {
   });
 }
 
+/**
+ * The tracks, for the ⌘K palette: each goes to the track's section on the home page. This is how phones switch
+ * track, since the header hides its track switcher below the sm breakpoint. Only the track's own words match, so
+ * a concept's name still finds the concept rather than its track.
+ */
+export function paletteTrackEntries(): SearchEntry[] {
+  return TRACKS.map((t) => {
+    const count = CONCEPTS.filter((c) => c.track === t.id && PUBLISHED.has(c.slug)).length;
+    return {
+      id: trackEntryId(t.id),
+      href: `/#${t.id}`,
+      title: `${t.title} track`,
+      subtitle: `${count} concept${count === 1 ? "" : "s"} · on the home page`,
+      body: `${t.blurb} switch track topic section`,
+      kind: "track",
+    };
+  });
+}
+
 const normalise = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "");
 const words = (q: string) => normalise(q).split(/[^a-z0-9/.+]+/).filter(Boolean);
 
@@ -139,26 +158,27 @@ export function search(query: string, entries: SearchEntry[] = searchEntries()):
 }
 
 /** Concepts are grouped by their track, so each track gets its own labelled section. */
-export type Group = "actions" | "current" | Track | "pages";
+export type Group = "actions" | "current" | "tracks" | Track | "pages";
 
 export const GROUP_LABELS: Record<Group, string> = {
   actions: "Settings",
   current: "Current page",
+  tracks: "Tracks",
   ...(Object.fromEntries(TRACKS.map((t) => [t.id, `${t.title} concepts`])) as Record<Track, string>),
   pages: "Pages",
 };
 
 const kindGroup = (e: SearchEntry): Group =>
-  e.kind === "action" ? "actions" : e.kind === "concept" ? (e.track ?? "system-design") : "pages";
+  e.kind === "action" ? "actions" : e.kind === "track" ? "tracks" : e.kind === "concept" ? (e.track ?? "system-design") : "pages";
 
 /**
  * The ⌘K palette’s list, grouped under labels. With an empty query: settings first, then the page
- * being viewed, then the concepts track by track, then the other pages. With a query: the ranked results, grouped
+ * being viewed, then the tracks, then the concepts track by track, then the other pages. With a query: the ranked results, grouped
  * by kind, groups ordered by their best match and results keeping their rank inside each group.
  */
 export function groupedResults(query: string, entries: SearchEntry[], currentId?: string): { entry: SearchEntry; group: Group }[] {
   if (query.trim() === "") {
-    const order: Group[] = ["actions", "current", ...TRACKS.map((t) => t.id), "pages"];
+    const order: Group[] = ["actions", "current", "tracks", ...TRACKS.map((t) => t.id), "pages"];
     const groupOf = (e: SearchEntry): Group => (e.kind !== "action" && e.id === currentId ? "current" : kindGroup(e));
     return order.flatMap((g) => entries.filter((e) => groupOf(e) === g).map((entry) => ({ entry, group: g })));
   }

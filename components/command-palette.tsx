@@ -9,7 +9,7 @@ import { OPEN_SETTINGS_EVENT } from "@/components/settings-menu";
 import { useResumeSetting } from "@/hooks/use-resume-setting";
 import { useSimSpeed } from "@/hooks/use-sim-speed";
 import { SPEEDS } from "@/lib/sim-speed";
-import { actionEntries, type ActionId, type Theme } from "@/lib/search";
+import { actionEntries, paletteTrackEntries, type ActionId, type Theme } from "@/lib/search";
 import { cn } from "@/lib/utils";
 
 /** Whether the platform uses ⌘ rather than Ctrl, decided after hydration so the server render matches. */
@@ -31,7 +31,11 @@ export function CommandPalette({ currentId }: { currentId?: string }) {
   const { theme, setTheme } = useTheme();
   const [resume, setResume] = useResumeSetting();
   const [speed, setSpeed] = useSimSpeed();
-  const actions = useMemo(() => actionEntries({ theme: theme as Theme | undefined, resume, speed }), [theme, resume, speed]);
+  // The tracks ride along with the actions: both are extra entries on top of the site's pages.
+  const actions = useMemo(
+    () => [...actionEntries({ theme: theme as Theme | undefined, resume, speed }), ...paletteTrackEntries()],
+    [theme, resume, speed],
+  );
 
   const runAction = (id: string) => {
     const pickedSpeed = SPEEDS.find((s) => id === `speed-${s}`);
@@ -85,7 +89,7 @@ export function CommandPalette({ currentId }: { currentId?: string }) {
             <SearchList
               inputRef={inputRef}
               currentId={currentId}
-              placeholder="Search pages, themes and settings…"
+              placeholder="Search pages, tracks and settings…"
               actions={actions}
               onAction={runAction}
               startAtCurrent={false}
