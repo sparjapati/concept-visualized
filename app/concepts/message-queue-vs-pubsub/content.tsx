@@ -2,6 +2,7 @@
 import type { AnalogyItem } from "@/components/concept/analogy";
 import type { DataTableRow } from "@/components/concept/data-table";
 import type { DecisionRow } from "@/components/concept/decision-table";
+import type { Pitfall } from "@/components/concept/pitfall-list";
 
 const row = (key: string, ...cells: React.ReactNode[]): DataTableRow => ({ key, cells });
 
@@ -138,4 +139,37 @@ export const TAKEAWAYS = [
     <strong>An event bus is a component, not a third semantic:</strong> pub/sub with content-based routing, in-process (Spring
     events, no durability) or managed (EventBridge).
   </>,
+];
+
+export const PITFALLS: Pitfall[] = [
+  {
+    mistake: "Setting the visibility timeout shorter than the work takes",
+    consequence:
+      "The message reappears while the first worker is still on it, and a second worker processes it in parallel: duplicates even with no crash. Set the timeout above your slowest processing time, and extend it (SQS ChangeMessageVisibility) for long jobs.",
+  },
+  {
+    mistake: "Consuming from RabbitMQ with no prefetch limit",
+    consequence:
+      "A prefetch of 0 means unlimited unacknowledged messages, so the broker can push the whole backlog to the first consumer that connects while the others sit idle, and that consumer holds it all in memory. Set basicQos to a small number.",
+  },
+  {
+    mistake: "Having a dead-letter queue nobody watches",
+    consequence:
+      "Failed messages pile up silently and then expire. On an SQS standard queue a message keeps its original enqueue time when it moves to the DLQ, so with equal retention it can vanish soon after arriving. Alarm on DLQ depth and give the DLQ a longer retention than its source queue.",
+  },
+  {
+    mistake: "Two services sharing one consumer group or one queue",
+    consequence:
+      "They become competing consumers, so each sees only part of the stream, and nobody notices until a downstream report is short. Give every service its own Kafka group id, or its own queue behind the topic.",
+  },
+  {
+    mistake: "Adding Kafka partitions to a topic keyed for ordering",
+    consequence:
+      "The default partitioner maps a key by hashing it over the partition count, so after the change new messages for a key can land on a different partition than its earlier ones, and per-key order breaks across the switch. Pick the partition count up front, or migrate to a new topic.",
+  },
+  {
+    mistake: "Putting whole files or large documents in messages",
+    consequence:
+      "Brokers cap message size, and large messages slow every consumer and every replica. Store the payload in object storage and send its key (the claim-check pattern).",
+  },
 ];

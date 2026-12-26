@@ -7,6 +7,7 @@ import { CodeBlock } from "@/components/concept/code-block";
 import { ConceptPage } from "@/components/concept/concept-page";
 import { DataTable } from "@/components/concept/data-table";
 import { DecisionTable } from "@/components/concept/decision-table";
+import { PitfallList } from "@/components/concept/pitfall-list";
 import { Section } from "@/components/concept/section";
 import { SubHeading } from "@/components/concept/sub-heading";
 import { Takeaways } from "@/components/concept/takeaways";
@@ -22,6 +23,7 @@ import {
   EVENT_BUS,
   EVENT_BUS_FLOW,
   LOG_ANALOGY,
+  PITFALLS,
   PUBSUB_ANALOGY,
   QUEUE_ANALOGY,
   SIDE_BY_SIDE,
@@ -261,6 +263,10 @@ export default function MessageQueuePage() {
             />
             <CodeBlock language="kotlin" code={SPRING_CODE} />
             <DataTable columns={["", "ApplicationEventPublisher", "JMS"]} rows={SPRING} />
+          </Section>
+
+          <Section id="mistakes" title="Common mistakes">
+            <PitfallList items={PITFALLS} />
           </Section>
 
           <Section id="connections" title="Where this connects">
