@@ -6,7 +6,6 @@ Format: `- **Title**: what it should explain (suggested track/area, if known)`.
 Work from top to bottom in priority order. Entries beginning with “Extend” in the description belong in an existing lesson.
 
 ## Core HLD topics
-- **Horizontal Scaling, Vertical Scaling and Auto Scaling**: Compare scaling up and out, then simulate reactive and predictive scaling, cooldowns and startup lag.
 - **Service Discovery**: Compare client-side and server-side discovery, registry heartbeats and stale endpoints in Eureka and Consul.
 - **Backpressure and Load Shedding**: Show how bounded queues, admission control and slow consumers affect throughput and latency.
 - **Multi-Region Architecture**: Route traffic across regions and examine replication lag, data locality and regional failover.
