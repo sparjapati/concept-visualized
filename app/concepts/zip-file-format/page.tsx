@@ -7,6 +7,7 @@ import { CodeBlock } from "@/components/concept/code-block";
 import { ConceptPage } from "@/components/concept/concept-page";
 import { DataTable } from "@/components/concept/data-table";
 import { DecisionTable } from "@/components/concept/decision-table";
+import { PitfallList } from "@/components/concept/pitfall-list";
 import { Section } from "@/components/concept/section";
 import { Takeaways } from "@/components/concept/takeaways";
 import { CrcDemo } from "@/components/sims/zip/crc-demo";
@@ -17,7 +18,7 @@ import { ZipSim } from "@/components/sims/zip/zip-sim";
 import { StickySim } from "@/components/viz/sticky-sim";
 import { describe, sampleVariant } from "@/lib/sim/zip";
 import { conceptMetadata } from "@/lib/metadata";
-import { BOX_ANALOGY, HUFFMAN_ANALOGY, LOCATE_CODE, LZ77_ANALOGY, METHODS, STRUCTURE, TAKEAWAYS, ZIP_OPTIONS, ZIP_ROWS } from "./content";
+import { BOX_ANALOGY, HUFFMAN_ANALOGY, LOCATE_CODE, LZ77_ANALOGY, METHODS, PITFALLS, STRUCTURE, TAKEAWAYS, ZIP_OPTIONS, ZIP_ROWS } from "./content";
 
 const SLUG = "zip-file-format";
 
@@ -222,6 +223,10 @@ export default function ZipFileFormatPage() {
           </Section>
 
           <div className="max-w-3xl space-y-14">
+            <Section id="mistakes" title="Common mistakes">
+              <PitfallList items={PITFALLS} />
+            </Section>
+
             <Section id="connections" title="Where this connects">
               <BulletList
                 spacing="relaxed"

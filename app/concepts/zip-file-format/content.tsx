@@ -2,6 +2,7 @@
 import type { AnalogyItem } from "@/components/concept/analogy";
 import type { DataTableRow } from "@/components/concept/data-table";
 import type { DecisionRow } from "@/components/concept/decision-table";
+import type { Pitfall } from "@/components/concept/pitfall-list";
 
 const row = (key: string, ...cells: React.ReactNode[]): DataTableRow => ({ key, cells });
 
@@ -112,4 +113,32 @@ export const TAKEAWAYS: React.ReactNode[] = [
   <>The <strong>directory is the truth</strong>. Appending overwrites the old directory and writes a new one; deleting only removes a record and leaves the bytes as dead space until the archive is rewritten.</>,
   <>The <strong>CRC-32</strong> detects accidental corruption but is not a security check.</>,
   <>Choose ZIP for random access and later additions, and <code>.tar.gz</code> for whole-archive Unix distribution where cross-file compression and permissions matter.</>,
+];
+
+export const PITFALLS: Pitfall[] = [
+  {
+    mistake: "Extracting entry names as paths without checking them",
+    consequence:
+      "An entry named ../../app/config.yml writes outside the target folder (the “Zip Slip” bug, found in many libraries in 2018). Resolve each name against the destination, normalise it, and refuse any result that doesn’t stay inside; refuse absolute paths and symlink entries too.",
+  },
+  {
+    mistake: "Trusting the sizes the archive declares",
+    consequence:
+      "A small upload can expand to gigabytes (a zip bomb), and the header’s uncompressed size is just a number the attacker wrote. Count the bytes you actually decompress, and stop at a cap on total size, entry count and compression ratio.",
+  },
+  {
+    mistake: "Validating with one parser and extracting with another",
+    consequence:
+      "A streaming reader walks the local headers from the front, while ZipFile and most tools trust the central directory; a crafted archive can show each a different set of files, so the scanner approves what the extractor never shows it. Check and extract with the same reader, driven by the central directory.",
+  },
+  {
+    mistake: "Writing archives over 4 GiB or 65,535 entries without ZIP64",
+    consequence:
+      "The classic fields are 32-bit sizes and offsets and a 16-bit entry count, so larger archives need the ZIP64 extension; a tool that doesn’t write or read it produces or reports a truncated, corrupt archive. Use a library that supports ZIP64 (java.util.zip has since JDK 7) and test with a large archive.",
+  },
+  {
+    mistake: "Writing non-ASCII file names without the UTF-8 flag",
+    consequence:
+      "Without general-purpose bit 11 set, the spec says names are in IBM code page 437, so “résumé.pdf” comes out garbled on another system. Write names as UTF-8 with the flag set, which modern libraries do by default.",
+  },
 ];
