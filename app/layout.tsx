@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { BackToTop } from "@/components/back-to-top";
+import { BackToText } from "@/components/viz/back-to-text";
 import { OfflineBanner } from "@/components/offline-banner";
 import { RegisterServiceWorker } from "@/components/register-service-worker";
 import { SiteHeader } from "@/components/site-header";
@@ -53,6 +54,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </main>
             <RegisterServiceWorker />
             <BackToTop />
+            <BackToText />
             <OfflineBanner />
           </TooltipProvider>
         </ThemeProvider>

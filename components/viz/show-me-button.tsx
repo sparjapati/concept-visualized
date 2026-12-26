@@ -4,11 +4,12 @@ import type { RefObject } from "react";
 import { Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
+import { offerBackToText } from "./back-to-text";
 
 /**
  * A prose button that puts a visual into the state its paragraph describes. If the visual is
  * mostly off-screen it is scrolled into view (instantly under reduced motion); if the reader can
- * already see it, the page stays put. Pages usually get it pre-wired from `createSimStore(...).ShowMe`.
+ * already see it, the page stays put. After such a scroll a "Back to text" chip offers the way back. Pages usually get it pre-wired from `createSimStore(...).ShowMe`.
  */
 /** Below this share of the visual on screen, the reader can't see the change, so scroll to it. */
 const MIN_VISIBLE_FRACTION = 0.5;
@@ -51,12 +52,14 @@ export function ShowMeButton({
       variant="outline"
       size="sm"
       className="h-auto min-h-8 max-w-full shrink border-flow-primary/40 py-1 text-left whitespace-normal text-flow-primary hover:bg-flow-primary/10 hover:text-flow-primary"
-      onClick={() => {
+      onClick={(e) => {
         onShow();
+        const button = e.currentTarget;
         const element = target?.current;
         const behavior = reducedMotion ? "auto" : "smooth";
         if (element && visibleFraction(element) < MIN_VISIBLE_FRACTION) {
           element.scrollIntoView({ behavior, block: "nearest" });
+          offerBackToText(button);
         } else if (element) {
           revealTop(element, behavior);
         }
