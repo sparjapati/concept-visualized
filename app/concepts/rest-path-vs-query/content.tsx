@@ -1,6 +1,7 @@
 /** Text and data for the REST path vs query parameters page, kept apart from its layout in page.tsx. */
 import type { AnalogyItem } from "@/components/concept/analogy";
 import type { DecisionRow } from "@/components/concept/decision-table";
+import type { Pitfall } from "@/components/concept/pitfall-list";
 
 export const POSTAL_ANALOGY: AnalogyItem[] = [
   { analogy: "a street address, 123 Main St, Apt 4B, names one place", stands_for: "/users/42: the path names one resource" },
@@ -96,4 +97,32 @@ export const TAKEAWAYS = [
   <>
     <strong>Neither is for secrets or personal data:</strong> the whole URL is logged. Use headers or the body.
   </>,
+];
+
+export const PITFALLS: Pitfall[] = [
+  {
+    mistake: "Putting the action in the path: GET /users/42/delete",
+    consequence:
+      "GET is defined as safe (RFC 9110), so browsers prefetch it, crawlers follow it and proxies may retry it: a link preview can delete a user. Let the method carry the action (DELETE /users/42) and keep paths as nouns.",
+  },
+  {
+    mistake: "Silently ignoring query parameters you don’t recognise",
+    consequence:
+      "A typo like ?stauts=active returns the whole unfiltered collection with 200 OK, and the client believes it got only active users. Reject unknown parameters with 400, or at least list the ones you support in the docs and in errors.",
+  },
+  {
+    mistake: "Paging a large, changing collection with ?page=500",
+    consequence:
+      "Offset paging makes the database walk past every skipped row, and rows inserted or deleted between requests shift the pages, so items are repeated or missed. For feeds and big tables, page with a cursor (?after=<last id>) on a stable sort.",
+  },
+  {
+    mistake: "Building URLs by string concatenation",
+    consequence:
+      "A search for “R&D” sends ?q=R&D=, splitting into two parameters; a # cuts the rest off; and an id containing a slash changes the route (Spring Security’s StrictHttpFirewall rejects an encoded slash by default). Encode every value with a URL builder, and keep ids to URL-safe characters.",
+  },
+  {
+    mistake: "Nesting every level of ownership in the path",
+    consequence:
+      "/users/42/orders/7/items/3 forces clients to know every parent id just to fetch an item, and moving an order between accounts changes its URL. When ids are unique on their own, expose /orders/7 and keep nesting to one level for listing children.",
+  },
 ];

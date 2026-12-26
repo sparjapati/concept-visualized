@@ -6,6 +6,7 @@ import { Callout } from "@/components/concept/callout";
 import { CodeBlock } from "@/components/concept/code-block";
 import { ConceptPage } from "@/components/concept/concept-page";
 import { DecisionTable } from "@/components/concept/decision-table";
+import { PitfallList } from "@/components/concept/pitfall-list";
 import { Section } from "@/components/concept/section";
 import { SubHeading } from "@/components/concept/sub-heading";
 import { Takeaways } from "@/components/concept/takeaways";
@@ -15,7 +16,7 @@ import { UrlSim } from "@/components/sims/rest-params/url-sim";
 import { StickySim } from "@/components/viz/sticky-sim";
 import type { Intent, Style } from "@/lib/sim/rest-params";
 import { conceptMetadata } from "@/lib/metadata";
-import { DECIDE_OPTIONS, DECIDE_ROWS, KOTLIN_CODE, PATH_REQUEST, POSTAL_ANALOGY, QUERY_REQUEST, TAKEAWAYS } from "./content";
+import { DECIDE_OPTIONS, DECIDE_ROWS, KOTLIN_CODE, PATH_REQUEST, PITFALLS, POSTAL_ANALOGY, QUERY_REQUEST, TAKEAWAYS } from "./content";
 
 const SLUG = "rest-path-vs-query";
 
@@ -163,6 +164,10 @@ export default function RestPathVsQueryPage() {
             <CodeBlock language="http" code={QUERY_REQUEST} />
             <SubHeading>In Spring</SubHeading>
             <CodeBlock language="kotlin" code={KOTLIN_CODE} />
+          </Section>
+
+          <Section id="mistakes" title="Common mistakes">
+            <PitfallList items={PITFALLS} />
           </Section>
 
           <Section id="connections" title="Where this connects">
