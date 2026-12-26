@@ -7,6 +7,7 @@ import { CodeBlock } from "@/components/concept/code-block";
 import { ConceptPage } from "@/components/concept/concept-page";
 import { DataTable } from "@/components/concept/data-table";
 import { DecisionTable } from "@/components/concept/decision-table";
+import { PitfallList } from "@/components/concept/pitfall-list";
 import { Section } from "@/components/concept/section";
 import { SubHeading } from "@/components/concept/sub-heading";
 import { Takeaways } from "@/components/concept/takeaways";
@@ -33,6 +34,7 @@ import {
   JITTER_CODE,
   MITIGATION_ROWS,
   ONE_DISTINCTION,
+  PITFALLS,
   SINGLE_FLIGHT_CODE,
   STAMPEDE_VS_AVALANCHE,
   SYNC_CODE,
@@ -435,6 +437,10 @@ export default function ThunderingHerdPage() {
                 A cache like Redis being hit with duplicate concurrent queries is itself a bottleneck worth avoiding, and the
                 resulting latency spike is exactly what a tail percentile catches and an average hides.
               </p>
+            </Section>
+
+            <Section id="mistakes" title="Common mistakes">
+              <PitfallList items={PITFALLS} />
             </Section>
 
             <Section id="key-takeaways" title="Key takeaways">

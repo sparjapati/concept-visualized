@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { AnalogyItem } from "@/components/concept/analogy";
 import type { DataTableRow } from "@/components/concept/data-table";
 import type { DecisionRow } from "@/components/concept/decision-table";
+import type { Pitfall } from "@/components/concept/pitfall-list";
 
 export const HERD_ANALOGY: AnalogyItem[] = [
   { analogy: "A herd grazes calmly", stands_for: "many concurrent requests, all served from the cache" },
@@ -506,3 +507,31 @@ export const COLD_DECIDE_ROWS: DecisionRow[] = [
 export const JITTER_CODE = `// A batch warmed together expires together. Spread it: 1 h ± 5 min instead of exactly 1 h.
 val ttl = Duration.ofSeconds(60 * 60 + Random.nextLong(-5 * 60L, 5 * 60L + 1))
 redisTemplate.opsForValue().set("product:$id", product, ttl)`;
+
+export const PITFALLS: Pitfall[] = [
+  {
+    mistake: "Taking the single-flight lock without an expiry",
+    consequence:
+      "If the request holding it crashes or hangs, the lock is never released and every later reader waits or misses for good. Acquire it with an expiry longer than a normal rebuild (Redis SET key token NX PX 10000), and release it only if the token is still yours.",
+  },
+  {
+    mistake: "Letting waiters spin on the lock",
+    consequence:
+      "Thousands of readers re-checking the cache or the lock in a tight loop move the herd from the database onto Redis. Wait with backoff for a bounded time, then serve the stale value or fail fast.",
+  },
+  {
+    mistake: "Deleting a hot key on every write",
+    consequence:
+      "Each update opens an empty slot that every concurrent reader misses at once: a stampede triggered by writes instead of expiry. For hot keys, write the new value into the cache, or mark it stale and let one request refresh it.",
+  },
+  {
+    mistake: "Not deciding what readers get when the rebuild fails",
+    consequence:
+      "If the database query errors, the lock is released, the next reader tries again, and the struggling database takes a query per reader anyway. Serve the stale value on error (HTTP has stale-if-error, RFC 5861) or cache the failure for a few seconds.",
+  },
+  {
+    mistake: "Restarting every instance at once with in-process caches",
+    consequence:
+      "Each instance comes back with an empty local cache, so a whole-fleet deploy is a cache avalanche on the database. Roll restarts a few instances at a time, and warm the hottest keys before an instance reports ready.",
+  },
+];
