@@ -91,7 +91,7 @@ export const DECIDE_ROWS: DecisionRow[] = [
       [H2]: "Little gain, and it hot-spots one instance behind an L4 balancer",
     },
     examples: {
-      [H11]: "NGINX → Spring Boot with proxy_http_version 1.1 and a keepalive pool",
+      [H11]: "NGINX → Spring Boot over HTTP/1.1 with a keepalive pool (the default from NGINX 1.29.7; set proxy_http_version 1.1 before that)",
       [H2]: "Only with per-request L7 balancing (Envoy, Istio)",
     },
   },

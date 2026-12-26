@@ -217,15 +217,18 @@ class AsyncConfig
 @Service
 class UserWriteBehindService(
     private val cacheManager: CacheManager,
-    private val userRepository: UserRepository
+    private val userWriter: UserAsyncWriter                // another bean, so the call goes through the @Async proxy
 ) {
     fun updateUser(user: User) {
         cacheManager.getCache("users")!!.put(user.id, user)   // 1. cache updated immediately — fast return
-        persistAsync(user)                                     // 2. DB write deferred to a background thread
+        userWriter.persist(user)                               // 2. DB write handed to a background thread
     }
+}
 
+@Service
+class UserAsyncWriter(private val userRepository: UserRepository) {
     @Async
-    fun persistAsync(user: User) {
+    fun persist(user: User) {
         userRepository.save(user)                              // 3. actual DB write happens later
     }
 }`;

@@ -256,8 +256,9 @@ export default function HttpVersionsPage() {
           <div className="max-w-3xl">
             <Callout emphasis>
               HTTP/1.0 isn’t a choice any more. It survives only as a fallback in ancient clients, some hard-coded scripts, and
-              (annoyingly) as <strong>NGINX’s default when proxying upstream</strong>, which silently disables backend keep-alive
-              unless you set <code>proxy_http_version 1.1</code>.
+              (annoyingly, until March 2026) as <strong>NGINX’s default when proxying upstream</strong>, which silently disabled
+              backend keep-alive unless you set <code>proxy_http_version 1.1</code>. From NGINX 1.29.7 the default is 1.1 with
+              keep-alive; on older versions you still need that line.
             </Callout>
           </div>
         </Section>
