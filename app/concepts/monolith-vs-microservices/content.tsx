@@ -2,6 +2,7 @@
 import type { AnalogyItem } from "@/components/concept/analogy";
 import type { DataTableRow } from "@/components/concept/data-table";
 import type { DecisionRow } from "@/components/concept/decision-table";
+import type { Pitfall } from "@/components/concept/pitfall-list";
 
 const row = (key: string, ...cells: React.ReactNode[]): DataTableRow => ({ key, cells });
 
@@ -104,4 +105,32 @@ export const TAKEAWAYS = [
     <strong>Start with a modular monolith; extract services when a specific pain demands it,</strong> with the strangler fig, along
     team lines.
   </>,
+];
+
+export const PITFALLS: Pitfall[] = [
+  {
+    mistake: "Splitting by technical layer or by table",
+    consequence:
+      "A “validation service”, a “data service” or one service per entity means every feature changes several services and every page makes a string of calls. Draw boundaries around business capabilities (ordering, payments, shipping) that one team can change end to end.",
+  },
+  {
+    mistake: "Sharing a library of domain models between services",
+    consequence:
+      "Changing a class in the shared jar forces every service to upgrade and redeploy together, the lockstep you split to escape. Share only stable technical code (logging, auth clients); let each service own its own view of the data it receives.",
+  },
+  {
+    mistake: "Changing an API in place, without a compatibility plan",
+    consequence:
+      "Renaming a field or making one required breaks callers the moment it deploys, and they deploy on their own schedule. Make changes additive, have consumers ignore fields they don’t know, version real breaks, and catch them with consumer-driven contract tests.",
+  },
+  {
+    mistake: "Retrying at every layer",
+    consequence:
+      "Three attempts at each of three layers is 27 calls to the bottom service for one user request, arriving exactly when it is struggling: a retry storm. Retry at one layer, with backoff, jitter and a retry budget, and let the others fail fast.",
+  },
+  {
+    mistake: "Going distributed without request tracing",
+    consequence:
+      "A failed checkout becomes a search through five services’ logs with nothing to join them on. Propagate a trace context (the W3C traceparent header, which OpenTelemetry uses) on every call and message, and log the trace id.",
+  },
 ];

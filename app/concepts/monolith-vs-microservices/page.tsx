@@ -6,6 +6,7 @@ import { Callout } from "@/components/concept/callout";
 import { ConceptPage } from "@/components/concept/concept-page";
 import { DataTable } from "@/components/concept/data-table";
 import { DecisionTable } from "@/components/concept/decision-table";
+import { PitfallList } from "@/components/concept/pitfall-list";
 import { Section } from "@/components/concept/section";
 import { SubHeading } from "@/components/concept/sub-heading";
 import { Takeaways } from "@/components/concept/takeaways";
@@ -15,7 +16,7 @@ import { CheckoutProvider, ShowMeCheckout } from "@/components/sims/monolith/sto
 import { StickySim } from "@/components/viz/sticky-sim";
 import type { Arch, Situation } from "@/lib/sim/monolith-vs-microservices";
 import { conceptMetadata } from "@/lib/metadata";
-import { BOUNDARY_COSTS, DECIDE_OPTIONS, DECIDE_ROWS, KITCHEN_ANALOGY, OFFICE_ANALOGY, TAKEAWAYS } from "./content";
+import { BOUNDARY_COSTS, DECIDE_OPTIONS, DECIDE_ROWS, KITCHEN_ANALOGY, OFFICE_ANALOGY, PITFALLS, TAKEAWAYS } from "./content";
 
 const SLUG = "monolith-vs-microservices";
 
@@ -226,6 +227,10 @@ export default function MonolithPage() {
               boundaries force constant cross-team coordination, the very thing microservices were meant to remove, which is why team
               structure tops the checklist.
             </p>
+          </Section>
+
+          <Section id="mistakes" title="Common mistakes">
+            <PitfallList items={PITFALLS} />
           </Section>
 
           <Section id="connections" title="Where this connects">
