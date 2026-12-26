@@ -3,6 +3,7 @@ import type { AnalogyItem } from "@/components/concept/analogy";
 import type { DataTableRow } from "@/components/concept/data-table";
 import type { DecisionRow } from "@/components/concept/decision-table";
 import { LEVELS, blockInfo, capacityBytes, sizeOf } from "@/lib/sim/qr";
+import type { Pitfall } from "@/components/concept/pitfall-list";
 
 const row = (key: string, ...cells: React.ReactNode[]): DataTableRow => ({ key, cells });
 
@@ -147,4 +148,37 @@ export const TAKEAWAYS: React.ReactNode[] = [
   <>Higher level means a bigger, denser code for the same text: <strong>default to M</strong>, use Q or H when damage or a logo is expected, and L only for clean screens.</>,
   <>The <strong>mask</strong> only exists to avoid patterns that confuse scanners; every mask decodes, and its number is stored in the format bits.</>,
   <>Damage to the <strong>finders</strong> or both copies of the <strong>format bits</strong> can fail a scan that has plenty of ECC left, because the decoder never gets to run.</>,
+];
+
+export const PITFALLS: Pitfall[] = [
+  {
+    mistake: "Printing the code flush against other artwork",
+    consequence:
+      "The standard asks for a quiet zone of four light modules on every side; without it, nearby graphics run into the finder patterns’ 1:1:3:1:1 ratio and scanners can’t lock on. Keep the margin clear, and count it in the print size.",
+  },
+  {
+    mistake: "Light modules on a dark background, or low contrast",
+    consequence:
+      "Scanners look for dark finders on a light field; inverted or pale brand-coloured codes fail on some readers even when your phone scans them. Use dark on light with strong contrast, and test on several scanner apps.",
+  },
+  {
+    mistake: "Encoding a long tracking URL straight into the code",
+    consequence:
+      "Every extra character can push the code up a version, so at the same print size each module gets smaller and harder to read from a distance or on a crumpled flyer. Encode a short URL on your own domain and put the tracking parameters behind its redirect.",
+  },
+  {
+    mistake: "Printing a URL you can’t change later",
+    consequence:
+      "Once 10,000 flyers are out, the code points where it points; if the page moves or a third-party “dynamic QR” service shuts down or lapses, every copy breaks. Point at a path on a domain you control and redirect from there.",
+  },
+  {
+    mistake: "Missing that uppercase text can use the smaller alphanumeric mode",
+    consequence:
+      "Alphanumeric mode packs two characters into 11 bits instead of 16, but only covers digits, A–Z, space and $%*+-./: so a lowercase URL falls back to byte mode. A URL’s scheme and host are case-insensitive, so HTTPS://EXAMPLE.COM/ fits in a smaller code; its path usually isn’t, so check before uppercasing it.",
+  },
+  {
+    mistake: "Opening a scanned URL without showing it first",
+    consequence:
+      "A sticker over a parking-meter code sends people to a lookalike payment page (“quishing”), and nothing in the pattern looks wrong. A scanner should show the full domain before opening it, and payment flows should not start from a printed code alone.",
+  },
 ];

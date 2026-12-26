@@ -7,6 +7,7 @@ import { CodeBlock } from "@/components/concept/code-block";
 import { ConceptPage } from "@/components/concept/concept-page";
 import { DataTable } from "@/components/concept/data-table";
 import { DecisionTable } from "@/components/concept/decision-table";
+import { PitfallList } from "@/components/concept/pitfall-list";
 import { Section } from "@/components/concept/section";
 import { Takeaways } from "@/components/concept/takeaways";
 import { CodewordsView } from "@/components/sims/qr/codewords-view";
@@ -15,7 +16,7 @@ import { QrSim } from "@/components/sims/qr/qr-sim";
 import { QrProvider, ShowMeQr, type QrAction } from "@/components/sims/qr/store";
 import { StickySim } from "@/components/viz/sticky-sim";
 import { conceptMetadata } from "@/lib/metadata";
-import { ANATOMY, LEVEL_OPTIONS, LEVEL_ROWS, LEVEL_TABLE, MASK_CODE, MORSE_ANALOGY, RS_CODE, TAKEAWAYS, WHOLE_ANALOGY } from "./content";
+import { ANATOMY, LEVEL_OPTIONS, LEVEL_ROWS, LEVEL_TABLE, MASK_CODE, MORSE_ANALOGY, PITFALLS, RS_CODE, TAKEAWAYS, WHOLE_ANALOGY } from "./content";
 
 const SLUG = "qr-codes";
 
@@ -188,6 +189,10 @@ export default function QrCodesPage() {
         </Section>
 
         <div className="max-w-3xl space-y-14">
+          <Section id="mistakes" title="Common mistakes">
+            <PitfallList items={PITFALLS} />
+          </Section>
+
           <Section id="connections" title="Where this connects">
             <BulletList
               spacing="relaxed"
