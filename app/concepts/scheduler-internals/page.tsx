@@ -6,6 +6,7 @@ import { Callout } from "@/components/concept/callout";
 import { CodeBlock } from "@/components/concept/code-block";
 import { ConceptPage } from "@/components/concept/concept-page";
 import { DecisionTable } from "@/components/concept/decision-table";
+import { PitfallList } from "@/components/concept/pitfall-list";
 import { Section } from "@/components/concept/section";
 import { Takeaways } from "@/components/concept/takeaways";
 import { ShowMeTimers, TimersProvider } from "@/components/sims/scheduler/store";
@@ -14,7 +15,7 @@ import { WheelStepper } from "@/components/sims/scheduler/wheel-stepper";
 import { StickySim } from "@/components/viz/sticky-sim";
 import type { Strategy } from "@/lib/sim/scheduler";
 import { conceptMetadata } from "@/lib/metadata";
-import { ALARM_ANALOGY, DECIDE_OPTIONS, DECIDE_ROWS, LOOP_CODE, SCHEDULED_CODE, TAKEAWAYS, WHEEL_ANALOGY } from "./content";
+import { ALARM_ANALOGY, DECIDE_OPTIONS, DECIDE_ROWS, LOOP_CODE, PITFALLS, SCHEDULED_CODE, TAKEAWAYS, WHEEL_ANALOGY } from "./content";
 
 const SLUG = "scheduler-internals";
 
@@ -195,6 +196,10 @@ export default function SchedulerPage() {
         </Section>
 
         <div className="max-w-3xl space-y-14">
+          <Section id="mistakes" title="Common mistakes">
+            <PitfallList items={PITFALLS} />
+          </Section>
+
           <Section id="connections" title="Where this connects">
             <BulletList
               spacing="relaxed"

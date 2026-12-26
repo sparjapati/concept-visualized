@@ -1,6 +1,7 @@
 /** Text and data for the scheduler internals page, kept apart from its layout in page.tsx. */
 import type { AnalogyItem } from "@/components/concept/analogy";
 import type { DecisionRow } from "@/components/concept/decision-table";
+import type { Pitfall } from "@/components/concept/pitfall-list";
 
 export const ALARM_ANALOGY: AnalogyItem[] = [
   { analogy: "watching the clock every second, waiting for 7:00", stands_for: "polling: waking just to find it isn’t time yet" },
@@ -107,4 +108,32 @@ export const TAKEAWAYS = [
     <strong>@Scheduled computes the next fire time once per run,</strong> follows the wall clock (mind daylight saving), and runs on
     every instance unless you add a lock or leader election.
   </>,
+];
+
+export const PITFALLS: Pitfall[] = [
+  {
+    mistake: "Leaving Spring Boot’s scheduler pool at its default size",
+    consequence:
+      "Boot’s auto-configured scheduler has one thread (spring.task.scheduling.pool.size=1, unless virtual threads are enabled), so one slow @Scheduled job delays every other job behind it. Raise the pool size, or hand long work to its own executor.",
+  },
+  {
+    mistake: "Letting an exception escape a ScheduledExecutorService task",
+    consequence:
+      "Its Javadoc is explicit: if any run of a periodic task throws, later runs are suppressed. The job stops for good with nothing in the logs. Catch and log inside the task. (Spring’s @Scheduled logs the error and keeps the schedule.)",
+  },
+  {
+    mistake: "Using fixedRate for a job whose duration varies",
+    consequence:
+      "fixedRate measures from each start, so when a run overruns its period the next starts as soon as it finishes: runs go back to back and the job never rests. fixedDelay waits a full delay after each finish, which is what most cleanup and polling jobs want.",
+  },
+  {
+    mistake: "Still using java.util.Timer",
+    consequence:
+      "A Timer runs every task on one thread, and an exception from any task kills that thread and cancels the Timer, so all its other tasks stop and new schedule() calls throw. Use a ScheduledThreadPoolExecutor.",
+  },
+  {
+    mistake: "Setting ShedLock’s lockAtMostFor close to the job’s run time",
+    consequence:
+      "The lock is released after lockAtMostFor even if the job is still running, so a slow run lets a second instance start the same job. ShedLock’s docs say to set it much longer than normal execution; it is only a safety net for a node that died.",
+  },
 ];
