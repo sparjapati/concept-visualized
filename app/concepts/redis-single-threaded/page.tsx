@@ -7,6 +7,7 @@ import { CodeBlock } from "@/components/concept/code-block";
 import { ConceptPage } from "@/components/concept/concept-page";
 import { DataTable } from "@/components/concept/data-table";
 import { DecisionTable } from "@/components/concept/decision-table";
+import { PitfallList } from "@/components/concept/pitfall-list";
 import { Section } from "@/components/concept/section";
 import { Takeaways } from "@/components/concept/takeaways";
 import { IoThreads } from "@/components/sims/redis-single-threaded/io-threads";
@@ -16,7 +17,7 @@ import { RedisRaceProvider, ShowMeRedisRace } from "@/components/sims/redis-sing
 import { StickySim } from "@/components/viz/sticky-sim";
 import type { Race } from "@/lib/sim/redis-single-threaded";
 import { conceptMetadata } from "@/lib/metadata";
-import { CASHIER_ANALOGY, DECIDE_OPTIONS, DECIDE_ROWS, GET_SET_CODE, INCR_CODE, MULTI_CODE, TAKEAWAYS, USE_CASES } from "./content";
+import { CASHIER_ANALOGY, DECIDE_OPTIONS, DECIDE_ROWS, GET_SET_CODE, INCR_CODE, MULTI_CODE, PITFALLS, TAKEAWAYS, USE_CASES } from "./content";
 
 const SLUG = "redis-single-threaded";
 
@@ -260,6 +261,10 @@ export default function RedisSingleThreadedPage() {
               </Link>
               ), so teams reach for it there less often, even though Redis is fully capable.
             </p>
+          </Section>
+
+          <Section id="mistakes" title="Common mistakes">
+            <PitfallList items={PITFALLS} />
           </Section>
 
           <Section id="connections" title="Where this connects">

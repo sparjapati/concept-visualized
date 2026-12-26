@@ -2,6 +2,7 @@
 import type { AnalogyItem } from "@/components/concept/analogy";
 import type { DataTableRow } from "@/components/concept/data-table";
 import type { DecisionRow } from "@/components/concept/decision-table";
+import type { Pitfall } from "@/components/concept/pitfall-list";
 
 const row = (key: string, ...cells: React.ReactNode[]): DataTableRow => ({ key, cells });
 
@@ -147,4 +148,32 @@ export const TAKEAWAYS = [
     <strong>More than a cache:</strong> sessions, rate limits, leaderboards, locks, queues, counters and geo all fall out of its data
     structures; caching dominates because it’s the cheapest one to adopt.
   </>,
+];
+
+export const PITFALLS: Pitfall[] = [
+  {
+    mistake: "Sending MULTI, WATCH and EXEC over a connection pool one command at a time",
+    consequence:
+      "A transaction belongs to one connection, so if the pool hands each command a different connection, EXEC runs on a connection that never saw MULTI or WATCH. Run the whole block on one connection: in Spring Data Redis, inside a SessionCallback.",
+  },
+  {
+    mistake: "Moving multi-key code to Redis Cluster unchanged",
+    consequence:
+      "Keys are spread over 16,384 hash slots, and a multi-key command, transaction or script whose keys sit in different slots fails with CROSSSLOT. Put keys that change together in one slot with a hash tag (user:{42}:cart, user:{42}:views), and pass every key a script touches in KEYS so the client can route it.",
+  },
+  {
+    mistake: "Sending a hundred commands as a hundred round trips",
+    consequence:
+      "Each command is fast, but each round trip costs network latency, so a loop of GETs spends almost all its time waiting. Use MGET/MSET or a pipeline, which sends many commands before reading the replies.",
+  },
+  {
+    mistake: "Opening a new connection for every request",
+    consequence:
+      "Each connect adds a TCP (and often TLS) handshake before the command, and thousands of short-lived clients cost Redis memory and file descriptors. Reuse connections from a pool, or one multiplexed connection as Lettuce does.",
+  },
+  {
+    mistake: "Letting one key take most of the traffic",
+    consequence:
+      "A single hot key lives on one node and is served by that node’s one thread, so adding replicas or cluster nodes doesn’t spread its load. Split it (counter:{n} shards summed on read), or cache it briefly in the application.",
+  },
 ];
