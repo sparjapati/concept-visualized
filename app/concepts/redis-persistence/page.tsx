@@ -6,6 +6,7 @@ import { CodeBlock } from "@/components/concept/code-block";
 import { ConceptPage } from "@/components/concept/concept-page";
 import { DataTable } from "@/components/concept/data-table";
 import { DecisionTable } from "@/components/concept/decision-table";
+import { PitfallList } from "@/components/concept/pitfall-list";
 import { Section } from "@/components/concept/section";
 import { Takeaways } from "@/components/concept/takeaways";
 import { AofRewrite } from "@/components/sims/redis-persistence/aof-rewrite";
@@ -15,7 +16,7 @@ import { RedisCrashProvider, ShowMeRedisCrash } from "@/components/sims/redis-pe
 import { StickySim } from "@/components/viz/sticky-sim";
 import type { Mode } from "@/lib/sim/redis-persistence";
 import { conceptMetadata } from "@/lib/metadata";
-import { DECIDE_OPTIONS, DECIDE_ROWS, EXAMPLE, TAKEAWAYS, WHICH, WHITEBOARD_ANALOGY } from "./content";
+import { DECIDE_OPTIONS, DECIDE_ROWS, EXAMPLE, PITFALLS, TAKEAWAYS, WHICH, WHITEBOARD_ANALOGY } from "./content";
 
 const SLUG = "redis-persistence";
 
@@ -196,6 +197,10 @@ export default function RedisPersistencePage() {
         </Section>
 
         <div className="max-w-3xl space-y-14">
+          <Section id="mistakes" title="Common mistakes">
+            <PitfallList items={PITFALLS} />
+          </Section>
+
           <Section id="connections" title="Where this connects">
             <BulletList
               spacing="relaxed"

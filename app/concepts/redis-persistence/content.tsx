@@ -2,6 +2,7 @@
 import type { AnalogyItem } from "@/components/concept/analogy";
 import type { DataTableRow } from "@/components/concept/data-table";
 import type { DecisionRow } from "@/components/concept/decision-table";
+import type { Pitfall } from "@/components/concept/pitfall-list";
 
 const row = (key: string, ...cells: React.ReactNode[]): DataTableRow => ({ key, cells });
 
@@ -106,4 +107,32 @@ export const TAKEAWAYS = [
   <>
     <strong>In practice, run both:</strong> hybrid AOF gives AOF’s durability with close to RDB’s file size and restart speed.
   </>,
+];
+
+export const PITFALLS: Pitfall[] = [
+  {
+    mistake: "Turning persistence off on a master that restarts automatically",
+    consequence:
+      "It comes back empty, its replicas sync from it, and they wipe their own copies: every node loses the data. Redis’s replication docs warn about exactly this, even with Sentinel, which can miss a fast restart. Keep persistence on the master, or disable automatic restarts.",
+  },
+  {
+    mistake: "Counting replicas as durability",
+    consequence:
+      "Replication is asynchronous, so a write acknowledged by the master can be lost when it fails over before the replica received it. WAIT narrows that window, but Redis’s docs say it does not make Redis strongly consistent. Pick persistence settings for the loss you can accept, separately from replication.",
+  },
+  {
+    mistake: "Leaving vm.overcommit_memory at its default",
+    consequence:
+      "Under the kernel’s default heuristic, the fork for BGSAVE or an AOF rewrite can fail on a box without enough free memory to cover a full copy, even though copy-on-write would never need it. Redis’s admin guide says to set vm.overcommit_memory = 1 (and to disable transparent huge pages).",
+  },
+  {
+    mistake: "Turning off stop-writes-on-bgsave-error to make MISCONF errors go away",
+    consequence:
+      "With it on (the default), Redis refuses writes once a background save fails, which is how you find out the disk is full or the fork failed. Turning it off keeps writes flowing with nothing being saved. Fix the save, and alert on rdb_last_bgsave_status.",
+  },
+  {
+    mistake: "Keeping dump.rdb only on the Redis server",
+    consequence:
+      "A lost disk or instance takes the backups with it. Copy RDB snapshots off the machine on a schedule, keep several generations, and test restoring one.",
+  },
 ];
