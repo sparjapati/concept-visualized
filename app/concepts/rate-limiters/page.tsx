@@ -362,19 +362,11 @@ Burst of 10 requests: allowed instantly (bucket had 10 tokens)
             <InfoCardGrid>
               <InfoCard title="Data plane" icon={Zap}>
                 <p>Serves requests. It must be:</p>
-                <ul className="list-disc space-y-0.5 pl-5">
-                  {DATA_PLANE_NEEDS.map((n) => (
-                    <li key={n}>{n}</li>
-                  ))}
-                </ul>
+                <BulletList items={DATA_PLANE_NEEDS} />
               </InfoCard>
               <InfoCard title="Control plane" icon={Cpu}>
                 <p>Works in the background. It is responsible for:</p>
-                <ul className="list-disc space-y-0.5 pl-5">
-                  {CONTROL_PLANE_JOBS.map((n) => (
-                    <li key={n}>{n}</li>
-                  ))}
-                </ul>
+                <BulletList items={CONTROL_PLANE_JOBS} />
               </InfoCard>
             </InfoCardGrid>
           </Section>

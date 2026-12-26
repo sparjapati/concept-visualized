@@ -188,22 +188,25 @@ export default function SagaPatternPage() {
             <Section id="step-kinds" title="Compensatable, pivot and retriable steps">
               <p>It helps to classify each step by what can happen to it after it succeeds:</p>
               <FlowChain label="The checkout's steps by kind" steps={STEP_KINDS} />
-              <ul className="list-disc space-y-1.5 pl-5">
-                <li>
-                  <strong>Compensatable</strong> steps can be undone: create order (→ cancel), reserve stock (→
-                  release).
-                </li>
-                <li>
-                  The <strong>pivot</strong> step is the go/no-go point. Once it succeeds, the saga is committed to
-                  finishing. Here that’s <strong>charge payment</strong>.
-                </li>
-                <li>
-                  <strong>Retriable</strong> steps come after the pivot and are designed to always{" "}
-                  <em>eventually</em> succeed with enough retries, so they never need compensating. Here that’s{" "}
-                  <strong>create shipment</strong>: if Shipping is down, you retry until it’s up. You don’t refund
-                  the customer because a warehouse API had an outage.
-                </li>
-              </ul>
+              <BulletList
+                spacing="relaxed"
+                items={[
+                  <>
+                    <strong>Compensatable</strong> steps can be undone: create order (→ cancel), reserve stock (→
+                    release).
+                  </>,
+                  <>
+                    The <strong>pivot</strong> step is the go/no-go point. Once it succeeds, the saga is committed to
+                    finishing. Here that’s <strong>charge payment</strong>.
+                  </>,
+                  <>
+                    <strong>Retriable</strong> steps come after the pivot and are designed to always{" "}
+                    <em>eventually</em> succeed with enough retries, so they never need compensating. Here that’s{" "}
+                    <strong>create shipment</strong>: if Shipping is down, you retry until it’s up. You don’t refund
+                    the customer because a warehouse API had an outage.
+                  </>,
+                ]}
+              />
               <ShowMeButton action={{ type: "preset", preset: "shipping-retry" }}>
                 Show me: Shipping is down for a while
               </ShowMeButton>
@@ -238,22 +241,25 @@ export default function SagaPatternPage() {
                 <strong>charged customer and a cancelled order</strong>, the worst outcome in e-commerce. The right
                 responses:
               </p>
-              <ul className="list-disc space-y-1.5 pl-5">
-                <li>
-                  <strong>Retry the same command with the same <code>paymentId</code></strong> as the idempotency key.
-                  If the charge already happened, Payment Service (and the gateway behind it) returns the original
-                  result instead of charging again.
-                </li>
-                <li>
-                  Or <strong>ask</strong>: <code>GET /payments/p-42</code>. Many payment gateways expose exactly this
-                  status lookup.
-                </li>
-                <li>
-                  If neither resolves it, move the saga to <code>PAYMENT_UNKNOWN</code> and let a{" "}
-                  <strong>reconciliation job</strong> compare against the gateway’s settlement report later, instead
-                  of guessing now.
-                </li>
-              </ul>
+              <BulletList
+                spacing="relaxed"
+                items={[
+                  <>
+                    <strong>Retry the same command with the same <code>paymentId</code></strong> as the idempotency key.
+                    If the charge already happened, Payment Service (and the gateway behind it) returns the original
+                    result instead of charging again.
+                  </>,
+                  <>
+                    Or <strong>ask</strong>: <code>GET /payments/p-42</code>. Many payment gateways expose exactly this
+                    status lookup.
+                  </>,
+                  <>
+                    If neither resolves it, move the saga to <code>PAYMENT_UNKNOWN</code> and let a{" "}
+                    <strong>reconciliation job</strong> compare against the gateway’s settlement report later, instead
+                    of guessing now.
+                  </>,
+                ]}
+              />
             </Section>
 
             <Section id="compensations-fail" title="When compensations fail">
@@ -290,24 +296,27 @@ export default function SagaPatternPage() {
                 not in memory:
               </p>
               <CodeBlock language="sql" caption="The saga state table" code={SAGA_TABLE_SQL} />
-              <ul className="list-disc space-y-1.5 pl-5">
-                <li>
-                  <strong>Each state transition and the next command commit together.</strong> Moving to{" "}
-                  <code>PAYMENT_PENDING</code> and writing the <code>ChargePayment</code> command into the
-                  orchestrator’s outbox happen in one local transaction. Otherwise the orchestrator can crash with the
-                  state advanced but the command never sent, or the reverse.
-                </li>
-                <li>
-                  <strong>Recovery after a crash</strong> is then just: on startup, or continuously, load the sagas
-                  not in a terminal state and continue from their current state. A command may already have been sent
-                  before the crash and will be sent again, so <strong>participants must be idempotent</strong>.
-                </li>
-                <li>
-                  <strong>Timeouts become queryable.</strong> A scheduled job finds the sagas past their deadline and
-                  decides per step: re-send, query status, or compensate. That job is a claimed work queue, so the
-                  usual claiming and lease rules apply to it.
-                </li>
-              </ul>
+              <BulletList
+                spacing="relaxed"
+                items={[
+                  <>
+                    <strong>Each state transition and the next command commit together.</strong> Moving to{" "}
+                    <code>PAYMENT_PENDING</code> and writing the <code>ChargePayment</code> command into the
+                    orchestrator’s outbox happen in one local transaction. Otherwise the orchestrator can crash with the
+                    state advanced but the command never sent, or the reverse.
+                  </>,
+                  <>
+                    <strong>Recovery after a crash</strong> is then just: on startup, or continuously, load the sagas
+                    not in a terminal state and continue from their current state. A command may already have been sent
+                    before the crash and will be sent again, so <strong>participants must be idempotent</strong>.
+                  </>,
+                  <>
+                    <strong>Timeouts become queryable.</strong> A scheduled job finds the sagas past their deadline and
+                    decides per step: re-send, query status, or compensate. That job is a claimed work queue, so the
+                    usual claiming and lease rules apply to it.
+                  </>,
+                ]}
+              />
               <CodeBlock language="sql" caption="The timeout scanner's query" code={TIMEOUT_SCAN_SQL} />
               <ShowMeButton action={{ type: "preset", preset: "crash" }}>
                 Show me: the orchestrator crashes while ChargePayment is in flight
@@ -438,27 +447,30 @@ export default function SagaPatternPage() {
               twice must be a safe no-op: not a double refund, not a crash, not a double decrement of inventory back
               into stock. What that looks like in practice:
             </p>
-            <ul className="list-disc space-y-1.5 pl-5">
-              <li>
-                <strong>Key the compensation to the forward action’s identity</strong>, not to the message. “Refund{" "}
-                <code>paymentId</code> p-42” can be checked against a <code>refunds</code> table with a unique
-                constraint on <code>payment_id</code>, so a second refund for the same payment is rejected however many
-                events ask for it. “Release reservation r-9” is a conditional update; zero rows updated means it was
-                already done, so report success.
-              </li>
-              <li>
-                <strong>Treat “nothing to undo” as success.</strong> If the release arrives for a reservation that was
-                never made (the reserve command was lost), the compensation still succeeds. Otherwise the saga gets
-                stuck retrying an undo that can never apply.
-              </li>
-              <li>
-                <strong>Handle the compensation overtaking the forward action.</strong> With retries and redelivery,{" "}
-                <code>ReleaseStock(order 42)</code> can arrive <em>before</em> a delayed{" "}
-                <code>ReserveStock(order 42)</code>. Record a tombstone (“order 42 cancelled”) when the release finds
-                nothing. The late reserve then checks it and refuses, instead of holding stock for a dead order
-                forever.
-              </li>
-            </ul>
+            <BulletList
+              spacing="relaxed"
+              items={[
+                <>
+                  <strong>Key the compensation to the forward action’s identity</strong>, not to the message. “Refund{" "}
+                  <code>paymentId</code> p-42” can be checked against a <code>refunds</code> table with a unique
+                  constraint on <code>payment_id</code>, so a second refund for the same payment is rejected however many
+                  events ask for it. “Release reservation r-9” is a conditional update; zero rows updated means it was
+                  already done, so report success.
+                </>,
+                <>
+                  <strong>Treat “nothing to undo” as success.</strong> If the release arrives for a reservation that was
+                  never made (the reserve command was lost), the compensation still succeeds. Otherwise the saga gets
+                  stuck retrying an undo that can never apply.
+                </>,
+                <>
+                  <strong>Handle the compensation overtaking the forward action.</strong> With retries and redelivery,{" "}
+                  <code>ReleaseStock(order 42)</code> can arrive <em>before</em> a delayed{" "}
+                  <code>ReserveStock(order 42)</code>. Record a tombstone (“order 42 cancelled”) when the release finds
+                  nothing. The late reserve then checks it and refuses, instead of holding stock for a dead order
+                  forever.
+                </>,
+              ]}
+            />
             <CodeBlock language="sql" caption="An idempotent release" code={RELEASE_SQL} />
             <IdempotentRelease />
           </Section>
