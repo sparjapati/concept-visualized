@@ -422,7 +422,7 @@ export const PITFALLS: Pitfall[] = [
   {
     mistake: "Running INCR and EXPIRE as two separate Redis calls",
     consequence:
-      "If the process dies between them, the counter has no expiry and the client stays blocked for good; a GET-then-SET check is worse, letting concurrent requests all read the same count. Make the update atomic: a Lua script, or SET key 0 EX 60 NX followed by INCR.",
+      "If the process dies between them, the counter has no expiry and the client stays blocked for good; a GET-then-SET check is worse, letting concurrent requests all read the same count. Run both in one Lua script, or create the key with its expiry first (SET key 0 EX 60 NX) and then INCR, which keeps the expiry.",
   },
   {
     mistake: "Keying limits on an IP taken from X-Forwarded-For",
