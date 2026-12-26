@@ -4,7 +4,7 @@ import { ArrowRight, Clock } from "lucide-react";
 import { PUBLISHED, TRACKS, getConcept } from "@/lib/concepts";
 import { pageMetadata } from "@/lib/metadata";
 import { ROADMAP, isPublishedStep, type RoadmapStep } from "@/lib/roadmap";
-import { ResetProgress, StepBadge, TrackVisited, VisitedNote } from "@/components/roadmap/progress";
+import { ResetProgress, StepBadge, TrackCompleted, CompletedNote } from "@/components/roadmap/progress";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = pageMetadata({
@@ -80,7 +80,7 @@ export default function RoadmapPage() {
               </span>
             </h2>
             <p className="text-sm text-muted-foreground text-pretty">{track.blurb}</p>
-            <TrackVisited slugs={liveSlugs} />
+            <TrackCompleted slugs={liveSlugs} />
           </div>
           <ol className="space-y-10">
             {stages.map((stage, i) => (
@@ -131,7 +131,7 @@ function Step({ step, number }: { step: RoadmapStep; number: number }) {
           <span className="flex items-center justify-between gap-2">
             <span className="font-medium">
               {c.title}
-              <VisitedNote slug={c.slug} />
+              <CompletedNote slug={c.slug} />
             </span>
             <ArrowRight
               aria-hidden

@@ -3,10 +3,11 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { getConcept, PUBLISHED, trackTitle } from "@/lib/concepts";
 import { roadmapPosition } from "@/lib/roadmap";
 import { PageContents } from "./page-contents";
-import { RecordVisit } from "./record-visit";
+import { CompletionCheck } from "./completion-check";
 
 /**
- * Shared frame of every concept page: title and tagline, the page's content, links to related published concepts,
+ * Shared frame of every concept page: title and tagline, the page's content, the "mark as completed" box (unless
+ * the content already placed it), links to related published concepts,
  * then the previous and next steps in the track's learning order.
  */
 export function ConceptPage({ slug, children }: { slug: string; children: React.ReactNode }) {
@@ -18,7 +19,6 @@ export function ConceptPage({ slug, children }: { slug: string; children: React.
 
   return (
     <article className="space-y-12">
-      <RecordVisit slug={slug} />
       <header className="max-w-3xl space-y-3">
         <p className="flex items-center gap-2 font-mono text-xs font-medium tracking-widest text-muted-foreground uppercase">
           <span aria-hidden className="size-1.5 rounded-full bg-flow-primary" />
@@ -32,6 +32,9 @@ export function ConceptPage({ slug, children }: { slug: string; children: React.
       </header>
 
       {children}
+
+      {/* Hidden by CSS on pages whose "Where this connects" section already shows it. */}
+      <CompletionCheck placement="end" />
 
       {related.length > 0 && (
         <nav aria-labelledby="related-heading" className="space-y-3 border-t pt-8">
