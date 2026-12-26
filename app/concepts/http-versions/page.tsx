@@ -7,6 +7,7 @@ import { CodeBlock } from "@/components/concept/code-block";
 import { ConceptPage } from "@/components/concept/concept-page";
 import { DataTable } from "@/components/concept/data-table";
 import { DecisionTable } from "@/components/concept/decision-table";
+import { PitfallList } from "@/components/concept/pitfall-list";
 import { Section } from "@/components/concept/section";
 import { SubHeading } from "@/components/concept/sub-heading";
 import { Takeaways } from "@/components/concept/takeaways";
@@ -22,6 +23,7 @@ import {
   H10_FLOW,
   H11_FEATURES,
   HOL_BLOCK,
+  PITFALLS,
   SIDE_BY_SIDE,
   TAKEAWAYS,
   TIMELINE,
@@ -261,6 +263,10 @@ export default function HttpVersionsPage() {
         </Section>
 
         <div className="max-w-3xl space-y-14">
+          <Section id="mistakes" title="Common mistakes">
+            <PitfallList items={PITFALLS} />
+          </Section>
+
           <Section id="key-takeaways" title="Key takeaways">
             <Takeaways items={TAKEAWAYS} />
             <Callout tone="side">

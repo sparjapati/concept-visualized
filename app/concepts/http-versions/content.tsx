@@ -2,6 +2,7 @@
 import type { AnalogyItem } from "@/components/concept/analogy";
 import type { DataTableRow } from "@/components/concept/data-table";
 import type { DecisionRow } from "@/components/concept/decision-table";
+import type { Pitfall } from "@/components/concept/pitfall-list";
 
 const row = (key: string, ...cells: React.ReactNode[]): DataTableRow => ({ key, cells });
 
@@ -145,4 +146,32 @@ export const TAKEAWAYS = [
     Practical HTTP/2 details: TLS-only in browsers, lowercase headers, <code>:authority</code> instead of <code>Host</code>, no{" "}
     <code>Connection</code> or <code>Transfer-Encoding</code>, no <code>Upgrade</code> handshake, and it’s mandatory for gRPC.
   </>,
+];
+
+export const PITFALLS: Pitfall[] = [
+  {
+    mistake: "Keeping domain sharding after moving to HTTP/2",
+    consequence:
+      "Each extra hostname costs its own DNS lookup, handshake and congestion window, and splits the requests HTTP/2 could have multiplexed on one connection. A browser only reuses a connection for another hostname when the certificate covers it (and most also want the same IP address). Serve assets from one origin.",
+  },
+  {
+    mistake: "Assuming HTTP/2 at the browser means HTTP/2 to the backend",
+    consequence:
+      "CDNs and load balancers usually terminate HTTP/2 and open their own connections to the origin, often HTTP/1.1 (NGINX’s proxy_pass could only speak 1.0 or 1.1 upstream until proxy_http_version 2 arrived in 1.29.4). That’s fine for web pages and breaks gRPC, which needs HTTP/2 end to end; check what each hop actually speaks.",
+  },
+  {
+    mistake: "Turning on HTTP/3 and blocking UDP 443",
+    consequence:
+      "Browsers learn about HTTP/3 from an Alt-Svc header or an HTTPS DNS record, try QUIC over UDP, and quietly fall back to TCP when it’s blocked, so a firewall rule can leave you on HTTP/2 without anyone noticing. Open UDP 443 and keep HTTP/2 over TCP as the fallback.",
+  },
+  {
+    mistake: "Accepting 0-RTT early data for any request",
+    consequence:
+      "Data sent in a resumed connection’s first flight can be replayed by an attacker, so a POST that charges a card might run twice. Let only safe, idempotent requests through in early data; RFC 8470 gives servers 425 Too Early to make the client retry after the handshake.",
+  },
+  {
+    mistake: "Trusting the concurrent-streams limit to bound HTTP/2 load",
+    consequence:
+      "The Rapid Reset attack (CVE-2023-44487, disclosed in October 2023) opens and immediately cancels streams, so they never count against SETTINGS_MAX_CONCURRENT_STREAMS while the server still does work for each. Run a server version patched for it.",
+  },
 ];
