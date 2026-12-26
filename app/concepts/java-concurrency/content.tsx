@@ -2,6 +2,7 @@
 import type { AnalogyItem } from "@/components/concept/analogy";
 import type { DataTableRow } from "@/components/concept/data-table";
 import type { DecisionRow } from "@/components/concept/decision-table";
+import type { Pitfall } from "@/components/concept/pitfall-list";
 
 /** The multithreading series in roadmap order; this page is the hub for shared state. */
 export const SERIES: { slug: string; title: string; blurb: string }[] = [
@@ -366,4 +367,42 @@ export const TAKEAWAYS = [
   <>
     <strong>The tool that beats all of them is not sharing mutable state:</strong> immutability, confinement and message passing.
   </>,
+];
+
+export const PITFALLS: Pitfall[] = [
+  {
+    mistake: "Locking on a string literal, a boxed number or a field you reassign",
+    consequence:
+      "Literals are interned and small Integers are cached, so unrelated code across the JVM can end up sharing your lock; a reassigned lock field means two threads lock two different objects. Lock on a private final Any(). Since JDK 16 (JEP 390), javac warns about synchronizing on value-based classes such as Integer.",
+  },
+  {
+    mistake: "Using Executors.newFixedThreadPool for work that can arrive faster than it runs",
+    consequence:
+      "Its queue is unbounded, so under overload tasks pile up in memory until the heap runs out, with latency growing all the way; newCachedThreadPool does the same with threads. Build a ThreadPoolExecutor with a bounded queue and a rejection policy you chose.",
+  },
+  {
+    mistake: "submit()-ing a task and never looking at its Future",
+    consequence:
+      "submit() stores a thrown exception inside the Future, so if nobody calls get() the failure disappears without a log line. Call get() (or join a CompletableFuture), or use execute() so the uncaught-exception handler sees it.",
+  },
+  {
+    mistake: "Waiting on a task from inside the same bounded pool",
+    consequence:
+      "If every pool thread runs a task that blocks on a subtask queued behind it, nothing can run the subtasks: a thread-starvation deadlock, with no lock involved. Run dependent stages on a separate executor, or compose them without blocking (thenCompose).",
+  },
+  {
+    mistake: "Iterating a synchronizedList without holding its lock",
+    consequence:
+      "Each call is synchronized, the loop isn’t: a concurrent add throws ConcurrentModificationException or skips elements. The Javadoc requires synchronized(list) { … } around iteration, or use CopyOnWriteArrayList.",
+  },
+  {
+    mistake: "Creating an executor per request and never shutting it down",
+    consequence:
+      "Each one keeps its threads alive, so threads leak until the process runs out, and non-daemon threads stop the JVM exiting. Share one long-lived executor, and shut it down when the application stops.",
+  },
+  {
+    mistake: "Swapping a fixed pool for virtual threads and losing its limit",
+    consequence:
+      "A pool of 20 also capped calls to the database at 20; a virtual thread per task sends them all at once and exhausts the connection pool or the service downstream. JEP 444 says not to pool virtual threads to limit concurrency, and to use a Semaphore instead.",
+  },
 ];

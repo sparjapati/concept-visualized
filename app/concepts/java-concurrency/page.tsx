@@ -9,6 +9,7 @@ import { ConceptLink } from "@/components/concept/concept-link";
 import { ConceptPage } from "@/components/concept/concept-page";
 import { DataTable } from "@/components/concept/data-table";
 import { DecisionTable } from "@/components/concept/decision-table";
+import { PitfallList } from "@/components/concept/pitfall-list";
 import { Section } from "@/components/concept/section";
 import { SubHeading } from "@/components/concept/sub-heading";
 import { Takeaways } from "@/components/concept/takeaways";
@@ -36,6 +37,7 @@ import {
   MUTEX_CODE,
   MUTEX_ROWS,
   NO_SHARE,
+  PITFALLS,
   POOL_CODE,
   SERIES,
   SWALLOW_CODE,
@@ -582,6 +584,17 @@ export default function JavaConcurrencyPage() {
             </Section>
 
             <div className="max-w-3xl space-y-14">
+              <Section id="mistakes" title="Common mistakes">
+                <p>
+                  Deadlocks, lost updates and the other 
+                  <a href="#failure-modes" className={link}>
+                    classic failure modes
+                  </a> 
+                  are covered above. These are the everyday API mistakes:
+                </p>
+                <PitfallList items={PITFALLS} />
+              </Section>
+
               <Section id="connections" title="Where this connects">
                 <BulletList
                   spacing="relaxed"
