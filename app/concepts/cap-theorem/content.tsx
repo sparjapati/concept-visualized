@@ -2,6 +2,7 @@
 import type { AnalogyItem } from "@/components/concept/analogy";
 import type { DataTableRow } from "@/components/concept/data-table";
 import type { DecisionRow } from "@/components/concept/decision-table";
+import type { Pitfall } from "@/components/concept/pitfall-list";
 import type { Term } from "@/components/concept/term-list";
 import type { FlowStep } from "@/components/viz/flow-chain";
 
@@ -355,4 +356,63 @@ export const WHY_IT_MATTERS: Term[] = [
     term: "Coordination services (ZooKeeper)",
     detail: "The canonical CP system: majority quorum makes split brain impossible, and the minority side of a partition refusing writes is this theorem’s trade-off in code.",
   },
+];
+
+export const PITFALLS: Pitfall[] = [
+  {
+    mistake: "Labelling a whole database “CP” or “AP”",
+    consequence:
+      "The label belongs to a configuration, not a product: the same MongoDB cluster behaves differently with w: 1 or secondary reads than with its majority defaults, and Cassandra changes with every query’s consistency level. State the guarantee per operation, together with the settings that give it.",
+  },
+  {
+    mistake: "Assuming a CP database never returns stale reads",
+    consequence:
+      "Reads that skip the quorum can be stale: MongoDB documents that every read preference except primary may return stale data, and even a former primary cut off by a partition can serve stale reads for a while. Raft has the leader confirm with a majority that it still leads before answering a read for exactly this reason. Use the linearizable read path for reads that must be current.",
+  },
+  {
+    mistake: "Treating a timed-out write as a failed write",
+    consequence:
+      "The leader may have committed it before the reply was lost. Retrying a non-idempotent write applies it twice; giving up tells the user it failed when it didn’t. Send writes with an idempotency key, or read back the outcome before retrying.",
+  },
+  {
+    mistake: "Assuming R + W > N quorums make reads linearizable",
+    consequence:
+      "In Dynamo-style stores a read that overlaps an in-flight write can see the new value while a later read sees the old one, and last-write-wins can still drop one of two concurrent writes. When you need compare-and-set, use the store’s consensus path, such as Cassandra’s IF conditions, which run Paxos.",
+  },
+  {
+    mistake: "Running a CP store on two nodes, or any even number",
+    consequence:
+      "A majority of two is two, so losing either node stops writes: no better than one node. etcd’s FAQ notes a 4-member cluster tolerates one failure, the same as 3, and an even split can leave neither side with a majority. Use 3 or 5 members.",
+  },
+];
+
+export const TAKEAWAYS: React.ReactNode[] = [
+  <>
+    CAP is a <strong>conditional</strong>, not a menu: <em>if</em> the network partitions, a replicated system must
+    either refuse some requests (CP) or answer with possibly stale data (AP).
+  </>,
+  <>
+    Partitions are the environment, not a feature, so every multi-node system has P. “CA” only honestly describes a
+    single machine.
+  </>,
+  <>
+    CAP’s C is <strong>linearizability</strong> and its A means every non-failing node answers every request; neither
+    is ACID’s C or an SLA percentage.
+  </>,
+  <>
+    CAP is about <strong>replication</strong>. Sharding alone only decides how much data a partition makes
+    unavailable; the CP/AP choice is made per replica group.
+  </>,
+  <>
+    <strong>PACELC</strong> covers the other 99.9% of the time: with a healthy network you still trade latency against
+    consistency on every request.
+  </>,
+  <>
+    Choosing AP gives you eventual consistency, which needs session guarantees to feel correct and a stated conflict
+    rule to converge on anything.
+  </>,
+  <>
+    Consistency is picked <strong>per operation</strong>: strong for payments and inventory, session or eventual for
+    feeds and counters.
+  </>,
 ];

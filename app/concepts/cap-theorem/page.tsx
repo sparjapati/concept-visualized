@@ -7,8 +7,10 @@ import { CodeBlock } from "@/components/concept/code-block";
 import { ConceptPage } from "@/components/concept/concept-page";
 import { DataTable } from "@/components/concept/data-table";
 import { DecisionTable } from "@/components/concept/decision-table";
+import { PitfallList } from "@/components/concept/pitfall-list";
 import { Section } from "@/components/concept/section";
 import { SubHeading } from "@/components/concept/sub-heading";
+import { Takeaways } from "@/components/concept/takeaways";
 import { TermList } from "@/components/concept/term-list";
 import { CapSim } from "@/components/sims/cap/cap-sim";
 import { ConflictResolver } from "@/components/sims/cap/conflict-resolver";
@@ -46,11 +48,13 @@ import {
   PARTITION_CAUSES,
   PER_OPERATION_KNOBS,
   PER_SHARD,
+  PITFALLS,
   REPLICATION_SHARDING_ROWS,
   RTT_ROWS,
   SESSION,
   STORM,
   STRONG,
+  TAKEAWAYS,
   THREE_CS,
   US_EUROPE_LINK,
   WHY_IT_MATTERS,
@@ -494,6 +498,19 @@ export default function CapTheoremPage() {
 
           <Section id="why-it-matters" title="Why it matters">
             <TermList items={WHY_IT_MATTERS} />
+          </Section>
+
+          <Section id="mistakes" title="Common mistakes">
+            <p>
+              The misreadings of the theorem itself (<a href="#p-is-different" className="underline underline-offset-4 hover:text-flow-primary">“CA” systems</a>,{" "}
+              <a href="#three-cs" className="underline underline-offset-4 hover:text-flow-primary">the three Cs</a>) are covered above. These are the
+              mistakes that reach production:
+            </p>
+            <PitfallList items={PITFALLS} />
+          </Section>
+
+          <Section id="key-takeaways" title="Key takeaways">
+            <Takeaways items={TAKEAWAYS} />
           </Section>
         </div>
       </CapProvider>

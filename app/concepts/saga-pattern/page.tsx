@@ -10,6 +10,7 @@ import { PitfallList } from "@/components/concept/pitfall-list";
 import { ProsCons } from "@/components/concept/pros-cons";
 import { Section } from "@/components/concept/section";
 import { SubHeading } from "@/components/concept/sub-heading";
+import { Takeaways } from "@/components/concept/takeaways";
 import { TermList } from "@/components/concept/term-list";
 import { IdempotentRelease } from "@/components/sims/saga/idempotent-release";
 import { OutcomePicker } from "@/components/sims/saga/outcome-picker";
@@ -46,6 +47,7 @@ import {
   SAGA_TABLE_SQL,
   STEP_KINDS,
   SUCCESS_PATH,
+  TAKEAWAYS,
   TIMEOUT_SCAN_SQL,
   WEDDING_PLANNER,
 } from "./content";
@@ -477,6 +479,10 @@ export default function SagaPatternPage() {
 
           <Section id="connections" title="Where it connects">
             <TermList items={CONNECTIONS} />
+          </Section>
+
+          <Section id="key-takeaways" title="Key takeaways">
+            <Takeaways items={TAKEAWAYS} />
           </Section>
         </div>
       </SagaProvider>

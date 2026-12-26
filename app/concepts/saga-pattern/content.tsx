@@ -497,3 +497,34 @@ export const CONNECTIONS: Term[] = [
     detail: "What “service” means here: each step belongs to a different service, with its own database.",
   },
 ];
+
+export const TAKEAWAYS: React.ReactNode[] = [
+  <>
+    A saga replaces one cross-service ACID transaction with a <strong>chain of local transactions</strong>, each
+    paired with a compensating action that runs, in reverse order, if a later step fails.
+  </>,
+  <>
+    Compensation is <strong>not rollback</strong>: it is a new business action that cancels a committed one, and the
+    intermediate state was visible to everyone while it existed.
+  </>,
+  <>
+    Put cheap, undoable steps before the <strong>pivot</strong> and retriable ones after it, so a warehouse outage is
+    retried rather than refunded.
+  </>,
+  <>
+    A <strong>timeout is not a failure</strong>. Retry with the same idempotency key, ask for the status, or park the
+    saga for reconciliation; never compensate on a guess.
+  </>,
+  <>
+    Keep saga state in a database and commit each transition with its next command (an outbox), so a crashed
+    orchestrator resumes where it stopped.
+  </>,
+  <>
+    Every step and every compensation must be <strong>idempotent</strong>, treat “nothing to undo” as success, and
+    cope with arriving before the action it undoes.
+  </>,
+  <>
+    Choreography suits a few steps with simple reactions; once a saga grows past 3–4 steps or several failure paths,
+    orchestration makes the workflow explicit.
+  </>,
+];
