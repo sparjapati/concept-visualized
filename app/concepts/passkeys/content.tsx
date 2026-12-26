@@ -2,6 +2,7 @@
 import type { AnalogyItem } from "@/components/concept/analogy";
 import type { DataTableRow } from "@/components/concept/data-table";
 import type { DecisionRow } from "@/components/concept/decision-table";
+import type { Pitfall } from "@/components/concept/pitfall-list";
 
 const row = (key: string, ...cells: React.ReactNode[]): DataTableRow => ({ key, cells });
 
@@ -110,4 +111,32 @@ export const TAKEAWAYS: React.ReactNode[] = [
     Passkeys protect the <strong>ceremony</strong>, not the session after it or a weak recovery path. Malware that steals the cookie, or
     an SMS fallback, is where attackers go next.
   </>,
+];
+
+export const PITFALLS: Pitfall[] = [
+  {
+    mistake: "Picking the rpId without thinking about every domain that will log in",
+    consequence:
+      "A passkey works only on its rpId and that domain’s subdomains, and the rpId can’t be changed later without everyone creating new passkeys. Registering on login.example.com leaves example.com and shop.example.com unable to use them. Use the broadest domain you control, usually the registrable one (example.com).",
+  },
+  {
+    mistake: "Putting the email or username in the user handle",
+    consequence:
+      "The WebAuthn spec says user.id must not contain personally identifying information, because it is stored on the authenticator and returned on login. Use random bytes (the spec recommends 64) stored against the account.",
+  },
+  {
+    mistake: "Registering without excludeCredentials",
+    consequence:
+      "The same user can create a second passkey for the same account on the same device or password manager, and ends up with duplicates they can’t tell apart. Send the account’s existing credential ids so the authenticator refuses a duplicate.",
+  },
+  {
+    mistake: "Allowing one passkey per account, with no way to manage them",
+    consequence:
+      "A user who loses the one device falls back to recovery, the weakest path. Let users add several passkeys, name them, see when each was last used, and revoke one without touching the others.",
+  },
+  {
+    mistake: "Still requiring the password before the passkey",
+    consequence:
+      "The password can still be phished and stuffed, so the account is only as strong as before plus a step. A passkey with user verification is already two factors (the device and the local unlock); let it sign in on its own and retire the password once the user has one.",
+  },
 ];

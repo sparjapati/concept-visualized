@@ -7,6 +7,7 @@ import { CodeBlock } from "@/components/concept/code-block";
 import { ConceptPage } from "@/components/concept/concept-page";
 import { DataTable } from "@/components/concept/data-table";
 import { DecisionTable } from "@/components/concept/decision-table";
+import { PitfallList } from "@/components/concept/pitfall-list";
 import { Section } from "@/components/concept/section";
 import { Takeaways } from "@/components/concept/takeaways";
 import { PasskeySim } from "@/components/sims/passkeys/passkey-sim";
@@ -14,7 +15,7 @@ import { PasskeyProvider, ShowMePasskey } from "@/components/sims/passkeys/store
 import { StickySim } from "@/components/viz/sticky-sim";
 import type { Attack, Ceremony } from "@/lib/sim/passkeys";
 import { conceptMetadata } from "@/lib/metadata";
-import { CHECKS, KEYCHAIN_ANALOGY, SYNC_OPTIONS, SYNC_ROWS, TAKEAWAYS, VERIFY_CODE } from "./content";
+import { CHECKS, KEYCHAIN_ANALOGY, PITFALLS, SYNC_OPTIONS, SYNC_ROWS, TAKEAWAYS, VERIFY_CODE } from "./content";
 
 const SLUG = "passkeys";
 
@@ -250,6 +251,10 @@ export default function PasskeysPage() {
         </Section>
 
         <div className="max-w-3xl space-y-14">
+          <Section id="mistakes" title="Common mistakes">
+            <PitfallList items={PITFALLS} />
+          </Section>
+
           <Section id="connections" title="Where this connects">
             <BulletList
               spacing="relaxed"
