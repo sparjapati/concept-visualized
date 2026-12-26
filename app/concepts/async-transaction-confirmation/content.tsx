@@ -2,6 +2,7 @@
 import type { AnalogyItem } from "@/components/concept/analogy";
 import type { DataTableRow } from "@/components/concept/data-table";
 import type { DecisionRow } from "@/components/concept/decision-table";
+import type { Pitfall } from "@/components/concept/pitfall-list";
 
 const row = (key: string, ...cells: React.ReactNode[]): DataTableRow => ({ key, cells });
 
@@ -106,4 +107,37 @@ export const TAKEAWAYS = [
     <strong>Make the submit idempotent,</strong> show a first-class pending state with a timeout, and resolve orders stuck in
     PENDING on the server.
   </>,
+];
+
+export const PITFALLS: Pitfall[] = [
+  {
+    mistake: "Showing “Payment successful” when the 202 arrives",
+    consequence:
+      "202 only means the order was received. When the payment later fails, the user has already been told it worked. Show “processing” until the status resource says SUCCEEDED.",
+  },
+  {
+    mistake: "Generating a new Idempotency-Key on every retry",
+    consequence:
+      "A key created inside the HTTP retry loop is different on each attempt, so a submit that timed out after the server accepted it is processed twice. Create the key once per user action and reuse it for every retry of that action.",
+  },
+  {
+    mistake: "Letting the user press Pay again after the spinner times out",
+    consequence:
+      "The first order is still being processed; a second submit with a fresh key creates a second order and can charge twice. After the client timeout, show the pending order and keep resolving it instead of offering a new submit.",
+  },
+  {
+    mistake: "Applying status updates in the order they arrive",
+    consequence:
+      "Channels race: a stale PENDING from a slow poll can land after a SUCCEEDED push and flip the screen back to a spinner. Let a status only move forward, and never leave a terminal state once reached.",
+  },
+  {
+    mistake: "Polling at a fixed short interval with no end",
+    consequence:
+      "Every open screen hammers the status endpoint, and a backlog downstream makes it worse just when the system is slowest. Honour Retry-After, back off the interval, and stop once the order reaches a terminal state or the screen closes.",
+  },
+  {
+    mistake: "Trusting a webhook just because it reached your URL",
+    consequence:
+      "Anyone who finds the endpoint can post “payment succeeded”. Verify the sender’s signature (payment gateways sign their webhooks), or treat the webhook as a hint and fetch the payment from the provider’s API before acting.",
+  },
 ];

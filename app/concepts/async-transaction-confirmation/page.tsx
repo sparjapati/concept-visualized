@@ -7,6 +7,7 @@ import { CodeBlock } from "@/components/concept/code-block";
 import { ConceptPage } from "@/components/concept/concept-page";
 import { DataTable } from "@/components/concept/data-table";
 import { DecisionTable } from "@/components/concept/decision-table";
+import { PitfallList } from "@/components/concept/pitfall-list";
 import { Section } from "@/components/concept/section";
 import { SubHeading } from "@/components/concept/sub-heading";
 import { Takeaways } from "@/components/concept/takeaways";
@@ -16,7 +17,7 @@ import { ConfirmProvider, ShowMeConfirm } from "@/components/sims/async-confirma
 import { StickySim } from "@/components/viz/sticky-sim";
 import type { Channel, Situation } from "@/lib/sim/async-confirmation";
 import { conceptMetadata } from "@/lib/metadata";
-import { DECIDE_OPTIONS, DECIDE_ROWS, RACE_TABLE, RESTAURANT_ANALOGY, SUBMIT_REQUEST, SUBMIT_RESPONSE, TAKEAWAYS } from "./content";
+import { DECIDE_OPTIONS, DECIDE_ROWS, PITFALLS, RACE_TABLE, RESTAURANT_ANALOGY, SUBMIT_REQUEST, SUBMIT_RESPONSE, TAKEAWAYS } from "./content";
 
 const SLUG = "async-transaction-confirmation";
 
@@ -204,6 +205,10 @@ export default function AsyncConfirmationPage() {
         </Section>
 
         <div className="max-w-3xl space-y-14">
+          <Section id="mistakes" title="Common mistakes">
+            <PitfallList items={PITFALLS} />
+          </Section>
+
           <Section id="connections" title="Where this connects">
             <BulletList
               spacing="relaxed"
