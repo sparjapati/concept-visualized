@@ -6,6 +6,7 @@ import { Callout } from "@/components/concept/callout";
 import { CodeBlock } from "@/components/concept/code-block";
 import { ConceptPage } from "@/components/concept/concept-page";
 import { DecisionTable } from "@/components/concept/decision-table";
+import { PitfallList } from "@/components/concept/pitfall-list";
 import { Section } from "@/components/concept/section";
 import { Takeaways } from "@/components/concept/takeaways";
 import { RelaySim } from "@/components/sims/totp/relay-sim";
@@ -13,7 +14,7 @@ import { ClockProvider, ShowMeClock } from "@/components/sims/totp/store";
 import { TotpSim } from "@/components/sims/totp/totp-sim";
 import { StickySim } from "@/components/viz/sticky-sim";
 import { conceptMetadata } from "@/lib/metadata";
-import { DIAL_ANALOGY, ENROLMENT_URI, HOTP_CODE, SECOND_FACTOR_OPTIONS, SECOND_FACTOR_ROWS, TAKEAWAYS, VERIFY_CODE } from "./content";
+import { DIAL_ANALOGY, ENROLMENT_URI, HOTP_CODE, PITFALLS, SECOND_FACTOR_OPTIONS, SECOND_FACTOR_ROWS, TAKEAWAYS, VERIFY_CODE } from "./content";
 
 const SLUG = "totp";
 
@@ -177,6 +178,10 @@ export default function TotpPage() {
         </Section>
 
         <div className="max-w-3xl space-y-14">
+          <Section id="mistakes" title="Common mistakes">
+            <PitfallList items={PITFALLS} />
+          </Section>
+
           <Section id="connections" title="Where this connects">
             <BulletList
               spacing="relaxed"

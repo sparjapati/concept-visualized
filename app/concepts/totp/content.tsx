@@ -24,6 +24,7 @@ fun hotp(secret: ByteArray, counter: Long, digits: Int = 6): String {
 }
 
 fun totp(secret: ByteArray, unixSeconds: Long) = hotp(secret, unixSeconds / 30)`;
+import type { Pitfall } from "@/components/concept/pitfall-list";
 
 export const VERIFY_CODE = `fun verify(account: Account, submitted: String, nowSeconds: Long, window: Int = 1): Boolean {
     val step = nowSeconds / 30
@@ -140,4 +141,32 @@ export const TAKEAWAYS: React.ReactNode[] = [
   <>
     It still beats SMS: no carrier, no SIM-swap, works offline. Use it as the default second factor where passkeys are not available yet.
   </>,
+];
+
+export const PITFALLS: Pitfall[] = [
+  {
+    mistake: "Turning 2FA on as soon as the QR code is shown",
+    consequence:
+      "If the scan failed or the user closed the page, the account now demands codes from an app that has no secret: a lockout on the first login. Keep the new secret pending until the user enters a valid code from the app.",
+  },
+  {
+    mistake: "Showing the QR code again on the settings page",
+    consequence:
+      "Anyone who gets a moment in a logged-in session can photograph it and generate codes for ever. Show the secret once at enrolment; to move to a new phone, enrol a new secret and invalidate the old one.",
+  },
+  {
+    mistake: "No recovery codes, or recovery codes stored in plain text",
+    consequence:
+      "A lost phone means a support ticket and a manual identity check, the path attackers target. Issue a set of single-use recovery codes at enrolment, and store them hashed like passwords, because each one is as good as a password and a code together.",
+  },
+  {
+    mistake: "Letting a session alone turn 2FA off",
+    consequence:
+      "A stolen session cookie can remove the second factor and keep the account. Ask for a current TOTP code (or a recovery code) before disabling 2FA or changing the email it falls back to, and notify the user when it happens.",
+  },
+  {
+    mistake: "Running the verifying server without clock sync",
+    consequence:
+      "The time step comes from the server’s clock too, so a server that drifts a minute rejects every user’s correct code at once. Keep servers on NTP and alert on clock offset rather than widening the window.",
+  },
 ];
