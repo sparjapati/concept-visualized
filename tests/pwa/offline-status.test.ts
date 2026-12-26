@@ -14,15 +14,33 @@ describe("offline bar state", () => {
     expect(offlineBanner(s, "en-GB", "UTC")).toEqual({ message: "You’re offline, showing a saved copy from 24 Dec, 18:40.", action: "retry" });
   });
 
-  it("says the site was unreachable when the device thinks it is online", () => {
-    const s = offlineReducer(null, { type: "served-from-cache", savedAt: null, online: true });
+  it("says the site was unreachable when the request failed but the device thinks it is online", () => {
+    const s = offlineReducer(null, { type: "served-from-cache", savedAt: null, online: true, slow: false });
     expect(offlineBanner(s)).toEqual({ message: "Couldn’t reach the site, showing a saved copy.", action: "retry" });
+  });
+
+  it("says the site is slow when the worker stopped waiting for it", () => {
+    const s = offlineReducer(null, { type: "served-from-cache", savedAt: SAVED, online: true, slow: true });
+    expect(offlineBanner(s, "en-GB", "UTC")).toEqual({
+      message: "The site is slow to respond, showing a saved copy from 24 Dec, 18:40.",
+      action: "retry",
+    });
+  });
+
+  it("says offline rather than slow when the device has no connection", () => {
+    const s = offlineReducer(null, { type: "served-from-cache", savedAt: null, online: false, slow: true });
+    expect(offlineBanner(s)?.message).toBe("You’re offline, showing a saved copy.");
+  });
+
+  it("covers both causes when an older service worker doesn't say which", () => {
+    const s = offlineReducer(null, { type: "served-from-cache", savedAt: null, online: true });
+    expect(offlineBanner(s)?.message).toBe("The site is slow or unreachable, showing a saved copy.");
   });
 
   it("notes a dropped connection without a button, keeping a known saved time", () => {
     expect(offlineBanner(offlineReducer(null, { type: "went-offline" }))?.action).toBeNull();
-    const saved: OfflineStatus = { kind: "saved", savedAt: SAVED, online: true };
-    expect(offlineReducer(saved, { type: "went-offline" })).toEqual({ kind: "saved", savedAt: SAVED, online: false });
+    const saved: OfflineStatus = { kind: "saved", savedAt: SAVED, online: true, slow: true };
+    expect(offlineReducer(saved, { type: "went-offline" })).toEqual({ kind: "saved", savedAt: SAVED, online: false, slow: true });
   });
 
   it("offers a refresh once the connection is back, and can be dismissed", () => {

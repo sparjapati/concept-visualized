@@ -1,19 +1,23 @@
 /**
- * What the offline bar shows. The service worker serves pages network first, so a saved copy is only ever shown
- * when the network failed: on a full page load it tells the page (with the time the copy was saved), and the
- * browser's offline/online events cover moves between pages inside the app.
+ * What the offline bar shows. The service worker serves pages network first, so a saved copy is only shown when
+ * the network failed or took longer than its timeout (3.5 s): on a full page load it tells the page which, with the
+ * time the copy was saved, and the browser's offline/online events cover moves between pages inside the app.
  */
 export type OfflineStatus =
   | null
-  /** This page load came from the cache. `online` is navigator.onLine at the time: true means the site was unreachable. */
-  | { kind: "saved"; savedAt: number | null; online: boolean }
+  /**
+   * This page load came from the cache. `online` is navigator.onLine at the time. `slow`: the site was still
+   * answering when the worker gave up waiting; otherwise the request failed. `undefined` from an older worker that
+   * doesn't say.
+   */
+  | { kind: "saved"; savedAt: number | null; online: boolean; slow?: boolean }
   /** The connection dropped while the app was open. */
   | { kind: "offline" }
   /** The connection came back after the bar was showing. */
   | { kind: "back" };
 
 export type OfflineEvent =
-  | { type: "served-from-cache"; savedAt: number | null; online: boolean }
+  | { type: "served-from-cache"; savedAt: number | null; online: boolean; slow?: boolean }
   | { type: "went-offline" }
   | { type: "came-online" }
   | { type: "dismiss" };
@@ -21,7 +25,7 @@ export type OfflineEvent =
 export function offlineReducer(state: OfflineStatus, event: OfflineEvent): OfflineStatus {
   switch (event.type) {
     case "served-from-cache":
-      return { kind: "saved", savedAt: event.savedAt, online: event.online };
+      return { kind: "saved", savedAt: event.savedAt, online: event.online, slow: event.slow };
     case "went-offline":
       // Keep the saved time if this page is already known to be a saved copy.
       return state?.kind === "saved" ? { ...state, online: false } : { kind: "offline" };
@@ -47,6 +51,13 @@ export function offlineBanner(status: OfflineStatus, locale?: string, timeZone?:
   if (status.kind === "back") return { message: "Back online.", action: "refresh" };
   if (status.kind === "offline") return { message: "You’re offline. Pages you’ve opened before still work.", action: null };
   const copy = status.savedAt === null ? "a saved copy" : `a saved copy from ${formatSavedAt(status.savedAt, locale, timeZone)}`;
-  const why = status.online ? "Couldn’t reach the site" : "You’re offline";
-  return { message: `${why}, showing ${copy}.`, action: "retry" };
+  return { message: `${savedCopyReason(status)}, showing ${copy}.`, action: "retry" };
+}
+
+/** Offline wins: a slow answer while the device reports no connection is still the connection's fault. */
+function savedCopyReason({ online, slow }: { online: boolean; slow?: boolean }): string {
+  if (!online) return "You’re offline";
+  if (slow === true) return "The site is slow to respond";
+  if (slow === false) return "Couldn’t reach the site";
+  return "The site is slow or unreachable";
 }

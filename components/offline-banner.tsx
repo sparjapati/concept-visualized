@@ -7,7 +7,7 @@ import { offlineBanner, offlineReducer } from "@/lib/offline-status";
 
 /**
  * A bar along the bottom when the page on screen may be a saved copy: the service worker answered this page load
- * from the cache, or the connection dropped while the app was open. Offers Retry, then Refresh once back online.
+ * from the cache (offline, site unreachable, or too slow to answer), or the connection dropped while the app was open. Offers Retry, then Refresh once back online.
  */
 export function OfflineBanner() {
   const [status, dispatch] = useReducer(offlineReducer, null);
@@ -16,7 +16,12 @@ export function OfflineBanner() {
     const sw = "serviceWorker" in navigator ? navigator.serviceWorker : null;
     const onMessage = (e: MessageEvent) => {
       if (e.data?.type === "cv-status" && e.data.fromCache) {
-        dispatch({ type: "served-from-cache", savedAt: e.data.savedAt ?? null, online: navigator.onLine });
+        dispatch({
+          type: "served-from-cache",
+          savedAt: e.data.savedAt ?? null,
+          online: navigator.onLine,
+          slow: typeof e.data.slow === "boolean" ? e.data.slow : undefined,
+        });
       }
     };
     const onOffline = () => dispatch({ type: "went-offline" });

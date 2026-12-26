@@ -12,7 +12,8 @@
  * - Offline and never visited: a small page that lists the concept pages this device has cached, with their titles
  *   from /concept-titles.json (written at build time, saved on install).
  * - Saved pages carry the time they were saved (SAVED_AT header). When a full page load is answered from the cache,
- *   the worker remembers that tab, and the page asks on load ({ type: "cv-status" }) so it can show the offline bar.
+ *   the worker remembers that tab and why (the network failed, or was slow), and the page asks on load
+ *   ({ type: "cv-status" }) so the offline bar can say which.
  *
  * Bump VERSION to drop every cached copy on the next visit.
  */
@@ -29,7 +30,7 @@ const PRECACHE = ["/", "/roadmap/"];
 const TITLES = "/concept-titles.json";
 const NAV_TIMEOUT_MILLIS = 3.5 * 1000;
 const SAVED_AT = "X-CV-Saved-At";
-/** Tabs whose current page load was answered from the cache: client id → saved time (or null). */
+/** Tabs whose current page load was answered from the cache: client id → { savedAt (or null), slow }. */
 const fromCache = new Map();
 
 self.addEventListener("install", (event) => {
@@ -78,7 +79,8 @@ self.addEventListener("fetch", (event) => {
 self.addEventListener("message", (event) => {
   if (event.data?.type !== "cv-status" || !event.source) return;
   const id = event.source.id;
-  event.source.postMessage({ type: "cv-status", fromCache: fromCache.has(id), savedAt: fromCache.get(id) ?? null });
+  const hit = fromCache.get(id);
+  event.source.postMessage({ type: "cv-status", fromCache: !!hit, savedAt: hit?.savedAt ?? null, slow: hit?.slow ?? false });
   fromCache.delete(id);
 });
 
@@ -129,23 +131,26 @@ async function networkFirst(event) {
     if (first !== LATE) return first;
     // A slow connection: answer with the saved copy now (the fetch still finishes and refreshes it).
     const cached = await caches.match(request, { ignoreSearch: true });
-    if (cached) return servedFromCache(event, cached);
+    if (cached) return servedFromCache(event, cached, true);
     return await network;
   } catch (error) {
     // RSC payload URLs carry a changing ?_rsc= value, so match on the path alone.
     const cached = await caches.match(request, { ignoreSearch: true });
-    if (cached) return navigate ? servedFromCache(event, cached) : cached;
+    if (cached) return navigate ? servedFromCache(event, cached, false) : cached;
     if (navigate) return offlinePage();
     throw error;
   }
 }
 
-/** Remembers that this tab's page load came from the cache, so the page can show the offline bar. */
-function servedFromCache(event, cached) {
+/**
+ * Remembers that this tab's page load came from the cache, so the page can show the offline bar. `slow`: the
+ * network was still working on it after NAV_TIMEOUT_MILLIS, rather than failing.
+ */
+function servedFromCache(event, cached, slow) {
   if (event.resultingClientId) {
     // Old entries only: a tab that never asks (closed at once) must not make the map grow forever.
     if (fromCache.size >= 50) fromCache.delete(fromCache.keys().next().value);
-    fromCache.set(event.resultingClientId, Number(cached.headers.get(SAVED_AT)) || null);
+    fromCache.set(event.resultingClientId, { savedAt: Number(cached.headers.get(SAVED_AT)) || null, slow });
   }
   return cached;
 }

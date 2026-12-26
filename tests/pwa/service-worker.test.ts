@@ -219,12 +219,13 @@ describe("service worker", () => {
     const w = loadWorker((r) => net(r));
     const before = Date.now();
     await w.request("/concepts/cdn/", { mode: "navigate", clientId: "first" });
-    expect(w.status("first")).toEqual({ type: "cv-status", fromCache: false, savedAt: null });
+    expect(w.status("first")).toEqual({ type: "cv-status", fromCache: false, savedAt: null, slow: false });
     net = offline;
     await w.request("/concepts/cdn/", { mode: "navigate", clientId: "second" });
     const reply = w.status("second");
     expect(reply.fromCache).toBe(true);
     expect(reply.savedAt).toBeGreaterThanOrEqual(before);
+    expect(reply.slow).toBe(false);
     expect(w.status("second").fromCache).toBe(false);
   });
 
@@ -285,7 +286,7 @@ describe("service worker", () => {
       const reply = w.request("/concepts/cdn/", { mode: "navigate", clientId: "slow" }, false);
       await vi.advanceTimersByTimeAsync(3.5 * 1000);
       expect(await (await reply)!.text()).toBe("fresh /concepts/cdn/");
-      expect(w.status("slow").fromCache).toBe(true);
+      expect(w.status("slow")).toMatchObject({ fromCache: true, slow: true });
     });
 
     it("keeps waiting for the network when there is no saved copy", async () => {
