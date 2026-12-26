@@ -6,8 +6,6 @@ Format: `- **Title**: what it should explain (suggested track/area, if known)`.
 Work from top to bottom in priority order. Entries beginning with “Extend” in the description belong in an existing lesson.
 
 ## Core HLD topics
-- **Service Discovery**: Compare client-side and server-side discovery, registry heartbeats and stale endpoints in Eureka and Consul.
-- **Backpressure and Load Shedding**: Show how bounded queues, admission control and slow consumers affect throughput and latency.
 - **Multi-Region Architecture**: Route traffic across regions and examine replication lag, data locality and regional failover.
 - **Disaster Recovery — RPO and RTO**: Choose recovery point and time objectives (RPO and RTO), then compare restores, pilot light, warm standby and failover drills.
 - **LSM Trees vs B+ Trees**: Trace reads and writes through pages, memtables, SSTables and compaction to compare amplification.

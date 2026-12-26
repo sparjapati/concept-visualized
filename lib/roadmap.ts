@@ -60,8 +60,10 @@ export const ROADMAP: RoadmapStage[] = [
     steps: [
       { slug: "load-balancing-l4-vs-l7", why: "What a balancer can see decides what it can do." },
       { slug: "protocol-termination", why: "Where HTTP/2 ends, and what the backends see." },
+      { slug: "service-discovery", why: "Find the live instances before deciding how to distribute requests." },
       { slug: "load-balancing", why: "Which backend gets each request, and the machinery around the choice." },
       { slug: "horizontal-vertical-auto-scaling", why: "Choose how much capacity to add and how early to start it before traffic peaks." },
+      { slug: "backpressure-and-load-shedding", why: "Protect a slow consumer when incoming work exceeds its capacity." },
       { slug: "rate-limiters", why: "Capping how fast clients can call you." },
     ],
   },
