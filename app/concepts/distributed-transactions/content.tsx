@@ -27,6 +27,7 @@ import type { DecisionRow } from "@/components/concept/decision-table";
 import type { Term } from "@/components/concept/term-list";
 import type { FlowStep } from "@/components/viz/flow-chain";
 import type { FailureKind } from "@/components/sims/distributed-transactions/failure-kinds";
+import type { Pitfall } from "@/components/concept/pitfall-list";
 
 const LINK = "underline underline-offset-4 hover:text-flow-primary";
 
@@ -1260,5 +1261,33 @@ export const CONNECTIONS: Term[] = [
   {
     term: "Message queues vs pub/sub",
     detail: "The broker semantics behind at-least-once delivery.",
+  },
+];
+
+export const PITFALLS: Pitfall[] = [
+  {
+    mistake: "Using @TransactionalEventListener(AFTER_COMMIT) as an outbox",
+    consequence:
+      "The event lives only in memory: if the process dies after the commit and before the listener publishes, or the publish fails, it is gone and nothing retries it. That is the dual write again, one step later. Write the event to an outbox table in the same transaction.",
+  },
+  {
+    mistake: "Treating ChainedTransactionManager as a distributed transaction",
+    consequence:
+      "It commits its transaction managers one after another, so the first can commit and a later one fail, leaving a partial commit (it throws HeuristicCompletionException). Its own Javadoc says to use it only if you can tolerate or recover from that, and it has been deprecated since Spring Data Commons 2.5.",
+  },
+  {
+    mistake: "Letting several publishers send outbox rows of the same aggregate in parallel",
+    consequence:
+      "Kafka keeps order per partition in the order sends arrive, so OrderPaid can overtake OrderPlaced when two workers race. Key by aggregate id and claim an aggregate’s rows in order, one worker at a time, or give events a version consumers can check.",
+  },
+  {
+    mistake: "Committing the consumer offset before the work is done",
+    consequence:
+      "A crash after the commit loses the message for good. The plain Kafka consumer defaults enable.auto.commit to true, which commits on a later poll even if you handed the records to another thread; Spring for Apache Kafka turns it off (since 2.3) and commits after the listener returns. Commit only after the inbox row and the work have committed.",
+  },
+  {
+    mistake: "Never pruning the outbox and inbox tables",
+    consequence:
+      "Published outbox rows pile up and the publisher’s polling query slows down. Delete or partition them away once published; keep inbox rows at least as long as a duplicate can still arrive (the broker’s retention and your longest redelivery), or a late duplicate is processed again.",
   },
 ];

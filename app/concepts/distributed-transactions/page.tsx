@@ -10,6 +10,7 @@ import { DataTable } from "@/components/concept/data-table";
 import { DecisionTable } from "@/components/concept/decision-table";
 import { InfoCard, InfoCardGrid } from "@/components/concept/info-card";
 import { ProsCons } from "@/components/concept/pros-cons";
+import { PitfallList } from "@/components/concept/pitfall-list";
 import { Section } from "@/components/concept/section";
 import { SubHeading } from "@/components/concept/sub-heading";
 import { Takeaways } from "@/components/concept/takeaways";
@@ -67,6 +68,7 @@ import {
   OUTBOX_RULES,
   PARTICIPANT_FAILURE_ROWS,
   PG_RECOVERY_SQL,
+  PITFALLS,
   PLAIN_FOR_UPDATE,
   POLLING_VS_CDC_ROWS,
   PREPARED_HOLDS,
@@ -926,6 +928,22 @@ export default function DistributedTransactionsPage() {
               </Section>
 
               <div className="max-w-3xl space-y-14">
+                <Section level={3} id="mistakes" title="Common mistakes">
+                  <p>
+                    The big ones (the{" "}
+                    <a href="#dual-write" className={LINK}>
+                      dual write
+                    </a>
+                    , treating a{" "}
+                    <a href="#four-failures" className={LINK}>
+                      timeout as a failure
+                    </a>
+                    , 2PC between services) have their own sections above. These are the ones that slip through once
+                    the design is right:
+                  </p>
+                  <PitfallList items={PITFALLS} />
+                </Section>
+
                 <Section level={3} id="takeaways" title="Key takeaways">
                   <Takeaways items={TAKEAWAYS} />
                 </Section>
