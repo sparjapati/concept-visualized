@@ -28,6 +28,7 @@ import {
 import type { AnalogyItem } from "@/components/concept/analogy";
 import type { DecisionRow } from "@/components/concept/decision-table";
 import type { FlowStep } from "@/components/viz/flow-chain";
+import type { Pitfall } from "@/components/concept/pitfall-list";
 
 export const GOALS = [
   { icon: ShieldCheck, text: "Protect downstream services from overload." },
@@ -415,4 +416,37 @@ export const SUMMARY: React.ReactNode[] = [
   <>
     The price: decisions are <strong>eventually consistent</strong>, so a sudden spike is reined in after a small delay.
   </>,
+];
+
+export const PITFALLS: Pitfall[] = [
+  {
+    mistake: "Running INCR and EXPIRE as two separate Redis calls",
+    consequence:
+      "If the process dies between them, the counter has no expiry and the client stays blocked for good; a GET-then-SET check is worse, letting concurrent requests all read the same count. Make the update atomic: a Lua script, or SET key 0 EX 60 NX followed by INCR.",
+  },
+  {
+    mistake: "Keying limits on an IP taken from X-Forwarded-For",
+    consequence:
+      "Any client can write that header, so an attacker rotates fake IPs and never hits the limit. Read it only from proxies you run, take the address your own proxy appended, and prefer an API key or user id where there is one: a whole office or mobile carrier can share one IP.",
+  },
+  {
+    mistake: "Keeping limits in each instance’s memory",
+    consequence:
+      "With 10 instances behind a load balancer, a limit of 100/min is really about 1,000/min, and it changes every time autoscaling adds or removes one. Divide the limit by the instance count deliberately, or use a shared store or a control plane like Uber’s.",
+  },
+  {
+    mistake: "Rejecting with 429 and no Retry-After",
+    consequence:
+      "Clients that don’t know when to come back retry immediately, often in a tight loop, so the limiter spends its capacity rejecting the same callers. Send Retry-After (RFC 6585 allows it on 429) and document the limit headers you return.",
+  },
+  {
+    mistake: "Not deciding what happens when the limiter’s store is down",
+    consequence:
+      "By default the Redis call throws and every request fails: the protection becomes the outage. Choose per endpoint: fail open with a local fallback limit for ordinary API traffic, fail closed where abuse is the bigger risk, such as login attempts.",
+  },
+  {
+    mistake: "Counting requests when their cost varies wildly",
+    consequence:
+      "One report export can cost as much as a thousand cheap reads, so a count-based limit either blocks normal use or lets expensive calls through. Charge each request a cost in tokens, as GitHub’s GraphQL API does with points.",
+  },
 ];

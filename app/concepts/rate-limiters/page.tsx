@@ -13,6 +13,7 @@ import { ControlPlaneTopology } from "@/components/sims/rate-limiters/control-pl
 import { RequestDecision } from "@/components/sims/rate-limiters/request-decision";
 import { ConceptPage } from "@/components/concept/concept-page";
 import { DecisionTable } from "@/components/concept/decision-table";
+import { PitfallList } from "@/components/concept/pitfall-list";
 import { Section } from "@/components/concept/section";
 import { SubHeading } from "@/components/concept/sub-heading";
 import { LeakyBucketViz } from "@/components/sims/rate-limiters/leaky-bucket-viz";
@@ -40,6 +41,7 @@ import {
   LIMITATIONS,
   MANUAL_CONFIG,
   METRIC_FLOW,
+  PITFALLS,
   PROXY_JOBS,
   REDIS_FLOW,
   REDIS_OPERATIONS,
@@ -627,6 +629,10 @@ Required drop ratio = 200 / 1200 = 16.7%`}
               Requests stay fast because all the expensive computation happens <strong>asynchronously in the control
               plane</strong>.
             </p>
+          </Section>
+
+          <Section id="mistakes" title="Common mistakes">
+            <PitfallList items={PITFALLS} />
           </Section>
 
           <Section id="summary" title="Summary">
