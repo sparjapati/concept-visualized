@@ -174,6 +174,6 @@ export const PITFALLS: Pitfall[] = [
   {
     mistake: "Letting one key take most of the traffic",
     consequence:
-      "A single hot key lives on one node and is served by that node’s one thread, so adding replicas or cluster nodes doesn’t spread its load. Split it (counter:{n} shards summed on read), or cache it briefly in the application.",
+      "A single hot key lives in one slot on one primary and is served by that node’s one thread, so adding cluster nodes doesn’t spread its writes. Split it into several keys (counter:1 to counter:8, summed on read), or cache it briefly in the application if it is read-hot.",
   },
 ];
