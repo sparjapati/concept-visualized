@@ -8,6 +8,7 @@ import { CodeBlock } from "@/components/concept/code-block";
 import { ConceptPage } from "@/components/concept/concept-page";
 import { DataTable } from "@/components/concept/data-table";
 import { DecisionTable } from "@/components/concept/decision-table";
+import { PitfallList } from "@/components/concept/pitfall-list";
 import { Section } from "@/components/concept/section";
 import { SubHeading } from "@/components/concept/sub-heading";
 import { Takeaways } from "@/components/concept/takeaways";
@@ -24,6 +25,7 @@ import {
   DRAWER_ANALOGY,
   FRIDGE_ANALOGY,
   PATTERN_ROWS,
+  PITFALLS,
   QUICK_REFERENCE,
   READ_OPTIONS,
   READ_ROWS,
@@ -298,6 +300,10 @@ export default function CachingFundamentalsPage() {
         </Section>
 
         <div className="max-w-3xl space-y-14">
+          <Section id="mistakes" title="Common mistakes">
+            <PitfallList items={PITFALLS} />
+          </Section>
+
           <Section id="connections" title="Where this connects">
             <BulletList
               spacing="relaxed"

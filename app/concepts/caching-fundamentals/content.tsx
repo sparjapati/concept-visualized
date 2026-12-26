@@ -2,6 +2,7 @@
 import type { AnalogyItem } from "@/components/concept/analogy";
 import type { DataTableRow } from "@/components/concept/data-table";
 import type { DecisionRow } from "@/components/concept/decision-table";
+import type { Pitfall } from "@/components/concept/pitfall-list";
 
 export const DRAWER_ANALOGY: AnalogyItem[] = [
   {
@@ -269,4 +270,37 @@ export const TAKEAWAYS = [
   </>,
   <>Eviction decides what goes when the cache is full (LRU, LFU, FIFO); TTL bounds how stale an entry can get.</>,
   <>Invalidation is the hard part: TTL accepts staleness, explicit deletes must happen at every write site, versioned keys sidestep deletion.</>,
+];
+
+export const PITFALLS: Pitfall[] = [
+  {
+    mistake: "Calling a @Cacheable method from another method of the same bean",
+    consequence:
+      "Spring’s caching works through a proxy, and its docs are explicit that self-invocation doesn’t go through it, so the call runs the method every time and nothing is cached. Call it from another bean, or switch to AspectJ mode. The same applies to @CachePut, @CacheEvict and @Async.",
+  },
+  {
+    mistake: "Giving @Cacheable a key that leaves out a parameter",
+    consequence:
+      "With key = \"#id\" on getProduct(id, locale), the first caller’s locale is cached and served to everyone; leave out a tenant id and one customer sees another’s data. The default key generator uses every parameter; a custom key must too.",
+  },
+  {
+    mistake: "Evicting or updating the cache before the transaction commits",
+    consequence:
+      "@CacheEvict runs when the method returns, which can be before the surrounding transaction commits. A reader in between misses, loads the old row and caches it again, stale until the TTL; a rollback after @CachePut leaves a value the database never had. Wrap the cache in Spring’s TransactionAwareCacheDecorator (or evict after commit) so the cache changes only once the data has.",
+  },
+  {
+    mistake: "Relying on evict-on-write with no TTL at all",
+    consequence:
+      "The first write that skips your code (a batch job, a manual SQL fix, another service) leaves the entry stale forever. Keep a TTL as a safety net even when you invalidate explicitly.",
+  },
+  {
+    mistake: "Not caching “not found”, or caching it as long as real data",
+    consequence:
+      "Requests for ids that don’t exist miss every time and all reach the database, which an attacker can do on purpose. Caching the miss for as long as real data hides a record created a minute later. Cache negative results with a short TTL of their own.",
+  },
+  {
+    mistake: "Modifying an object you got from an in-process cache",
+    consequence:
+      "In-memory caches such as Caffeine or Spring’s ConcurrentMapCache hand back the same instance by default, so changing it changes the cached copy for every other caller. Cache immutable objects, or copy before modifying.",
+  },
 ];
