@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "gen:index": "node scripts/gen-site-index.mjs",
+    "predev": "node scripts/gen-site-index.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/gen-site-index.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

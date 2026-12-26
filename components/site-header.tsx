@@ -9,22 +9,22 @@ import { ConceptSwitcher } from "@/components/concept-switcher";
 import { SettingsMenu } from "@/components/settings-menu";
 import { TrackSwitcher } from "@/components/track-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { PUBLISHED, getConcept } from "@/lib/concepts";
 import { nextHeaderHidden } from "@/lib/header-reveal";
+import { indexedConcept } from "@/lib/site-index";
 import { SITE_NAME } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 /** The slug of the published concept page at `pathname`, or null anywhere else. */
 function conceptSlugOf(pathname: string | null): string | null {
   const slug = pathname?.match(/^\/concepts\/([^/]+)\/?$/)?.[1];
-  return slug && PUBLISHED.has(slug) ? slug : null;
+  return slug && indexedConcept(slug) ? slug : null;
 }
 
 export function SiteHeader() {
   const pathname = usePathname();
   const slug = conceptSlugOf(pathname);
   const roadmap = pathname?.startsWith("/roadmap") ?? false;
-  const track = slug ? getConcept(slug).track : null;
+  const track = slug ? indexedConcept(slug)!.track : null;
   const hidden = useHeaderHidden();
   const separator = (
     <span aria-hidden className="text-muted-foreground/50">

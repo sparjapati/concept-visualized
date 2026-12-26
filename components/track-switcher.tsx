@@ -4,8 +4,9 @@ import { useMemo, useRef, useState } from "react";
 import { Popover } from "@base-ui/react/popover";
 import { ChevronsUpDownIcon } from "lucide-react";
 import { SearchList } from "@/components/search-list";
-import { trackTitle, type Track } from "@/lib/concepts";
+import type { Track } from "@/lib/concepts";
 import { trackEntries, trackEntryId } from "@/lib/search";
+import { indexedTrackTitle } from "@/lib/site-index";
 import { cn } from "@/lib/utils";
 
 /** Header breadcrumb for the current track: a searchable list of tracks; picking one opens its first concept. */
@@ -22,7 +23,7 @@ export function TrackSwitcher({ current }: { current: Track }) {
         )}
       >
         <span className="sr-only">Track: </span>
-        {trackTitle(current)}
+        {indexedTrackTitle(current)}
         <ChevronsUpDownIcon aria-hidden className="size-3.5" />
       </Popover.Trigger>
       <Popover.Portal>

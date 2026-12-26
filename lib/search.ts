@@ -2,10 +2,11 @@
  * Site search over the published concept pages (plus Home and the Roadmap) and the site’s actions
  * (theme, settings), used by the header’s concept switcher and the ⌘K palette. Every word of the
  * query must appear somewhere in an entry; entries rank by where the words matched: title first,
- * then the subtitle, then the hidden keywords. Pure.
+ * then the subtitle, then the hidden keywords. Pure. Reads the slim client index (lib/site-index.ts), not the
+ * full catalogue, since the header ships this module to every page.
  */
-import { CONCEPTS, PUBLISHED, TRACKS, type Track } from "@/lib/concepts";
-import { ROADMAP, isPublishedStep } from "@/lib/roadmap";
+import type { Track } from "@/lib/concepts";
+import { CONCEPT_INDEX, TRACK_INDEX, indexedTrackTitle } from "@/lib/site-index";
 import { SPEEDS, speedLabel, type Speed } from "@/lib/sim-speed";
 
 export type SearchEntry = {
@@ -63,12 +64,12 @@ export function actionEntries(state: { theme: Theme | undefined; resume: boolean
 }
 
 export function searchEntries(): SearchEntry[] {
-  const concepts: SearchEntry[] = CONCEPTS.filter((c) => PUBLISHED.has(c.slug)).map((c) => ({
+  const concepts: SearchEntry[] = CONCEPT_INDEX.map((c) => ({
     id: c.slug,
     href: `/concepts/${c.slug}/`,
     title: c.title,
     subtitle: c.area,
-    body: `${c.tagline} ${c.tryIt} ${TRACKS.find((t) => t.id === c.track)!.title}`,
+    body: `${c.tagline} ${c.tryIt} ${indexedTrackTitle(c.track)}`,
     kind: "concept",
     track: c.track,
   }));
@@ -86,15 +87,11 @@ export const trackEntryId = (t: Track) => `track:${t}`;
  * roadmap order (so the header then offers that track's concepts), or its home section if none.
  */
 export function trackEntries(): SearchEntry[] {
-  return TRACKS.map((t) => {
-    const concepts = CONCEPTS.filter((c) => c.track === t.id && PUBLISHED.has(c.slug));
-    const first = ROADMAP.filter((s) => s.track === t.id)
-      .flatMap((s) => s.steps)
-      .find((step) => isPublishedStep(step) && PUBLISHED.has(step.slug));
-    const slug = first && isPublishedStep(first) ? first.slug : concepts[0]?.slug;
+  return TRACK_INDEX.map((t) => {
+    const concepts = CONCEPT_INDEX.filter((c) => c.track === t.id);
     return {
       id: trackEntryId(t.id),
-      href: slug ? `/concepts/${slug}/` : `/#${t.id}`,
+      href: t.first ? `/concepts/${t.first}/` : `/#${t.id}`,
       title: t.title,
       subtitle: `${concepts.length} concept${concepts.length === 1 ? "" : "s"}`,
       body: `${t.blurb} ${concepts.map((c) => c.title).join(" ")}`,
@@ -109,8 +106,8 @@ export function trackEntries(): SearchEntry[] {
  * a concept's name still finds the concept rather than its track.
  */
 export function paletteTrackEntries(): SearchEntry[] {
-  return TRACKS.map((t) => {
-    const count = CONCEPTS.filter((c) => c.track === t.id && PUBLISHED.has(c.slug)).length;
+  return TRACK_INDEX.map((t) => {
+    const count = CONCEPT_INDEX.filter((c) => c.track === t.id).length;
     return {
       id: trackEntryId(t.id),
       href: `/#${t.id}`,
@@ -164,7 +161,7 @@ export const GROUP_LABELS: Record<Group, string> = {
   actions: "Settings",
   current: "Current page",
   tracks: "Tracks",
-  ...(Object.fromEntries(TRACKS.map((t) => [t.id, `${t.title} concepts`])) as Record<Track, string>),
+  ...(Object.fromEntries(TRACK_INDEX.map((t) => [t.id, `${t.title} concepts`])) as Record<Track, string>),
   pages: "Pages",
 };
 
@@ -178,7 +175,7 @@ const kindGroup = (e: SearchEntry): Group =>
  */
 export function groupedResults(query: string, entries: SearchEntry[], currentId?: string): { entry: SearchEntry; group: Group }[] {
   if (query.trim() === "") {
-    const order: Group[] = ["actions", "current", "tracks", ...TRACKS.map((t) => t.id), "pages"];
+    const order: Group[] = ["actions", "current", "tracks", ...TRACK_INDEX.map((t) => t.id), "pages"];
     const groupOf = (e: SearchEntry): Group => (e.kind !== "action" && e.id === currentId ? "current" : kindGroup(e));
     return order.flatMap((g) => entries.filter((e) => groupOf(e) === g).map((entry) => ({ entry, group: g })));
   }

@@ -34,6 +34,7 @@ A page is the whole explanation, so get the content right first:
 3. Build the interactive UI in `components/sims/<x>/`. The main sim models the real mechanism (real hash math, real thresholds, computed outcomes), not a slideshow; label illustrative numbers as illustrative.
 4. Add the page `app/concepts/<slug>/page.tsx` (layout) and `content.tsx` (text and data), covering the whole planned content (see Content rules), built from the shared blocks in `components/concept/`.
 5. Add the slug to `PUBLISHED` in `lib/concepts.ts`. The home page only lists published concepts, and `tests/build-output.test.ts` checks `out/concepts/<slug>/index.html` exists for each one.
+   Then `npm run gen:index` (also run by `npm run dev` / `npm run build`) refreshes `lib/site-index.generated.ts`, the slim index the header, ⌘K search and home page read; `tests/site-index.test.ts` fails while it is stale.
 6. Replace its `upcoming` step in `lib/roadmap.ts` with `{ slug, why }` (or add one to its track's stage); `tests/roadmap.test.ts` checks every published concept appears exactly once.
 
 ## Shared components (reuse before building)
@@ -58,6 +59,7 @@ Before building a new visual or page section, reuse what exists; extract a new s
 - **All sim timing goes through `useSimClock`** (directly or via the step/frame players). Never use `setInterval`, `setTimeout` loops or `performance.now()` for sim time: the clock applies the site-wide speed setting (`lib/sim-speed.ts`, 0.25×–2×) and stands still while paused.
 - **A server `page.tsx` may import only components from a `"use client"` file.** Data (arrays, constants) it also needs goes in a plain `.ts` module, or the static export fails at prerender.
 - Header: site / track switcher / concept switcher (`components/site-header.tsx`); the concept switcher lists only the current track's concepts.
+- **Client components never import `lib/concepts.ts` or `lib/roadmap.ts`** (type-only imports are fine): they would ship the whole catalogue to every page. Read concepts and tracks from `lib/site-index.ts` instead; add a field to the generator (`scripts/gen-site-index.mjs`) only if a client component really needs it.
 
 ## Content rules
 
