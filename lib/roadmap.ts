@@ -211,6 +211,12 @@ export const ROADMAP: RoadmapStage[] = [
     goal: "What browsers can do beyond showing pages.",
     steps: [{ slug: "progressive-web-apps", why: "Websites that install and work offline." }],
   },
+  {
+    track: "general",
+    title: "Positioning",
+    goal: "How a device works out where it is.",
+    steps: [{ slug: "how-gps-works", why: "Position from satellite timestamps, and why it needs four." }],
+  },
 ];
 
 export const isPublishedStep = (s: RoadmapStep): s is { slug: string; why: string } => "slug" in s;

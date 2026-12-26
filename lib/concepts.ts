@@ -34,7 +34,8 @@ export type ConceptArea =
   | "Formats & Encodings"
   | "Operating Systems"
   | "Engineering Principles"
-  | "Web Platform";
+  | "Web Platform"
+  | "Positioning";
 
 export type Concept = {
   slug: string;
@@ -471,7 +472,7 @@ export const CONCEPTS: Concept[] = [
     area: "Distributed Data",
     track: "system-design",
     tryIt: "Run an NTP exchange: set each direction's network delay, the true offset and the client's drift, and see the offset NTP computes, the error uneven delays hide, and how far the clock drifts before the next sync.",
-    related: ["gossip-heartbeats-clocks", "distributed-locks", "consistency-and-quorums"],
+    related: ["gossip-heartbeats-clocks", "distributed-locks", "consistency-and-quorums", "how-gps-works"],
   },
   {
     slug: "gossip-heartbeats-clocks",
@@ -809,6 +810,15 @@ export const CONCEPTS: Concept[] = [
     related: ["caching-fundamentals", "cdn", "http-headers", "real-time-updates", "websockets"],
   },
   {
+    slug: "how-gps-works",
+    title: "How GPS Works",
+    tagline: "A position from nothing but timestamps: why a phone needs four satellites, how geometry sets the accuracy, and why the satellites' clocks are corrected for relativity.",
+    area: "Positioning",
+    track: "general",
+    tryIt: "Drag the receiver, pick which satellites it can see and skew its clock, then watch the range circles miss and the solver recover position and clock error from three satellites (four in 3D), or fall apart when they bunch together.",
+    related: ["clock-synchronization", "proximity-search", "dev-random", "qr-codes"],
+  },
+  {
     slug: "exception-handlers",
     title: "Exception Handlers",
     tagline: "How Spring turns an exception into a response, and the failures it never sees.",
@@ -859,6 +869,7 @@ export const PUBLISHED: Set<string> = new Set([
   "progressive-web-apps",
   "mfa",
   "clock-synchronization",
+  "how-gps-works",
   "data-cloning-reflinks",
   "dev-random",
   "sql-injection",
