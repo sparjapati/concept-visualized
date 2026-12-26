@@ -2,6 +2,7 @@
 import type { AnalogyItem } from "@/components/concept/analogy";
 import type { DataTableRow } from "@/components/concept/data-table";
 import type { DecisionRow } from "@/components/concept/decision-table";
+import type { Pitfall } from "@/components/concept/pitfall-list";
 
 const row = (key: string, ...cells: React.ReactNode[]): DataTableRow => ({ key, cells });
 
@@ -230,4 +231,37 @@ export const TAKEAWAYS: React.ReactNode[] = [
     <strong>Mind the pool.</strong> A connection is held for the whole transaction, so slow work inside <code>@Transactional</code> caps
     your throughput at pool size ÷ hold time.
   </>,
+];
+
+export const PITFALLS: Pitfall[] = [
+  {
+    mistake: "Making an entity a Kotlin data class",
+    consequence:
+      "The generated equals and hashCode use every constructor property, so the hash changes once the id is assigned (an entity added to a HashSet before save can’t be found after it) and comparing entities can touch lazy associations. Use a plain class with equals on the id and a hashCode that doesn’t change.",
+  },
+  {
+    mistake: "Expecting batched inserts with IDENTITY ids",
+    consequence:
+      "Hibernate has to run each INSERT immediately to learn its id, so its user guide says it turns JDBC insert batching off for entities with identity ids: saving 10,000 rows is 10,000 round trips. Use a SEQUENCE with an allocation size and set hibernate.jdbc.batch_size, which is off by default.",
+  },
+  {
+    mistake: "Fixing LazyInitializationException with FetchType.EAGER",
+    consequence:
+      "The association is then loaded everywhere the entity is, including every query that never needed it, and a JPQL query loads it with an extra SELECT per row: N+1 moved, not fixed. Fetch what each use case needs with join fetch or an @EntityGraph.",
+  },
+  {
+    mistake: "Combining join fetch of a collection with pagination",
+    consequence:
+      "SQL can’t limit parents when each one spans several joined rows, so Hibernate loads the whole result and pages it in memory, logging only a warning. Set hibernate.query.fail_on_pagination_over_collection_fetch=true to make it an error, and page the parent ids first, then fetch their children.",
+  },
+  {
+    mistake: "Running a bulk @Modifying update and then reading the same entities",
+    consequence:
+      "The UPDATE goes straight to the database, while entities already in the persistence context keep their old values, and a later flush can write those old values back. Use @Modifying(clearAutomatically = true), or run bulk updates in their own transaction.",
+  },
+  {
+    mistake: "Putting cascade = REMOVE (or ALL) on a @ManyToOne",
+    consequence:
+      "Deleting one order then deletes its customer, and everything that cascades from the customer, though other orders still point at it. Cascade from parent to children (@OneToMany), never from a child to a shared parent.",
+  },
 ];
