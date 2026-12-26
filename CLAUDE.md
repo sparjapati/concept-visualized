@@ -5,7 +5,7 @@ A static Next.js + shadcn site of interactive concept pages, grouped into tracks
 ## Stack and constraints
 
 - Next.js (App Router), static export only: `output: "export"`, `trailingSlash: true`, `images: { unoptimized: true }`. No API routes, no basePath.
-- shadcn/ui components in `components/ui/`, Tailwind, animation via `requestAnimationFrame` (`useSimClock` in `hooks/use-sim-clock.ts`) and CSS transitions (`motion` is installed but not used so far), `next-themes` for light/dark, Vitest for tests.
+- shadcn/ui components in `components/ui/`, Tailwind, animation via `requestAnimationFrame` (`useSimClock` in `hooks/use-sim-clock.ts`) and CSS transitions (no animation library), `next-themes` for light/dark, Vitest for tests.
 - Site URL lives in one place: `lib/site.ts` (`SITE_URL`).
 - Colour tokens (light + dark, in `app/globals.css`): `--flow-success` green = success/happy path, `--flow-failure` red = failure/rollback, `--flow-primary` blue = neutral primary flow, `--flow-side` orange = side path. `--entity-1…6` are categorical identity colours for servers, replicas or services (no success/failure meaning); use `entityColour(i)` / `entityColourOf(names, name)` from `components/viz/palette.ts`, never inline colour constants.
 - Controls must be keyboard-operable and respect `prefers-reduced-motion`.
