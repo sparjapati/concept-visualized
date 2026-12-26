@@ -586,10 +586,10 @@ export default function JavaConcurrencyPage() {
             <div className="max-w-3xl space-y-14">
               <Section id="mistakes" title="Common mistakes">
                 <p>
-                  Deadlocks, lost updates and the other 
+                  Deadlocks, lost updates and the other{" "}
                   <a href="#failure-modes" className={link}>
                     classic failure modes
-                  </a> 
+                  </a>{" "}
                   are covered above. These are the everyday API mistakes:
                 </p>
                 <PitfallList items={PITFALLS} />
