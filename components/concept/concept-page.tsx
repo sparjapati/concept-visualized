@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { getConcept, PUBLISHED, trackTitle } from "@/lib/concepts";
 import { roadmapPosition } from "@/lib/roadmap";
+import { RecordVisit } from "./record-visit";
 
 /**
  * Shared frame of every concept page: title and tagline, the page's content, links to related published concepts,
@@ -16,6 +17,7 @@ export function ConceptPage({ slug, children }: { slug: string; children: React.
 
   return (
     <article className="space-y-12">
+      <RecordVisit slug={slug} />
       <header className="max-w-3xl space-y-3">
         <p className="flex items-center gap-2 font-mono text-xs font-medium tracking-widest text-muted-foreground uppercase">
           <span aria-hidden className="size-1.5 rounded-full bg-flow-primary" />

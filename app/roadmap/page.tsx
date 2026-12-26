@@ -4,6 +4,7 @@ import { ArrowRight, Clock } from "lucide-react";
 import { PUBLISHED, TRACKS, getConcept } from "@/lib/concepts";
 import { pageMetadata } from "@/lib/metadata";
 import { ROADMAP, isPublishedStep, type RoadmapStep } from "@/lib/roadmap";
+import { ResetProgress, StepBadge, TrackVisited, VisitedNote } from "@/components/roadmap/progress";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = pageMetadata({
@@ -20,7 +21,8 @@ const TRACK_ROADMAPS = TRACKS.map((track) => {
   const stages = ROADMAP.filter((s) => s.track === track.id);
   const firstNumber = stages.map((_, i) => stages.slice(0, i).reduce((n, s) => n + s.steps.length, 0) + 1);
   const steps = stages.flatMap((s) => s.steps);
-  return { track, stages, firstNumber, total: steps.length, live: steps.filter(isPublishedStep).length };
+  const liveSlugs = steps.filter(isPublishedStep).map((s) => s.slug).filter((slug) => PUBLISHED.has(slug));
+  return { track, stages, firstNumber, total: steps.length, live: steps.filter(isPublishedStep).length, liveSlugs };
 }).filter((t) => t.stages.length > 0);
 
 export default function RoadmapPage() {
@@ -50,6 +52,10 @@ export default function RoadmapPage() {
             </a>
           ))}
         </nav>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <p className="text-sm text-muted-foreground">A tick marks each page you’ve opened on this device.</p>
+          <ResetProgress />
+        </div>
         {/* Only while some topics are still to come; once every one has a page there is nothing to track. */}
         {live < total && (
           <>
@@ -64,7 +70,7 @@ export default function RoadmapPage() {
         )}
       </header>
 
-      {TRACK_ROADMAPS.map(({ track, stages, firstNumber, live, total }) => (
+      {TRACK_ROADMAPS.map(({ track, stages, firstNumber, live, total, liveSlugs }) => (
         <section key={track.id} id={track.id} aria-labelledby={`${track.id}-heading`} className="scroll-mt-20 space-y-8">
           <div className="space-y-1 border-b pb-3">
             <h2 id={`${track.id}-heading`} className="flex items-baseline gap-3 text-2xl font-semibold tracking-tight">
@@ -74,6 +80,7 @@ export default function RoadmapPage() {
               </span>
             </h2>
             <p className="text-sm text-muted-foreground text-pretty">{track.blurb}</p>
+            <TrackVisited slugs={liveSlugs} />
           </div>
           <ol className="space-y-10">
             {stages.map((stage, i) => (
@@ -119,10 +126,13 @@ function Step({ step, number }: { step: RoadmapStep; number: number }) {
         href={`/concepts/${c.slug}/`}
         className="group flex gap-3 rounded-xl p-3 ring-1 ring-foreground/10 transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
       >
-        {badge}
+        <StepBadge slug={c.slug} number={number} />
         <span className="min-w-0 flex-1">
           <span className="flex items-center justify-between gap-2">
-            <span className="font-medium">{c.title}</span>
+            <span className="font-medium">
+              {c.title}
+              <VisitedNote slug={c.slug} />
+            </span>
             <ArrowRight
               aria-hidden
               className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
