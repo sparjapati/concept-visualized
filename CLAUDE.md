@@ -9,7 +9,7 @@ A static Next.js + shadcn site of interactive concept pages, grouped into tracks
 - Site URL lives in one place: `lib/site.ts` (`SITE_URL`).
 - Colour tokens (light + dark, in `app/globals.css`): `--flow-success` green = success/happy path, `--flow-failure` red = failure/rollback, `--flow-primary` blue = neutral primary flow, `--flow-side` orange = side path. `--entity-1…6` are categorical identity colours for servers, replicas or services (no success/failure meaning); use `entityColour(i)` / `entityColourOf(names, name)` from `components/viz/palette.ts`, never inline colour constants.
 - Controls must be keyboard-operable and respect `prefers-reduced-motion`.
-- Deploy: Netlify (`netlify.toml`, `npm run build` publishes `out/`).
+- Deploy: Cloudflare Pages (project `concept-visualized`, builds every push to `main`: build command `npm run build`, output `out`, framework preset None, no wrangler). Response headers (cache, service worker, CSP) live in `public/_headers`.
 
 ## Writing a concept (before any code)
 
@@ -77,7 +77,7 @@ Before building a new visual or page section, reuse what exists; extract a new s
 - **Standing instructions go in CLAUDE.md, not only in memory.** When the user says something should hold across sessions ("from now on", "always", "remind me", "keep track of"), write it into this file (or their global CLAUDE.md if it isn't specific to this repo) so every session sees it. Memory is only for supporting context.
 
 - **Verify**, in this order: `npm run lint`, `npx tsc --noEmit`, `npx vitest run`, then stop any running dev server and `npm run build` (a build while `next dev` runs leaves the dev server serving stale modules, e.g. "unknown concept slug" 500s), then `npx vitest run` again so the build-output test runs against `out/`. Restart the dev server afterwards if it was running.
-- **Check layout without a browser window**: with the dev server up, `PW=<playwright-core path> EXE=<chrome-headless-shell path> node scripts/check-layout.mjs` (headless; a cached copy usually lives under `~/.npm/_npx/*/node_modules/playwright-core` and `~/Library/Caches/ms-playwright/chromium_headless_shell-*/`). It reports phone overflow, sims taller than 852px and console errors. Never open pages in the user's browser and never check the Netlify site; `curl` the dev server for 200s.
+- **Check layout without a browser window**: with the dev server up, `PW=<playwright-core path> EXE=<chrome-headless-shell path> node scripts/check-layout.mjs` (headless; a cached copy usually lives under `~/.npm/_npx/*/node_modules/playwright-core` and `~/Library/Caches/ms-playwright/chromium_headless_shell-*/`). It reports phone overflow, sims taller than 852px and console errors. Never open pages in the user's browser and never check the deployed Cloudflare Pages site; `curl` the dev server for 200s.
 - Don't start the dev server unless the user asks; when asked, run it in the background and stop it before a build.
 - **Once a change is verified, commit and push it without asking.** No AI attribution lines in commit messages. Never commit secrets or `.claude/settings.local.json`.
 - Building several pages in parallel (subagents): each builder touches only its own `lib/sim/<x>.ts`, tests, `components/sims/<x>/` and `app/concepts/<slug>/`; the main session integrates the shared files (`lib/concepts.ts`, `lib/roadmap.ts`) and runs the full verification once.
