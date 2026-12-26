@@ -2,6 +2,7 @@
 import type { AnalogyItem } from "@/components/concept/analogy";
 import type { DataTableRow } from "@/components/concept/data-table";
 import type { DecisionRow } from "@/components/concept/decision-table";
+import type { Pitfall } from "@/components/concept/pitfall-list";
 
 export const ELEVATOR_ANALOGY: AnalogyItem[] = [
   { analogy: "You press the elevator call button once and an elevator is summoned", stands_for: "the operation’s effect" },
@@ -196,4 +197,37 @@ export const TAKEAWAYS = [
     <code>INSERT … ON CONFLICT DO NOTHING</code>).
   </>,
   <>Exactly-once across systems isn’t available; at-least-once delivery plus idempotent receivers gives effectively-once.</>,
+];
+
+export const PITFALLS: Pitfall[] = [
+  {
+    mistake: "Accepting the same key with a different request body",
+    consequence:
+      "A client bug reuses a key for a second, different payment, and the server replays the first payment’s response: the second one silently never happens. Store a hash of the request with the key and reject a mismatch; Stripe compares the parameters and errors if they differ.",
+  },
+  {
+    mistake: "Scoping keys globally instead of per client",
+    consequence:
+      "Two customers who happen to send the same key collide, and one can be handed the other’s stored response, a data leak as well as a lost operation. Make the key unique per account: UNIQUE (account_id, idempotency_key).",
+  },
+  {
+    mistake: "Expiring keys sooner than clients retry",
+    consequence:
+      "A phone that queued the request offline retries hours later, finds no key, and the operation runs again. Keep keys at least as long as your longest retry window; Stripe keeps them for at least 24 hours.",
+  },
+  {
+    mistake: "Saving a response for a request that never started",
+    consequence:
+      "If a validation error or a lost race with a concurrent request is stored against the key, the client can never succeed with it, even after fixing the input. Save the outcome only once processing has begun, as Stripe does, and let earlier rejections be retried.",
+  },
+  {
+    mistake: "Stopping the key at your own service boundary",
+    consequence:
+      "Your endpoint dedups, but the payment gateway or email provider it calls doesn’t, so a crash between your call and your commit charges or emails twice on retry. Pass a key derived from your operation (the payment id) to every downstream call that accepts one.",
+  },
+  {
+    mistake: "Writing a PUT that adds or increments",
+    consequence:
+      "PUT is defined as idempotent (RFC 9110), so clients, proxies and load balancers may retry it automatically; a PUT /cart/items that appends an item adds it twice. Make PUT replace state, and use POST with a key for anything that accumulates.",
+  },
 ];

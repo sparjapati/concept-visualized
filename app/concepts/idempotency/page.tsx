@@ -8,6 +8,7 @@ import { ConceptPage } from "@/components/concept/concept-page";
 import { DataTable } from "@/components/concept/data-table";
 import { DecisionTable } from "@/components/concept/decision-table";
 import { ProsCons } from "@/components/concept/pros-cons";
+import { PitfallList } from "@/components/concept/pitfall-list";
 import { Section } from "@/components/concept/section";
 import { SubHeading } from "@/components/concept/sub-heading";
 import { Takeaways } from "@/components/concept/takeaways";
@@ -31,6 +32,7 @@ import {
   KEY_ROWS,
   LEVELS,
   MECHANISMS,
+  PITFALLS,
   RACE_SQL,
   TAKEAWAYS,
   WRISTBAND_ANALOGY,
@@ -381,6 +383,10 @@ export default function IdempotencyPage() {
         </Section>
 
         <div className="max-w-3xl space-y-14">
+          <Section id="mistakes" title="Common mistakes">
+            <PitfallList items={PITFALLS} />
+          </Section>
+
           <Section id="connections" title="Where this connects">
             <BulletList
               spacing="relaxed"
