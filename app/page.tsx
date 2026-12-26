@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, MousePointerClick } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { ConceptDirectory } from "@/components/home/concept-directory";
 import { Legend } from "@/components/viz/legend";
-import { CONCEPTS, PUBLISHED, TRACKS, type Concept, type ConceptArea } from "@/lib/concepts";
+import { CONCEPTS, PUBLISHED, TRACKS } from "@/lib/concepts";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = pageMetadata({
@@ -20,12 +21,11 @@ const COLOUR_KEY = [
 export default function Home() {
   const published = CONCEPTS.filter((c) => PUBLISHED.has(c.slug));
   const tracks = TRACKS.map((track) => {
-    const concepts = published.filter((c) => c.track === track.id);
-    return { track, concepts, areas: [...new Set(concepts.map((c) => c.area))] as ConceptArea[] };
+    return { track, concepts: published.filter((c) => c.track === track.id) };
   });
 
   return (
-    <div className="space-y-14">
+    <div className="space-y-10 sm:space-y-14">
       <section className="max-w-3xl space-y-4">
         <p className="flex items-center gap-2 font-mono text-xs font-medium tracking-widest text-muted-foreground uppercase">
           <span aria-hidden className="size-1.5 rounded-full bg-flow-primary" />
@@ -63,78 +63,7 @@ export default function Home() {
         </div>
       </section>
 
-      {tracks.map(({ track, concepts, areas }) => (
-        <section key={track.id} id={track.id} aria-labelledby={`${track.id}-heading`} className="scroll-mt-20 space-y-6">
-          <div className="space-y-1 border-b pb-3">
-            <h2 id={`${track.id}-heading`} className="flex items-baseline gap-3 text-2xl font-semibold tracking-tight">
-              {track.title}
-              <span className="font-mono text-sm font-normal text-muted-foreground tabular-nums">{concepts.length}</span>
-            </h2>
-            <p className="text-sm text-muted-foreground text-pretty">{track.blurb}</p>
-          </div>
-          {concepts.length === 0 ? (
-            <Link
-              href={`/roadmap/#${track.id}`}
-              className="group flex items-center justify-between gap-3 rounded-xl border border-dashed p-5 text-sm text-muted-foreground transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
-            >
-              Pages coming soon. See what is planned on the {track.title} roadmap.
-              <ArrowRight aria-hidden className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
-            </Link>
-          ) : (
-            <div className="space-y-10">
-              {/* Every area gets a full-width row with its cards two across, so a long area never sits beside a short one. */}
-              {areas.map((area) => (
-                <AreaGroup key={area} area={area} concepts={concepts} />
-              ))}
-            </div>
-          )}
-        </section>
-      ))}
+      <ConceptDirectory />
     </div>
-  );
-}
-
-/** One area's heading and its cards, two across from md up. */
-function AreaGroup({ area, concepts }: { area: ConceptArea; concepts: Concept[] }) {
-  return (
-    <section aria-label={area} className="flex flex-col gap-3">
-      <h3 className="font-mono text-xs font-medium tracking-widest text-muted-foreground uppercase">{area}</h3>
-      <ul className="grid gap-x-6 gap-y-4 md:grid-cols-2">
-        {concepts
-          .filter((c) => c.area === area)
-          .map((c) => (
-            <li key={c.slug}>
-              <ConceptCard concept={c} />
-            </li>
-          ))}
-      </ul>
-    </section>
-  );
-}
-
-function ConceptCard({ concept }: { concept: Concept }) {
-  return (
-    <Link
-      href={`/concepts/${concept.slug}/`}
-      className="group flex h-full flex-col gap-4 rounded-xl bg-card p-5 text-card-foreground ring-1 ring-foreground/10 transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
-    >
-      <span className="space-y-1.5">
-        <span className="flex items-center justify-between gap-3">
-          <span className="text-lg font-semibold tracking-tight">{concept.title}</span>
-          <ArrowRight
-            aria-hidden
-            className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground motion-reduce:transition-none"
-          />
-        </span>
-        <span className="block text-sm text-muted-foreground text-pretty">{concept.tagline}</span>
-      </span>
-      <span className="mt-auto flex gap-2 border-t pt-3 text-sm text-pretty">
-        <MousePointerClick aria-hidden className="mt-0.5 size-4 shrink-0 text-flow-primary" />
-        <span>
-          <span className="sr-only">Try it: </span>
-          {concept.tryIt}
-        </span>
-      </span>
-    </Link>
   );
 }
