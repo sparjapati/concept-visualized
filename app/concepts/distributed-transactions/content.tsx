@@ -1266,9 +1266,9 @@ export const CONNECTIONS: Term[] = [
 
 export const PITFALLS: Pitfall[] = [
   {
-    mistake: "Using @TransactionalEventListener(AFTER_COMMIT) as an outbox",
+    mistake: "Using an after-commit event listener as an outbox",
     consequence:
-      "The event lives only in memory: if the process dies after the commit and before the listener publishes, or the publish fails, it is gone and nothing retries it. That is the dual write again, one step later. Write the event to an outbox table in the same transaction.",
+      "A @TransactionalEventListener in the AFTER_COMMIT phase keeps the event only in memory: if the process dies after the commit and before the listener publishes, or the publish fails, it is gone and nothing retries it. That is the dual write again, one step later. Write the event to an outbox table in the same transaction.",
   },
   {
     mistake: "Treating ChainedTransactionManager as a distributed transaction",
