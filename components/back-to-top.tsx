@@ -39,7 +39,7 @@ export function BackToTop() {
       }}
       className={cn(
         "fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 size-10 rounded-full bg-background shadow-md transition-opacity motion-reduce:transition-none",
-        "[body:has([data-offline-bar])_&]:bottom-24 sm:[body:has([data-offline-bar])_&]:bottom-20",
+        "[body:has([data-offline-bar])_&]:bottom-[calc(var(--offline-bar-height,6rem)+0.25rem)]",
         visible ? "opacity-100" : "pointer-events-none opacity-0",
       )}
     >
