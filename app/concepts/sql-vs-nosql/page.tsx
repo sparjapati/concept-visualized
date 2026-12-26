@@ -7,6 +7,7 @@ import { CodeBlock } from "@/components/concept/code-block";
 import { ConceptPage } from "@/components/concept/concept-page";
 import { DataTable } from "@/components/concept/data-table";
 import { DecisionTable } from "@/components/concept/decision-table";
+import { PitfallList } from "@/components/concept/pitfall-list";
 import { Section } from "@/components/concept/section";
 import { SubHeading } from "@/components/concept/sub-heading";
 import { Takeaways } from "@/components/concept/takeaways";
@@ -24,6 +25,7 @@ import {
   EMBED_OPTIONS,
   EMBED_ROWS,
   OFFICE_ANALOGY,
+  PITFALLS,
   TABLE_EXAMPLE,
   TAKEAWAYS,
 } from "./content";
@@ -315,6 +317,10 @@ export default function SqlVsNoSqlPage() {
               databases to run, back up and keep consistent, so it pays off only when the second shape is a big part of the system;
               for a small variable-shaped corner, a <code>JSON</code> column is the cheaper answer.
             </p>
+          </Section>
+
+          <Section id="mistakes" title="Common mistakes">
+            <PitfallList items={PITFALLS} />
           </Section>
 
           <Section id="connections" title="Where this connects">

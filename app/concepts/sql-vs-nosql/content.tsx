@@ -2,6 +2,7 @@
 import type { AnalogyItem } from "@/components/concept/analogy";
 import type { DataTableRow } from "@/components/concept/data-table";
 import type { DecisionRow } from "@/components/concept/decision-table";
+import type { Pitfall } from "@/components/concept/pitfall-list";
 
 const row = (key: string, ...cells: React.ReactNode[]): DataTableRow => ({ key, cells });
 
@@ -150,4 +151,27 @@ export const TAKEAWAYS = [
     <strong>Using both is common, and has a cost:</strong> two databases to run and keep consistent, worth it only when the second
     shape is a big part of the system.
   </>,
+];
+
+export const PITFALLS: Pitfall[] = [
+  {
+    mistake: "Porting the table design straight into MongoDB",
+    consequence:
+      "One collection per table, linked by ids and stitched back together with $lookup on every read, gives you joins that are slower and harder to write than SQL’s, with none of the foreign keys. Model documents around how each screen or API reads the data; if every read needs joins, the data is relational.",
+  },
+  {
+    mistake: "Sharding a MongoDB collection on an always-increasing key",
+    consequence:
+      "With a timestamp or ObjectId as the ranged shard key, every new document lands in the chunk at the top of the range, so one shard takes all the inserts while the rest idle. Use a hashed shard key, or a compound key that starts with a well-spread field.",
+  },
+  {
+    mistake: "Putting fields you filter and join on into a JSON column",
+    consequence:
+      "Inside JSON there are no foreign keys, no column types and no NOT NULL, and each filter needs its own generated column to be indexed. Keep queried, related fields as real columns; use JSON for the variable attributes you mostly read whole.",
+  },
+  {
+    mistake: "Storing money as a floating-point number",
+    consequence:
+      "0.1 + 0.2 isn’t 0.3 in binary floating point, so totals drift by fractions of a cent. Numbers in JSON documents usually arrive as doubles. Use DECIMAL in SQL, Decimal128 in MongoDB (its docs recommend it for monetary data), or integer minor units such as cents.",
+  },
 ];
