@@ -252,7 +252,7 @@ export const PITFALLS: Pitfall[] = [
   {
     mistake: "Combining join fetch of a collection with pagination",
     consequence:
-      "SQL can’t limit parents when each one spans several joined rows, so Hibernate loads the whole result and pages it in memory, logging only a warning. Set hibernate.query.fail_on_pagination_over_collection_fetch=true to make it an error, and page the parent ids first, then fetch their children.",
+      "SQL can’t limit parents when each one spans several joined rows, so Hibernate loads the whole result and pages it in memory, logging only a warning; since 5.2.13 a setting can make it throw instead. Page the parent ids first, then fetch their children.",
   },
   {
     mistake: "Running a bulk @Modifying update and then reading the same entities",
