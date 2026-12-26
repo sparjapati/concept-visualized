@@ -12,9 +12,10 @@ import { cn } from "@/lib/utils";
  * "Mark this concept as completed", near the end of every concept page. Ticking it records the page for the
  * roadmap's progress and fires confetti (just the message under reduced motion); unticking removes it.
  *
- * It sits just before the page's "Where this connects" section (`Section` renders it for id="connections"). Pages
- * without that section get the copy ConceptPage renders after the content: `placement="end"` hides itself with
- * CSS when the article already has the section one, so a page never shows two and nothing moves on hydration.
+ * It sits just after the page's "Key takeaways" section (`Section` renders it for id "key-takeaways" or
+ * "takeaways"). Pages without that section get the copy ConceptPage renders after the content:
+ * `placement="end"` hides itself with CSS when the article already has the section one, so a page never shows two
+ * and nothing moves on hydration.
  */
 export function CompletionCheck({ placement }: { placement: "section" | "end" }) {
   const slug = usePathname()?.match(/^\/concepts\/([^/]+)/)?.[1] ?? null;

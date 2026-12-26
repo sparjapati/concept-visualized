@@ -33,7 +33,7 @@ export function ConceptPage({ slug, children }: { slug: string; children: React.
 
       {children}
 
-      {/* Hidden by CSS on pages whose "Where this connects" section already shows it. */}
+      {/* Hidden by CSS on pages whose "Key takeaways" section already shows it. */}
       <CompletionCheck placement="end" />
 
       {related.length > 0 && (

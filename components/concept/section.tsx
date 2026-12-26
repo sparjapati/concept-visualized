@@ -4,8 +4,8 @@ import { CompletionCheck } from "./completion-check";
 /**
  * An anchor-linkable section of a concept page; `id` is the URL fragment. An h2 by default; pass
  * `level={3}` when the page groups sections under its own h2s (e.g. chapters). The look is the same.
- * `data-toc` lists it in the page's "On this page" contents (PageContents). The page's "Where this connects"
- * section (id="connections") gets the "Mark this concept as completed" box just before it.
+ * `data-toc` lists it in the page's "On this page" contents (PageContents). The page's "Key takeaways" section
+ * (id "key-takeaways" or "takeaways") gets the "Mark this concept as completed" box just after it.
  */
 export function Section({
   id,
@@ -24,7 +24,6 @@ export function Section({
   const Heading = level === 3 ? "h3" : "h2";
   return (
     <>
-      {id === "connections" && <CompletionCheck placement="section" />}
       <section
         id={id}
         aria-labelledby={headingId}
@@ -51,6 +50,7 @@ export function Section({
           {children}
         </div>
       </section>
+      {(id === "key-takeaways" || id === "takeaways") && <CompletionCheck placement="section" />}
     </>
   );
 }
