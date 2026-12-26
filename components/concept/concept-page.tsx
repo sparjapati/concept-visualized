@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { getConcept, PUBLISHED, trackTitle } from "@/lib/concepts";
 import { roadmapPosition } from "@/lib/roadmap";
+import { PageContents } from "./page-contents";
 import { RecordVisit } from "./record-visit";
 
 /**
@@ -25,6 +26,9 @@ export function ConceptPage({ slug, children }: { slug: string; children: React.
         </p>
         <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">{concept.title}</h1>
         <p className="text-lg text-muted-foreground text-pretty sm:text-xl">{concept.tagline}</p>
+        <div className="pt-2">
+          <PageContents />
+        </div>
       </header>
 
       {children}

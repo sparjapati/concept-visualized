@@ -109,7 +109,7 @@ export const metadata: Metadata = conceptMetadata(SLUG);
  */
 function ChapterHeading({ number, title }: { number: number; title: string }) {
   return (
-    <div id={`chapter-${number}`} className="scroll-mt-20 border-t pt-8">
+    <div id={`chapter-${number}`} data-toc className="scroll-mt-20 border-t pt-8">
       <h2 className="text-3xl font-semibold tracking-tight text-balance">
         <span className="mb-1 block font-mono text-xs font-medium tracking-widest text-flow-primary uppercase">
           Chapter {number}

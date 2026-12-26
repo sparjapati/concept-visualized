@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 /**
  * An anchor-linkable section of a concept page; `id` is the URL fragment. An h2 by default; pass
  * `level={3}` when the page groups sections under its own h2s (e.g. chapters). The look is the same.
+ * `data-toc` lists it in the page's "On this page" contents (PageContents).
  */
 export function Section({
   id,
@@ -20,7 +21,7 @@ export function Section({
   const headingId = `${id}-heading`;
   const Heading = level === 3 ? "h3" : "h2";
   return (
-    <section id={id} aria-labelledby={headingId} className={cn("scroll-mt-20 space-y-4", className)}>
+    <section id={id} aria-labelledby={headingId} data-toc className={cn("scroll-mt-20 space-y-4", className)}>
       {/* The heading stays a plain heading for screen readers; the "#" beside it is its own small link to the section. */}
       <div className="group flex items-baseline gap-2">
         <Heading id={headingId} className="text-2xl font-semibold tracking-tight text-balance">

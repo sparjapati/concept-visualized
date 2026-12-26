@@ -85,7 +85,7 @@ const twoColumn = "grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,
 /** Opens a chapter: a numbered h2 that the chapter list links to; its topics follow as level-3 sections. */
 function ChapterHeading({ number, title }: { number: number; title: string }) {
   return (
-    <div id={`chapter-${number}`} className="scroll-mt-20 border-t pt-8">
+    <div id={`chapter-${number}`} data-toc className="scroll-mt-20 border-t pt-8">
       <h2 className="text-3xl font-semibold tracking-tight text-balance">
         <span className="mb-1 block font-mono text-xs font-medium tracking-widest text-flow-primary uppercase">Chapter {number}</span>
         <span className="sr-only">: </span>
