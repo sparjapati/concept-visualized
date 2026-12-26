@@ -16,3 +16,17 @@
   [headers.values]
     Cache-Control = "no-cache, no-store, must-revalidate"
     Content-Type = "application/javascript; charset=utf-8"
+
+# Security headers for every path. None of these keys appear in the rules above, so Netlify's merging of matching
+# rules can't override the Cache-Control or Content-Type set for /sw.js and /_next/static/*.
+# CSP: Next's static export inlines its bootstrap and RSC payload scripts (no nonce without a server) and React
+# renders style="" attributes, so scripts and styles need 'unsafe-inline'. Everything else is locked to this origin:
+# fonts are self-hosted by next/font, and the site loads nothing from other origins.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "DENY"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), midi=(), bluetooth=(), magnetometer=(), gyroscope=(), accelerometer=(), display-capture=(), browsing-topics=()"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
