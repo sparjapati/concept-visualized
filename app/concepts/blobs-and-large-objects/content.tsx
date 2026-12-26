@@ -2,6 +2,7 @@
 import type { AnalogyItem } from "@/components/concept/analogy";
 import type { DataTableRow } from "@/components/concept/data-table";
 import type { DecisionRow } from "@/components/concept/decision-table";
+import type { Pitfall } from "@/components/concept/pitfall-list";
 
 const row = (key: string, ...cells: React.ReactNode[]): DataTableRow => ({ key, cells });
 
@@ -177,4 +178,32 @@ export const TAKEAWAYS = [
     <strong>Default: metadata rows in the database, bytes in object storage,</strong> with pre-signed URLs, a{" "}
     <code>PENDING</code> → <code>READY</code> upload that verifies the object, and a sweeper for what failed clients leave behind.
   </>,
+];
+
+export const PITFALLS: Pitfall[] = [
+  {
+    mistake: "Saving the full URL in the row instead of the storage key",
+    consequence:
+      "A pre-signed URL expires (S3 allows at most 7 days, and less when signed with temporary credentials), and a public URL bakes in a bucket or CDN hostname you may change. Store the key; build the URL when you read the row.",
+  },
+  {
+    mistake: "Using the uploader’s filename as the object key",
+    consequence:
+      "Two users uploading photo.jpg write to the same key, and the second silently replaces the first. Generate the key (a UUID under a per-owner prefix) and keep the original filename as a column for display.",
+  },
+  {
+    mistake: "Serving uploads from your own domain with the type the client declared",
+    consequence:
+      "An “image” that is really HTML or SVG with a script runs as your site: stored cross-site scripting. Serve user files from a separate domain, set the Content-Type yourself after checking the bytes, and send Content-Disposition: attachment for anything you don’t render.",
+  },
+  {
+    mistake: "Deleting the row and forgetting the object",
+    consequence:
+      "Orphaned objects keep costing storage and keep personal data you promised to delete. Mark the row deleted, delete the object, then the row, with a sweeper retrying failures, the same pattern as the two-phase upload above.",
+  },
+  {
+    mistake: "Making the bucket public so images load",
+    consequence:
+      "Every object becomes readable by anyone who learns or guesses its key, including files that were meant to be private. Keep the bucket private and serve through a CDN that alone may read it, or hand out short-lived pre-signed GET links.",
+  },
 ];
