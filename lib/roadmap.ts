@@ -16,7 +16,8 @@ export const ROADMAP: RoadmapStage[] = [
     title: "How a request travels",
     goal: "The pieces every later topic sits on: the protocol, its headers, and the boxes in between.",
     steps: [
-      { slug: "http-versions", why: "Everything else is built on it." },
+      { slug: "dns", why: "Find the server address and see why a DNS change takes time to reach users." },
+      { slug: "http-versions", why: "See how the client exchanges requests and responses with the server." },
       { slug: "http-headers", why: "Caching, auth and proxies are mostly headers." },
       { slug: "rest-path-vs-query", why: "Designing the API you’ll scale later." },
       { slug: "forward-reverse-proxy-vpn", why: "Load balancers and CDNs are reverse proxies." },
@@ -69,6 +70,7 @@ export const ROADMAP: RoadmapStage[] = [
     goal: "When one database isn’t enough: copies, splits, and what you give up.",
     steps: [
       { slug: "database-scaling", why: "Replication scales reads; sharding scales writes. Name the bottleneck first." },
+      { slug: "distributed-unique-id-generation", why: "Once shards write independently, how do they avoid assigning the same key?" },
       { slug: "consistent-hashing", why: "Adding a node without moving most of the data." },
       { slug: "cap-theorem", why: "What a replicated system gives up when the network splits." },
       { slug: "consistency-and-quorums", why: "What a read may return after a write, and how N, R and W decide it." },
@@ -100,6 +102,7 @@ export const ROADMAP: RoadmapStage[] = [
     goal: "Keeping data correct when one operation spans several services and the network can lose anything.",
     steps: [
       { slug: "retries-backoff-jitter", why: "Every call over a network can fail; retry so a blip heals instead of turning into a storm." },
+      { slug: "high-availability-and-fault-tolerance", why: "Work out which failures the service can survive and how much traffic the survivors can carry." },
       { slug: "circuit-breaker", why: "When a dependency keeps failing, stop retrying and fail fast until it recovers." },
       { slug: "idempotency", why: "Retries are everywhere; make repeats harmless first." },
       { slug: "distributed-transactions", why: "2PC, sagas, the outbox and inbox, and claiming work safely." },
