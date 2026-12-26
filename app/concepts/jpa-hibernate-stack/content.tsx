@@ -257,7 +257,7 @@ export const PITFALLS: Pitfall[] = [
   {
     mistake: "Running a bulk @Modifying update and then reading the same entities",
     consequence:
-      "The UPDATE goes straight to the database, while entities already in the persistence context keep their old values, and a later flush can write those old values back. Use @Modifying(clearAutomatically = true), or run bulk updates in their own transaction.",
+      "The UPDATE goes straight to the database, while entities already in the persistence context keep their old values; change one of them afterwards and the flush writes its stale columns back over the bulk update (Hibernate updates every column unless the entity is @DynamicUpdate). Use @Modifying(clearAutomatically = true), or run bulk updates in their own transaction.",
   },
   {
     mistake: "Putting cascade = REMOVE (or ALL) on a @ManyToOne",
