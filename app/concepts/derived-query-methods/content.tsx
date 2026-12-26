@@ -2,6 +2,7 @@
 import type { AnalogyItem } from "@/components/concept/analogy";
 import type { DataTableRow } from "@/components/concept/data-table";
 import type { DecisionRow } from "@/components/concept/decision-table";
+import type { Pitfall } from "@/components/concept/pitfall-list";
 
 const row = (key: string, ...cells: React.ReactNode[]): DataTableRow => ({ key, cells });
 
@@ -226,4 +227,32 @@ export const TAKEAWAYS: React.ReactNode[] = [
   <>
     <strong>Stop at three conditions or a join.</strong> Past that, an <code>@Query</code> or a <code>Specification</code> reads better.
   </>,
+];
+
+export const PITFALLS: Pitfall[] = [
+  {
+    mistake: "Passing null to mean “don’t filter on this”",
+    consequence:
+      "Spring Data JPA turns a null argument into IS NULL, so findByStatus(null) returns only rows whose status is null, not every row. For optional filters use a Specification, Query by Example or an @Query with an explicit “:status is null or …” clause.",
+  },
+  {
+    mistake: "Using findFirstBy or findTop3By without OrderBy",
+    consequence:
+      "A LIMIT with no ORDER BY returns whichever rows the database finds first, which can change after an insert, a vacuum or a new index. Always pair First/Top with OrderBy on a unique enough key.",
+  },
+  {
+    mistake: "Returning Page when nobody shows a total",
+    consequence:
+      "A Page runs an extra count query for every page requested, which on a large table can cost more than the page itself. Return Slice for “load more” or infinite scroll: it only checks whether a next slice exists.",
+  },
+  {
+    mistake: "Adding IgnoreCase to a lookup on an indexed column",
+    consequence:
+      "It compiles to UPPER(email) = UPPER(?), and on databases that compare case-sensitively, such as PostgreSQL, a plain index on email can’t serve that. Add an index on the same expression, or store a normalised (lowercased) copy and query that.",
+  },
+  {
+    mistake: "Checking existence with countBy… > 0",
+    consequence:
+      "A count has to visit every matching row; existsBy… can stop at the first one. Use existsBy when the question is yes or no.",
+  },
 ];

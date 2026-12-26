@@ -7,6 +7,7 @@ import { CodeBlock } from "@/components/concept/code-block";
 import { ConceptPage } from "@/components/concept/concept-page";
 import { DataTable } from "@/components/concept/data-table";
 import { DecisionTable } from "@/components/concept/decision-table";
+import { PitfallList } from "@/components/concept/pitfall-list";
 import { Section } from "@/components/concept/section";
 import { Takeaways } from "@/components/concept/takeaways";
 import { DeleteSim } from "@/components/sims/derived-queries/delete-sim";
@@ -23,6 +24,7 @@ import {
   GRAMMAR_POINTS,
   KEYWORDS,
   MISCONCEPTION,
+  PITFALLS,
   PREFIXES,
   REPOSITORY_CODE,
   RETURN_POINTS,
@@ -147,6 +149,10 @@ export default function DerivedQueriesPage() {
         </Section>
 
         <div className="max-w-3xl space-y-14">
+          <Section id="mistakes" title="Common mistakes">
+            <PitfallList items={PITFALLS} />
+          </Section>
+
           <Section id="connections" title="Where this connects">
             <BulletList
               spacing="relaxed"
