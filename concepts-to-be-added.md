@@ -17,7 +17,6 @@ Work from top to bottom in priority order. Entries beginning with “Extend” i
 ## System design case studies — intermediate
 - **Twitter / X news feed**: Compare push and pull timelines under skewed follower counts.
 - **Dropbox / Google Drive**: Synchronize file versions across devices with chunk deduplication and conflict handling.
-- **Uber**: Match nearby drivers using location streams, spatial indexes and trip state.
 - **BookMyShow**: Coordinate temporary seat holds, payment timeouts and concurrent bookings.
 - **Web crawler**: Schedule a crawl frontier with politeness limits, deduplication and recrawling.
 - **Search autocomplete**: Serve ranked prefix suggestions with fresh popularity signals and low latency.

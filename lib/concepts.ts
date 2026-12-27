@@ -231,6 +231,15 @@ export const CONCEPTS: Concept[] = [
     related: ["caching-fundamentals", "consistent-hashing", "redis-single-threaded", "redis-persistence", "thundering-herd", "consistency-and-quorums", "gossip-heartbeats-clocks", "back-of-envelope-estimation", "database-scaling", "multi-region-architecture"],
   },
   {
+    slug: "design-ride-hailing",
+    title: "Design a Ride-Hailing App (Uber)",
+    tagline: "Match nearby drivers using location streams, spatial indexes and trip state.",
+    area: "Case Studies",
+    track: "system-design",
+    tryIt: "Drop a rider among moving drivers, watch a ring search over grid cells rank candidates by ETA and offer the ride one driver at a time, then send two riders at once with and without an atomic claim.",
+    related: ["proximity-search", "websockets", "real-time-updates", "distributed-locks", "idempotency", "consistent-hashing", "message-queue-vs-pubsub", "design-distributed-cache", "how-gps-works", "back-of-envelope-estimation"],
+  },
+  {
     slug: "authentication",
     title: "Authentication, from Passwords to Passkeys",
     tagline: "How proving who you are evolved, from Basic auth and sessions to JWTs, OAuth and passkeys, each step shrinking what a thief gets.",
@@ -662,7 +671,7 @@ export const CONCEPTS: Concept[] = [
     area: "Storage",
     track: "system-design",
     tryIt: "Drag a rider across a city of drivers and compare a full scan, a lat/lng B-tree box, geohash cells (and the edge-cell miss) and an adaptive quadtree by how many drivers each has to check.",
-    related: ["database-indexing", "redis-single-threaded", "real-time-updates", "database-scaling", "consistent-hashing", "search-inverted-index", "caching-fundamentals"],
+    related: ["database-indexing", "redis-single-threaded", "real-time-updates", "database-scaling", "consistent-hashing", "search-inverted-index", "caching-fundamentals", "design-ride-hailing"],
   },
   {
     slug: "back-of-envelope-estimation",
@@ -1141,6 +1150,7 @@ export const PUBLISHED: Set<string> = new Set([
   "design-distributed-cache",
   "design-chat-app",
   "design-photo-sharing",
+  "design-ride-hailing",
   "design-video-streaming",
   "design-music-recognition",
   "design-distributed-logging",
