@@ -24,6 +24,7 @@ export const ROADMAP: RoadmapStage[] = [
       { slug: "forward-reverse-proxy-vpn", why: "Load balancers and CDNs are reverse proxies." },
       { slug: "api-gateway-and-api-styles", why: "One front door for many services, and REST vs GraphQL vs gRPC behind it." },
       { slug: "latency-percentiles", why: "Learn to measure before you scale: every later page talks in p50 and p99." },
+      { slug: "observability-and-distributed-tracing", why: "Once a request crosses many services, traces, RED metrics and SLO alerts show where it slowed or failed." },
       { slug: "back-of-envelope-estimation", why: "Turn users into QPS, storage and servers, and nines into downtime, before choosing a design." },
     ],
   },
@@ -40,6 +41,7 @@ export const ROADMAP: RoadmapStage[] = [
       { slug: "contention-and-locking", why: "Two users, one last seat: isolation levels, and when to lock, version or queue." },
       { slug: "write-ahead-log", why: "Explains durability, crash recovery and replication." },
       { slug: "blobs-and-large-objects", why: "Often removes pressure that looks like a scaling problem." },
+      { slug: "distributed-file-systems", why: "How a cluster stores files bigger than any disk, survives constant hardware failure, and trades replication for erasure coding." },
     ],
   },
   {
@@ -63,8 +65,10 @@ export const ROADMAP: RoadmapStage[] = [
       { slug: "load-balancing-l4-vs-l7", why: "What a balancer can see decides what it can do." },
       { slug: "protocol-termination", why: "Where HTTP/2 ends, and what the backends see." },
       { slug: "service-discovery", why: "Find the live instances before deciding how to distribute requests." },
+      { slug: "health-checks", why: "Balancers and orchestrators route and restart on health checks; a check that asks the wrong question takes healthy instances down." },
       { slug: "load-balancing", why: "Which backend gets each request, and the machinery around the choice." },
       { slug: "horizontal-vertical-auto-scaling", why: "Choose how much capacity to add and how early to start it before traffic peaks." },
+      { slug: "deployment-strategies", why: "Every change reaches users through a rollout; the strategy decides who sees a bad release and how fast you can take it back." },
       { slug: "backpressure-and-load-shedding", why: "Protect a slow consumer when incoming work exceeds its capacity." },
       { slug: "rate-limiters", why: "Capping how fast clients can call you." },
     ],
@@ -124,6 +128,18 @@ export const ROADMAP: RoadmapStage[] = [
     goal: "Proving who is calling, for users and for services.",
     steps: [
       { slug: "authentication", why: "Every system needs it, and most get part of it wrong." },
+      { slug: "authorization-rbac-abac-acl", why: "After proving who someone is, every request still needs a decision about what they may do." },
+    ],
+  },
+  {
+    track: "system-design",
+    title: "Case studies",
+    goal: "Classic interview designs that put the building blocks together, from requirements and estimates to deep dives.",
+    steps: [
+      { slug: "design-url-shortener", why: "The classic first case study: one key lookup at huge read scale ties together estimation, ID generation, caching and sharding." },
+      { slug: "design-chat-app", why: "Persistent connections, idempotent sends, per-conversation ordering and fan-out in one system." },
+      { slug: "design-video-streaming", why: "CDN, blob storage, queues and estimation in the classic read-heavy design, where the player's bitrate choice decides what viewers see." },
+      { slug: "design-music-recognition", why: "Inverted indexes, sharding and estimation on a real signal-matching problem: hash pairs of peaks, then vote by time offset." },
     ],
   },
   {

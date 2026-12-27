@@ -7,12 +7,8 @@ Work from top to bottom in priority order. Entries beginning with “Extend” i
 
 ## Core HLD topics
 - **LSM Trees vs B+ Trees**: Extend Database Indexing with a trace of reads and writes through B+ tree pages (and page splits) versus the memtable, SSTables and compaction, to compare amplification.
-- **Observability and Distributed Tracing**: Follow a request across services with OpenTelemetry, metrics, logs, spans and alerts.
-- **Authorization — RBAC vs ABAC vs ACL**: Compare RBAC, ABAC and access control lists using resource permissions and policy evaluation.
-- **Distributed File Systems**: Trace chunk placement, metadata lookups, replication and recovery in GFS and HDFS, including when to use erasure coding.
 
 ## System design case studies — beginner
-- **URL shortener**: Design short codes, redirect caching, expiry and analytics.
 - **Pastebin**: Handle text storage, share links, expiration and popular pastes.
 - **Rate limiter service**: Enforce per-tenant quotas across gateways during bursts and store failures.
 - **Notification service**: Route email, SMS and push notifications with preferences, retries and deduplication.
@@ -20,10 +16,8 @@ Work from top to bottom in priority order. Entries beginning with “Extend” i
 - **File upload service**: Support resumable multipart uploads, checksums, finalization and abandoned upload cleanup.
 
 ## System design case studies — intermediate
-- **WhatsApp**: Deliver ordered messages across devices with offline queues, receipts and group chats.
 - **Instagram**: Handle photo uploads, image variants, feed generation and CDN delivery.
 - **Twitter / X news feed**: Compare push and pull timelines under skewed follower counts.
-- **YouTube**: Design video ingestion, transcoding, adaptive playback and edge caching.
 - **Dropbox / Google Drive**: Synchronize file versions across devices with chunk deduplication and conflict handling.
 - **Uber**: Match nearby drivers using location streams, spatial indexes and trip state.
 - **BookMyShow**: Coordinate temporary seat holds, payment timeouts and concurrent bookings.
@@ -50,10 +44,8 @@ Work from top to bottom in priority order. Entries beginning with “Extend” i
 - **Cascading failures**: Simulate retry storms, resource exhaustion and failure propagation across dependencies.
 - **Bulkhead pattern**: Isolate worker pools, connections and tenant capacity to contain failures.
 - **Graceful degradation**: Prioritize critical traffic and choose fallbacks when dependencies fail.
-- **Health checks**: Distinguish startup, readiness and liveness probes and show how misconfiguration amplifies outages.
 - **Capacity planning**: Extend Back-of-the-envelope Estimation with growth forecasts, peak demand, saturation and spare capacity.
 - **SLIs, SLOs, SLAs and error budgets**: Extend Back-of-the-envelope Estimation with burn-rate alerts and release decisions.
-- **Deployment strategies**: Compare rolling, blue-green and canary releases, rollback and mixed-version compatibility.
 - **Event-driven architecture**: Compare event notifications, event-carried state, choreography and orchestration.
 - **Distributed task scheduling**: Extend Scheduler Internals with worker leases, coordination, retries and missed runs.
 - **API versioning**: Extend API Gateway and API Styles with compatibility rules, consumer migration and deprecation.

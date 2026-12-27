@@ -73,6 +73,8 @@ Before building a new visual or page section, reuse what exists; extract a new s
 
 ## Working agreements
 
+- **Prioritise what system design interviews usually ask.** When picking what to build next from the backlog (or choosing without asking), take the most interview-essential topics first: the classic "design X" case studies (URL shortener, chat, news feed, video streaming, ride hailing, web crawler, key-value store, payment system…) and core building blocks, ahead of niche topics, even if that skips the file's order.
+- **Case study pages** (area `"Case Studies"`, system-design track) follow the interview flow: requirements (functional and non-functional), back-of-the-envelope estimates, API, data model, high-level design (`FlowChain` or a diagram), deep dives (each with a sim, step-through or visual), bottlenecks and trade-offs, and the follow-up questions interviewers ask. The main sim models that system's core mechanism, and each deep dive links the concept page that covers it in depth.
 - **Concept backlog: `concepts-to-be-added.md`.** When the user mentions a concept to add later, add one line there. At the start of every session, if the file lists anything, remind the user of what is still left (titles only, briefly). When a listed concept's page is published, remove its line in the same commit.
 - **Standing instructions go in CLAUDE.md, not only in memory.** When the user says something should hold across sessions ("from now on", "always", "remind me", "keep track of"), write it into this file (or their global CLAUDE.md if it isn't specific to this repo) so every session sees it. Memory is only for supporting context.
 
