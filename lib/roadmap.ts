@@ -137,9 +137,12 @@ export const ROADMAP: RoadmapStage[] = [
     goal: "Classic interview designs that put the building blocks together, from requirements and estimates to deep dives.",
     steps: [
       { slug: "design-url-shortener", why: "The classic first case study: one key lookup at huge read scale ties together estimation, ID generation, caching and sharding." },
+      { slug: "design-distributed-cache", why: "Consistent hashing, eviction, replication and failure handling in the cache that sits in front of almost every other design." },
       { slug: "design-chat-app", why: "Persistent connections, idempotent sends, per-conversation ordering and fan-out in one system." },
+      { slug: "design-photo-sharing", why: "The classic news-feed interview: media pipeline, hybrid fan-out, ranking and stable pagination in one design." },
       { slug: "design-video-streaming", why: "CDN, blob storage, queues and estimation in the classic read-heavy design, where the player's bitrate choice decides what viewers see." },
       { slug: "design-music-recognition", why: "Inverted indexes, sharding and estimation on a real signal-matching problem: hash pairs of peaks, then vote by time offset." },
+      { slug: "design-distributed-logging", why: "Buffering, Kafka, backpressure and inverted indexes in one pipeline, where incident bursts and storage cost drive the design." },
     ],
   },
   {

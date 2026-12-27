@@ -12,11 +12,9 @@ Work from top to bottom in priority order. Entries beginning with “Extend” i
 - **Pastebin**: Handle text storage, share links, expiration and popular pastes.
 - **Rate limiter service**: Enforce per-tenant quotas across gateways during bursts and store failures.
 - **Notification service**: Route email, SMS and push notifications with preferences, retries and deduplication.
-- **Distributed cache**: Design key placement, eviction, replication and recovery after node loss.
 - **File upload service**: Support resumable multipart uploads, checksums, finalization and abandoned upload cleanup.
 
 ## System design case studies — intermediate
-- **Instagram**: Handle photo uploads, image variants, feed generation and CDN delivery.
 - **Twitter / X news feed**: Compare push and pull timelines under skewed follower counts.
 - **Dropbox / Google Drive**: Synchronize file versions across devices with chunk deduplication and conflict handling.
 - **Uber**: Match nearby drivers using location streams, spatial indexes and trip state.
