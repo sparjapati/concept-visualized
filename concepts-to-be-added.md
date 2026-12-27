@@ -6,15 +6,10 @@ Format: `- **Title**: what it should explain (suggested track/area, if known)`.
 Work from top to bottom in priority order. Entries beginning with “Extend” in the description belong in an existing lesson.
 
 ## Core HLD topics
-- **Multi-Region Architecture**: Route traffic across regions and examine replication lag, data locality and regional failover.
-- **Disaster Recovery — RPO and RTO**: Choose recovery point and time objectives (RPO and RTO), then compare restores, pilot light, warm standby and failover drills.
-- **LSM Trees vs B+ Trees**: Trace reads and writes through pages, memtables, SSTables and compaction to compare amplification.
-- **Fan-out on Read vs Write**: Compare timeline assembly, precomputed feeds and hybrid strategies for celebrity accounts.
-- **Batch vs Stream Processing**: Compare Spark and Flink workloads using event time, windows, watermarks, late events and checkpoints.
+- **LSM Trees vs B+ Trees**: Extend Database Indexing with a trace of reads and writes through B+ tree pages (and page splits) versus the memtable, SSTables and compaction, to compare amplification.
 - **Observability and Distributed Tracing**: Follow a request across services with OpenTelemetry, metrics, logs, spans and alerts.
 - **Authorization — RBAC vs ABAC vs ACL**: Compare RBAC, ABAC and access control lists using resource permissions and policy evaluation.
 - **Distributed File Systems**: Trace chunk placement, metadata lookups, replication and recovery in GFS and HDFS, including when to use erasure coding.
-- **TCP vs UDP**: Compare connection setup, ordering, retransmission, congestion control and packet loss.
 
 ## System design case studies — beginner
 - **URL shortener**: Design short codes, redirect caching, expiry and analytics.

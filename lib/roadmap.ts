@@ -17,6 +17,7 @@ export const ROADMAP: RoadmapStage[] = [
     goal: "The pieces every later topic sits on: the protocol, its headers, and the boxes in between.",
     steps: [
       { slug: "dns", why: "Find the server address and see why a DNS change takes time to reach users." },
+      { slug: "tcp-vs-udp", why: "Every protocol above it inherits TCP's handshake and head-of-line blocking or UDP's lack of guarantees." },
       { slug: "http-versions", why: "See how the client exchanges requests and responses with the server." },
       { slug: "http-headers", why: "Caching, auth and proxies are mostly headers." },
       { slug: "rest-path-vs-query", why: "Designing the API you’ll scale later." },
@@ -51,6 +52,7 @@ export const ROADMAP: RoadmapStage[] = [
       { slug: "thundering-herd", why: "The failure mode of a popular cache entry expiring." },
       { slug: "redis-single-threaded", why: "The cache most designs reach for." },
       { slug: "redis-persistence", why: "When a cache must survive a restart." },
+      { slug: "fan-out-read-vs-write", why: "Every feed chooses between paying at write time or at read time; the celebrity problem shows why big systems do both." },
     ],
   },
   {
@@ -92,6 +94,7 @@ export const ROADMAP: RoadmapStage[] = [
       { slug: "monolith-vs-microservices", why: "The decision behind every cross-service problem that follows." },
       { slug: "message-queue-vs-pubsub", why: "How services hand work to each other." },
       { slug: "kafka-delivery-guarantees", why: "The log behind most event pipelines, and what at-least-once and exactly-once really promise." },
+      { slug: "batch-vs-stream-processing", why: "Once events flow through logs you compute over them: fresh but possibly incomplete (stream) or complete but late (batch)." },
       { slug: "event-sourcing-cqrs", why: "Storing what happened instead of the current state, separate read models, and streaming database changes." },
       { slug: "real-time-updates", why: "Every way to get news from server to client, and how to choose between them." },
       { slug: "websockets", why: "The two-way channel in depth: handshake, frames and what it takes to run." },
@@ -106,6 +109,8 @@ export const ROADMAP: RoadmapStage[] = [
     steps: [
       { slug: "retries-backoff-jitter", why: "Every call over a network can fail; retry so a blip heals instead of turning into a storm." },
       { slug: "high-availability-and-fault-tolerance", why: "Work out which failures the service can survive and how much traffic the survivors can carry." },
+      { slug: "multi-region-architecture", why: "Once one region survives server and zone failures, the next limits are regional outages, distant users and residency rules." },
+      { slug: "disaster-recovery-rpo-rto", why: "High availability survives a server or zone; disaster recovery is the plan for when the whole region or the data itself is lost." },
       { slug: "circuit-breaker", why: "When a dependency keeps failing, stop retrying and fail fast until it recovers." },
       { slug: "idempotency", why: "Retries are everywhere; make repeats harmless first." },
       { slug: "distributed-transactions", why: "2PC, sagas, the outbox and inbox, and claiming work safely." },
