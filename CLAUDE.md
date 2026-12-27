@@ -9,7 +9,7 @@ A static Next.js + shadcn site of interactive concept pages, grouped into tracks
 - Site URL lives in one place: `lib/site.ts` (`SITE_URL`).
 - Colour tokens (light + dark, in `app/globals.css`): `--flow-success` green = success/happy path, `--flow-failure` red = failure/rollback, `--flow-primary` blue = neutral primary flow, `--flow-side` orange = side path. `--entity-1…6` are categorical identity colours for servers, replicas or services (no success/failure meaning); use `entityColour(i)` / `entityColourOf(names, name)` from `components/viz/palette.ts`, never inline colour constants.
 - Controls must be keyboard-operable and respect `prefers-reduced-motion`.
-- Deploy: Cloudflare Pages (project `concept-visualized`, builds every push to `main`: build command `npm run build`, output `out`, framework preset None, no wrangler). Response headers (cache, service worker, CSP) live in `public/_headers`.
+- Deploy: Cloudflare Pages (project `concept-visualized`, custom domain `concepts.sanjay-verma.in` via a CNAME at Hostinger, builds every push to `main`: build command `npm run build`, output `out`, framework preset None, no wrangler). Response headers (cache, service worker, CSP) live in `public/_headers`.
 
 ## Writing a concept (before any code)
 
