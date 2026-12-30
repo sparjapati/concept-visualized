@@ -35,11 +35,24 @@ describe.skipIf(!existsSync(OUT))("static build output", () => {
     const title = getConcept(slug).title.replace(/&/g, "&amp;");
     expect(html).toContain(`<meta property="og:title" content="${title}"/>`);
     expect(html).toContain(`<meta property="og:url" content="${SITE_URL}/concepts/${slug}/"/>`);
-    expect(html).toContain(`<meta property="og:image" content="${SITE_URL}/og.png"/>`);
+    expect(html).toContain(`<meta property="og:image" content="${SITE_URL}/previews/${slug}.png"/>`);
     expect(html).toContain('<meta name="twitter:card" content="summary_large_image"/>');
     expect(existsSync(path.join(OUT, "og.png"))).toBe(true);
     const home = readFileSync(path.join(OUT, "index.html"), "utf8");
     expect(home).toContain(`<link rel="canonical" href="${SITE_URL}/"/>`);
+  });
+
+  it("exports a 1200×630 social card for each published concept", () => {
+    for (const slug of PUBLISHED) {
+      const html = readFileSync(path.join(OUT, "concepts", slug, "index.html"), "utf8");
+      const file = `previews/${slug}.png`;
+      for (const tag of ["og:image", "twitter:image"]) {
+        expect(html, slug).toContain(`"${tag}" content="${SITE_URL}/${file}"`);
+      }
+      const png = readFileSync(path.join(OUT, file));
+      expect(png.toString("ascii", 1, 4)).toBe("PNG");
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+    }
   });
 
   it("has a page for every published concept", () => {

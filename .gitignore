@@ -44,3 +44,7 @@ next-env.d.ts
 /.tmp*/
 *.tmp
 
+
+# Local Lighthouse results
+.lighthouseci/
+lighthouse-reports/

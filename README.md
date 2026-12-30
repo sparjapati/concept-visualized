@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Concepts Visualized
 
-## Getting Started
+[![Quality](https://github.com/sparjapati/concept-visualized/actions/workflows/quality.yml/badge.svg)](https://github.com/sparjapati/concept-visualized/actions/workflows/quality.yml)
 
-First, run the development server:
+Explore how software works through interactive simulations. Follow a request through Spring, see how two Java threads end up waiting on each other, or watch a circuit breaker respond to repeated failures.
 
-```bash
+[Browse concepts](https://concepts.sanjay-verma.in/) · [Follow the learning roadmap](https://concepts.sanjay-verma.in/roadmap/)
+
+## Try an explainer
+
+| Track | Start here |
+| --- | --- |
+| System design | [Circuit breaker](https://concepts.sanjay-verma.in/concepts/circuit-breaker/) |
+| Java | [Deadlock](https://concepts.sanjay-verma.in/concepts/java-deadlock/) |
+| Spring Boot | [Request lifecycle](https://concepts.sanjay-verma.in/concepts/spring-request-lifecycle/) |
+| General | [How GPS works](https://concepts.sanjay-verma.in/concepts/how-gps-works/) |
+
+Search the directory, mark concepts complete, and revisit saved pages offline. Progress stays in your browser.
+
+## Run locally
+
+Use Node.js 24 and npm.
+
+```sh
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [localhost:3000](http://localhost:3000). The Next.js app uses TypeScript and Tailwind CSS. No backend or API keys are required.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Add a concept
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Register the concept in [lib/concepts.ts](lib/concepts.ts) and place it in [lib/roadmap.ts](lib/roadmap.ts).
+2. Add a page under `app/concepts/<slug>/`. Use `conceptMetadata(slug)` for its canonical URL and social preview. Add tests for the simulation.
+3. Include the slug in `PUBLISHED` when ready. Run `npm run gen:index` and include the generated index in your commit.
+4. Run `npm run build` to export the site, lint the code, and run the full test suite.
 
-## Learn More
+## Check and deploy
 
-To learn more about Next.js, take a look at the following resources:
+Cloudflare Pages builds the main branch with `npm run build` and serves `out/`. The static export includes the [sitemap](https://concepts.sanjay-verma.in/sitemap.xml) and a 1200 × 630 PNG at `/previews/<slug>.png` for every published concept. The homepage and roadmap use the shared preview.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The Quality workflow runs on pull requests and pushes to main. After building, run `npm run lighthouse` with Chrome installed to reproduce its mobile audits. The workflow saves reports for 14 days. See [lighthouserc.cjs](lighthouserc.cjs) for the audited pages and thresholds. Lighthouse runs separately from the Pages deployment.
