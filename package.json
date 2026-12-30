@@ -10,7 +10,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "postbuild": "npm run lint && npm test"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

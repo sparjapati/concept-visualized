@@ -12,10 +12,10 @@
 # matching rules can't override the Cache-Control or Content-Type set for /sw.js and /_next/static/*.
 # CSP: Next's static export inlines its bootstrap and RSC payload scripts (no nonce without a server) and React
 # renders style="" attributes, so scripts and styles need 'unsafe-inline'. Everything else is locked to this origin:
-# fonts are self-hosted by next/font, and the site loads nothing from other origins.
+# fonts are self-hosted by next/font, and Cloudflare Pages injects the Web Analytics beacon.
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), midi=(), bluetooth=(), magnetometer=(), gyroscope=(), accelerometer=(), display-capture=(), browsing-topics=()
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'

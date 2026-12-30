@@ -131,6 +131,7 @@ function TrackSection({
       </div>
       {ordered.length === 0 ? (
         <Link
+          prefetch={false}
           href={`/roadmap/#${track.id}`}
           className="group flex items-center justify-between gap-3 rounded-xl border border-dashed p-5 text-sm text-muted-foreground transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
         >
@@ -192,6 +193,7 @@ function TrackSection({
 function ConceptCard({ concept, linkRef }: { concept: IndexedConcept; linkRef?: React.Ref<HTMLAnchorElement> }) {
   return (
     <Link
+      prefetch={false}
       ref={linkRef}
       href={`/concepts/${concept.slug}/`}
       className="group flex h-full flex-col gap-4 rounded-xl bg-card p-4 text-card-foreground ring-1 ring-foreground/10 transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 sm:p-5"

@@ -175,6 +175,7 @@ export function SearchList({
                 <ActionRow entry={r} active={i === activeIndex} onChoose={() => choose(r)} />
               ) : (
                 <Link
+                  prefetch={false}
                   href={r.href}
                   tabIndex={-1}
                   onClick={(e) => {
