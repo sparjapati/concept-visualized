@@ -1,5 +1,6 @@
 "use client";
 
+import { BookmarkButton } from "@/components/bookmarks";
 import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ArrowRight, ChevronDown, MousePointerClick, SearchIcon, XIcon } from "lucide-react";
@@ -154,7 +155,12 @@ function TrackSection({
                       const isFirstHidden = c.slug === ordered[PREVIEW_COUNT]?.slug;
                       return (
                         <li key={c.slug} hidden={!isShown} data-collapsed-card={isShown ? undefined : ""}>
-                          <ConceptCard concept={c} linkRef={isFirstHidden ? firstHidden : undefined} />
+                          <div className="relative h-full">
+                            <ConceptCard concept={c} linkRef={isFirstHidden ? firstHidden : undefined} />
+                            <div className="absolute top-1.5 right-1.5">
+                              <BookmarkButton slug={c.slug} compact />
+                            </div>
+                          </div>
                         </li>
                       );
                     })}
@@ -199,12 +205,8 @@ function ConceptCard({ concept, linkRef }: { concept: IndexedConcept; linkRef?: 
       className="group flex h-full flex-col gap-4 rounded-xl bg-card p-4 text-card-foreground ring-1 ring-foreground/10 transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 sm:p-5"
     >
       <span className="space-y-1 sm:space-y-1.5">
-        <span className="flex items-center justify-between gap-3">
+        <span className="flex items-center pr-9">
           <span className="font-semibold tracking-tight sm:text-lg">{concept.title}</span>
-          <ArrowRight
-            aria-hidden
-            className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground motion-reduce:transition-none"
-          />
         </span>
         <span className="block text-sm text-muted-foreground text-pretty">{concept.tagline}</span>
       </span>

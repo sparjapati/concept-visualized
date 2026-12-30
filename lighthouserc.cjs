@@ -12,6 +12,7 @@ module.exports = {
     assert: {
       assertions: {
         "categories:performance": ["error", { minScore: 0.75, aggregationMethod: "median" }],
+        "target-size": ["error", { minScore: 1 }],
         "categories:accessibility": ["error", { minScore: 0.9 }],
         "categories:seo": ["error", { minScore: 0.9 }],
         "cumulative-layout-shift": ["error", { maxNumericValue: 0.1, aggregationMethod: "median" }],

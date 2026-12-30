@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { countCompleted, createCompletedConcepts, NONE_COMPLETED } from "@/lib/completed-concepts";
+import { BOOKMARK_KEY, createConceptSet, countCompleted, createCompletedConcepts, NONE_COMPLETED } from "@/lib/completed-concepts";
 
 function fakeStorage(initial: Record<string, string> = {}) {
   const data = new Map(Object.entries(initial));
@@ -113,4 +113,20 @@ describe("countCompleted", () => {
     expect(countCompleted(["cdn", "saga-pattern", "rate-limiters"], new Set(["cdn", "rate-limiters", "java-gc"]))).toBe(2);
     expect(countCompleted([], new Set(["cdn"]))).toBe(0);
   });
+});
+
+it("persists bookmarks independently of progress and reloads changes from another tab", () => {
+  const storage = fakeStorage();
+  const progress = createCompletedConcepts(() => storage);
+  const saved = createConceptSet(() => storage, BOOKMARK_KEY);
+  progress.add("cdn");
+  saved.add("cdn");
+  saved.add("dns");
+  progress.clear();
+  const other = createConceptSet(() => storage, BOOKMARK_KEY);
+  expect([...other.get()]).toEqual(["cdn", "dns"]);
+  other.remove("cdn");
+  saved.reload();
+  expect([...saved.get()]).toEqual(["dns"]);
+  expect(progress.get().size).toBe(0);
 });

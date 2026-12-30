@@ -55,6 +55,17 @@ describe.skipIf(!existsSync(OUT))("static build output", () => {
     }
   });
 
+  it("links the local progress dashboard and supports bookmarking every concept", () => {
+    const dashboard = readFileSync(path.join(OUT, "progress/index.html"), "utf8");
+    expect(dashboard).toContain('id="bookmarks"');
+    expect(dashboard).toContain('id="completed"');
+    for (const page of ["", "roadmap", ...[...PUBLISHED].map(slug => "concepts/" + slug)]) {
+      const html = readFileSync(path.join(OUT, page, "index.html"), "utf8");
+      expect(html, page).toContain('href="/progress/"');
+      if (page.startsWith("concepts/")) expect(html, page).toContain('aria-label="Bookmark ');
+    }
+  });
+
   it("has a page for every published concept", () => {
     for (const slug of PUBLISHED) {
       expect(existsSync(path.join(OUT, "concepts", slug, "index.html")), slug).toBe(true);

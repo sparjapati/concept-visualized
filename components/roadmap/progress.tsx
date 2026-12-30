@@ -6,7 +6,7 @@ import { useCompletedConcepts } from "@/hooks/use-completed-concepts";
 import { countCompleted, completedConcepts } from "@/lib/completed-concepts";
 import { cn } from "@/lib/utils";
 
-/** A roadmap step's number, or a tick once the reader has opened that concept page. */
+/** A roadmap step's number, or a tick once the reader has marked that concept complete. */
 export function StepBadge({ slug, number }: { slug: string; number: number }) {
   const completed = useCompletedConcepts().has(slug);
   return (

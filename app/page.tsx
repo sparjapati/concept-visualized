@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ProgressLink } from "@/components/bookmarks";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { ConceptDirectory } from "@/components/home/concept-directory";
@@ -45,6 +46,7 @@ export default function Home() {
           New here? Follow the roadmap: every topic in a learning order
           <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
         </Link>
+        <div><ProgressLink /></div>
         <nav aria-label="Tracks" className="flex flex-wrap gap-2">
           {tracks.map(({ track, concepts }) => (
             <a

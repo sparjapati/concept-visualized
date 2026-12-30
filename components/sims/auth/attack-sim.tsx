@@ -78,7 +78,7 @@ export function AttackSim() {
       </div>
       <p className="mt-2 min-h-[4.5rem] text-sm leading-5 text-pretty">{o.why}</p>
 
-      <div className="mt-2 grid grid-cols-[7.5rem_repeat(4,minmax(0,1fr))] gap-0.5 text-[10px] leading-3">
+      <div className="mt-2 grid grid-cols-[min(38%,7.5rem)_repeat(4,minmax(0,1fr))] gap-1 text-[10px] leading-3">
         <span />
         {ATTACKS.map((a) => (
           <span key={a} className="pb-0.5 text-center font-mono text-muted-foreground">
@@ -98,7 +98,7 @@ export function AttackSim() {
                   aria-label={`${MECHANISM_LABELS[m]}, ${ATTACK_LABELS[a]}: ${VERDICT[v].label}`}
                   aria-pressed={selected}
                   onClick={() => dispatch({ type: "set", mechanism: m, attack: a })}
-                  className={cn("h-4 rounded-sm transition-shadow motion-reduce:transition-none", VERDICT[v].cell, selected && "ring-2 ring-foreground")}
+                  className={cn("h-10 rounded-sm transition-shadow focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none", VERDICT[v].cell, selected && "ring-2 ring-foreground")}
                 />
               );
             })}

@@ -15,7 +15,7 @@ Explore how software works through interactive simulations. Follow a request thr
 | Spring Boot | [Request lifecycle](https://concepts.sanjay-verma.in/concepts/spring-request-lifecycle/) |
 | General | [How GPS works](https://concepts.sanjay-verma.in/concepts/how-gps-works/) |
 
-Search the directory, mark concepts complete, and revisit saved pages offline. Progress stays in your browser.
+Search the directory, [bookmark concepts and track your progress](https://concepts.sanjay-verma.in/progress/), and revisit saved pages offline. Progress stays in your browser.
 
 ## Run locally
 
@@ -39,4 +39,8 @@ Open [localhost:3000](http://localhost:3000). The Next.js app uses TypeScript an
 
 Cloudflare Pages builds the main branch with `npm run build` and serves `out/`. The static export includes the [sitemap](https://concepts.sanjay-verma.in/sitemap.xml) and a 1200 × 630 PNG at `/previews/<slug>.png` for every published concept. The homepage and roadmap use the shared preview.
 
-The Quality workflow runs on pull requests and pushes to main. After building, run `npm run lighthouse` with Chrome installed to reproduce its mobile audits. The workflow saves reports for 14 days. See [lighthouserc.cjs](lighthouserc.cjs) for the audited pages and thresholds. Lighthouse runs separately from the Pages deployment.
+The Quality workflow runs on pull requests and pushes to main. A new run replaces any earlier run on the same ref. You can also start it manually from Actions. After building, run `npm run lighthouse` with Chrome installed to reproduce its mobile audits. The workflow saves reports for 14 days. See [lighthouserc.cjs](lighthouserc.cjs) for the audited pages and thresholds. Lighthouse runs separately from the Pages deployment.
+
+## Mobile checks
+
+Serve the production export locally with `python3 -m http.server 4178 --bind 127.0.0.1 --directory out`. Check the directory, roadmap, progress page and changed explainers at 320, 375 and 390 CSS pixels. Check for overlapping controls and horizontal scrolling, then save a bookmark, mark a concept complete and reload the dashboard. The mobile Lighthouse job also checks tap targets on the audited pages.

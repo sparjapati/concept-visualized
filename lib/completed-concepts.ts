@@ -24,6 +24,12 @@ function parse(raw: string | null): Set<string> {
 }
 
 export function createCompletedConcepts(getStorage: () => StorageLike | undefined) {
+  return createConceptSet(getStorage, KEY);
+}
+
+export const BOOKMARK_KEY = "sdv:bookmarks";
+
+export function createConceptSet(getStorage: () => StorageLike | undefined, key: string) {
   // A new Set on every change and the same one otherwise, so useSyncExternalStore sees changes and nothing else.
   let cached: ReadonlySet<string> | null = null;
   const listeners = new Set<() => void>();
@@ -31,8 +37,8 @@ export function createCompletedConcepts(getStorage: () => StorageLike | undefine
   const load = (): ReadonlySet<string> => {
     try {
       const storage = getStorage();
-      storage?.removeItem(OLD_VISITED_KEY);
-      return parse(storage?.getItem(KEY) ?? null);
+      if (key === KEY) storage?.removeItem(OLD_VISITED_KEY);
+      return parse(storage?.getItem(key) ?? null);
     } catch {
       return new Set();
     }
@@ -42,7 +48,7 @@ export function createCompletedConcepts(getStorage: () => StorageLike | undefine
   const save = (next: ReadonlySet<string>) => {
     cached = next;
     try {
-      getStorage()?.setItem(KEY, JSON.stringify([...next]));
+      getStorage()?.setItem(key, JSON.stringify([...next]));
     } catch {
       // Not saved; the mark still counts until the page is closed.
     }
@@ -64,7 +70,7 @@ export function createCompletedConcepts(getStorage: () => StorageLike | undefine
     clear(): void {
       cached = new Set();
       try {
-        getStorage()?.removeItem(KEY);
+        getStorage()?.removeItem(key);
       } catch {
         // Nothing saved to remove, or storage is blocked.
       }
@@ -89,5 +95,6 @@ export function countCompleted(slugs: readonly string[], completed: ReadonlySet<
   return slugs.filter((s) => completed.has(s)).length;
 }
 
-/** The site's one instance, backed by the browser's localStorage. */
-export const completedConcepts = createCompletedConcepts(() => (typeof window === "undefined" ? undefined : window.localStorage));
+const browserStorage = () => typeof window === "undefined" ? undefined : window.localStorage;
+export const completedConcepts = createCompletedConcepts(browserStorage);
+export const bookmarks = createConceptSet(browserStorage, BOOKMARK_KEY);

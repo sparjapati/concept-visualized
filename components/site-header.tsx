@@ -41,16 +41,17 @@ export function SiteHeader() {
         hidden && "-translate-y-full",
       )}
     >
-      <div className="mx-auto flex h-14 max-w-5xl items-center gap-3 px-4">
+      <div className="mx-auto flex h-14 max-w-5xl items-center gap-3 px-4 max-[390px]:gap-1 max-[390px]:px-2">
         {/* The breadcrumb trail lives in the header: site / track / page (the page is the concept switcher). */}
-        <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-3">
+        <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-3 max-[390px]:gap-1">
           <Link
             href="/"
             className="flex shrink-0 items-center gap-2 rounded-md font-semibold max-sm:min-h-10 max-sm:min-w-10 max-sm:justify-center tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <Waypoints aria-hidden className="size-5 text-flow-primary" />
             {/* On a concept or roadmap page the breadcrumb needs the room on phones, so the name shrinks to the mark. */}
-            <span className={cn((slug || roadmap) && "sr-only sm:not-sr-only")}>{SITE_NAME}</span>
+            <span className={cn("truncate", (slug || roadmap) ? "sr-only sm:not-sr-only" : "max-[390px]:sr-only")}>{SITE_NAME}</span>
+            {!slug && !roadmap && <span aria-hidden className="hidden max-[390px]:inline">Concepts</span>}
           </Link>
           {track && (
             <>

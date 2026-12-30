@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ProgressLink } from "@/components/bookmarks";
 import Link from "next/link";
 import { ArrowRight, Clock } from "lucide-react";
 import { PUBLISHED, TRACKS, getConcept } from "@/lib/concepts";
@@ -38,6 +39,7 @@ export default function RoadmapPage() {
           One roadmap per track, each in an order that builds: every stage leans on the ones before it. Pick a track, work
           down the list, or jump to what you need.
         </p>
+        <div><ProgressLink /></div>
         <nav aria-label="Tracks" className="flex flex-wrap gap-2 pt-1">
           {TRACK_ROADMAPS.map(({ track, live, total }) => (
             <a
@@ -53,7 +55,7 @@ export default function RoadmapPage() {
           ))}
         </nav>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <p className="text-sm text-muted-foreground">A tick marks each page you’ve opened on this device.</p>
+          <p className="text-sm text-muted-foreground">A tick marks each concept you’ve completed in this browser.</p>
           <ResetProgress />
         </div>
         {/* Only while some topics are still to come; once every one has a page there is nothing to track. */}
