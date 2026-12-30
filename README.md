@@ -15,7 +15,7 @@ Explore how software works through interactive simulations. Follow a request thr
 | Spring Boot | [Request lifecycle](https://concepts.sanjay-verma.in/concepts/spring-request-lifecycle/) |
 | General | [How GPS works](https://concepts.sanjay-verma.in/concepts/how-gps-works/) |
 
-Search the directory, [bookmark concepts and track your progress](https://concepts.sanjay-verma.in/progress/), and revisit saved pages offline. Progress stays in your browser.
+Search the directory, [bookmark concepts and track your progress](https://concepts.sanjay-verma.in/progress/), and revisit saved pages offline. Use **Continue learning** on the homepage or dashboard to reopen your last concept. Each explainer has a three-question quiz and an autosaving notes field. Open **My notes** on the dashboard to revisit your notes. Clearing the text deletes a note. Progress, recent activity and notes stay in this browser.
 
 ## Run locally
 
@@ -44,3 +44,5 @@ The Quality workflow runs on pull requests and pushes to main. A new run replace
 ## Mobile checks
 
 Serve the production export locally with `python3 -m http.server 4178 --bind 127.0.0.1 --directory out`. Check the directory, roadmap, progress page and changed explainers at 320, 375 and 390 CSS pixels. Check for overlapping controls and horizontal scrolling, then save a bookmark, mark a concept complete and reload the dashboard. The mobile Lighthouse job also checks tap targets on the audited pages.
+
+With the local export running, set `PW` and `EXE` as described in [the layout checker](scripts/check-layout.mjs) and run `node scripts/check-learning.mjs` to exercise quiz scoring, retries, notes and resume links in headless Chromium.

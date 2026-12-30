@@ -1,5 +1,6 @@
 "use client";
 
+import { ContinueLearning, NotesList } from "@/components/learning";
 import Link from "next/link";
 import { ArrowRight, CircleCheck } from "lucide-react";
 import { BookmarkButton } from "@/components/bookmarks";
@@ -20,6 +21,7 @@ export function Dashboard({ order }: { order: string[] }) {
         <h1 className="text-4xl font-semibold tracking-tight">My progress</h1>
         <p className="text-sm text-muted-foreground">Mark a concept complete at the end of its page. Progress and bookmarks stay in this browser.</p>
       </header>
+      <ContinueLearning />
       <section aria-label="Overall progress" className="rounded-2xl border bg-flow-primary/5 p-5 sm:p-7">
         <div className="flex items-baseline justify-between gap-3">
           <p><strong className="text-3xl tabular-nums">{done.length}</strong> of {CONCEPT_INDEX.length} completed</p>
@@ -31,6 +33,7 @@ export function Dashboard({ order }: { order: string[] }) {
         <div className="mt-5 flex flex-wrap gap-x-6 text-sm font-medium">
           <a className="inline-flex min-h-11 items-center hover:underline" href="#bookmarks">Bookmarks ({library.length})</a>
           <a className="inline-flex min-h-11 items-center hover:underline" href="#completed">Completed ({done.length})</a>
+          <a className="inline-flex min-h-11 items-center hover:underline" href="#notes">My notes</a>
           <Link className="inline-flex min-h-11 items-center gap-2 hover:underline" href="/roadmap/" prefetch={false}>Roadmap <ArrowRight aria-hidden className="size-4" /></Link>
         </div>
       </section>
@@ -61,6 +64,7 @@ export function Dashboard({ order }: { order: string[] }) {
         </div>
       </section>
       <ConceptList id="bookmarks" title="Bookmarks" slugs={library} empty="Use the bookmark icon on a concept to save it here." />
+      <NotesList />
       <ConceptList id="completed" title="Completed" slugs={done.map(c => c.slug)} empty="Your completed concepts will appear here." />
     </div>
   );

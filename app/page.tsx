@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ContinueLearning } from "@/components/learning";
 import { ProgressLink } from "@/components/bookmarks";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -39,6 +40,7 @@ export default function Home() {
           Interactive visual explanations of system design, Java, Spring Boot and general computing ideas. Every page is built around a live
           simulation: change the inputs, break something, and watch how the system responds.
         </p>
+        <ContinueLearning />
         <Link
           href="/roadmap/"
           className="group inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"

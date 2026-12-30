@@ -2,8 +2,14 @@
 
 A static Next.js + shadcn site of interactive concept pages, grouped into tracks (`TRACKS` in `lib/concepts.ts`): System design, Java, Spring Boot and General. **This repo is the source of truth**: new concepts are researched and written here, straight into the page (`app/concepts/<slug>/content.tsx` + `page.tsx`). The early pages were first written from notes in a separate `learning-things` repo; that repo is no longer a source and is never edited from here.
 
+## Mobile-first development
+
+- Keep every page and interaction mobile friendly. Start at 320 CSS pixels, use readable text and wrapping layouts, and aim for 44 × 44 px touch controls. Keep keyboard focus visible and prevent horizontal page scrolling or overlapping controls.
+- Before pushing or deploying UI changes, test the affected flows on a local server first. Use headless Chromium at 320, 375 and 390 px and a desktop width. Check navigation, touch interaction, light and dark themes, and persistence after reload where relevant. Fix regressions before release.
+
 ## Stack and constraints
 
+- Keep personal learning data browser-local and preserve existing notes, bookmarks and progress.
 - Next.js (App Router), static export only: `output: "export"`, `trailingSlash: true`, `images: { unoptimized: true }`. No API routes, no basePath.
 - shadcn/ui components in `components/ui/`, Tailwind, animation via `requestAnimationFrame` (`useSimClock` in `hooks/use-sim-clock.ts`) and CSS transitions (no animation library), `next-themes` for light/dark, Vitest for tests.
 - Site URL lives in one place: `lib/site.ts` (`SITE_URL`).
@@ -33,7 +39,7 @@ A page is the whole explanation, so get the content right first:
 2. Write the pure simulation logic in `lib/sim/<x>.ts` with its tests in `tests/sim/<x>.test.ts` (test first).
 3. Build the interactive UI in `components/sims/<x>/`. The main sim models the real mechanism (real hash math, real thresholds, computed outcomes), not a slideshow; label illustrative numbers as illustrative.
 4. Add the page `app/concepts/<slug>/page.tsx` (layout) and `content.tsx` (text and data), covering the whole planned content (see Content rules), built from the shared blocks in `components/concept/`.
-5. Add the slug to `PUBLISHED` in `lib/concepts.ts`. The home page only lists published concepts, and `tests/build-output.test.ts` checks `out/concepts/<slug>/index.html` exists for each one.
+5. Add three topic-specific quiz prompts and answers in `lib/quizzes.ts`. Add the slug to `PUBLISHED` in `lib/concepts.ts`. The home page only lists published concepts, and `tests/build-output.test.ts` checks `out/concepts/<slug>/index.html` exists for each one.
    Then `npm run gen:index` (also run by `npm run dev` / `npm run build`) refreshes `lib/site-index.generated.ts`, the slim index the header, ⌘K search and home page read; `tests/site-index.test.ts` fails while it is stale.
 6. Replace its `upcoming` step in `lib/roadmap.ts` with `{ slug, why }` (or add one to its track's stage); `tests/roadmap.test.ts` checks every published concept appears exactly once.
 

@@ -66,6 +66,15 @@ describe.skipIf(!existsSync(OUT))("static build output", () => {
     }
   });
 
+  it("ships one quiz and a labelled notes field on every concept", () => {
+    for (const slug of PUBLISHED) {
+      const html = readFileSync(path.join(OUT, "concepts", slug, "index.html"), "utf8");
+      expect(html.match(/id="quick-quiz"/g), slug).toHaveLength(1);
+      expect(html.match(/id="personal-note"/g), slug).toHaveLength(1);
+      expect(html, slug).toContain('for="personal-note"');
+    }
+  });
+
   it("has a page for every published concept", () => {
     for (const slug of PUBLISHED) {
       expect(existsSync(path.join(OUT, "concepts", slug, "index.html")), slug).toBe(true);
