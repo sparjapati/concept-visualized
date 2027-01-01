@@ -128,7 +128,7 @@ export default function GossipHeartbeatsClocksPage() {
               <DataTable columns={["Approach", "How", "Cost", "Limitation"]} rows={CHAIN_ROWS} />
             </Section>
 
-            <Section id="phi-accrual" title="Phi accrual: suspicion instead of a yes/no timeout">
+            <Section id="phi-accrual" title="Phi accrual: suspicion instead of a yes/no timeout" collapsible>
               <p>
                 Hayashibara, Défago, Yared and Katayama (2004) replaced the binary verdict with a <strong>suspicion level</strong> that
                 rises continuously with silence. Each node keeps a sliding window of the gaps between heartbeats from a peer, estimates
@@ -281,7 +281,7 @@ export default function GossipHeartbeatsClocksPage() {
               </p>
             </Section>
 
-            <Section id="gossip-in-practice" title="Gossip in real systems">
+            <Section id="gossip-in-practice" title="Gossip in real systems" collapsible>
               <DataTable columns={["System", "What it gossips", "Notes"]} rows={GOSSIP_USERS} />
               <p>
                 In Cassandra each node’s state carries a <strong>generation</strong>, a timestamp fixed when the node starts, and a{" "}
@@ -373,7 +373,7 @@ export default function GossipHeartbeatsClocksPage() {
               <CodeBlock language="kotlin" caption="A vector clock in Kotlin (illustrative)" code={VECTOR_KOTLIN} />
             </Section>
 
-            <Section id="hlc" title="Hybrid logical clocks: causal and close to real time">
+            <Section id="hlc" title="Hybrid logical clocks: causal and close to real time" collapsible>
               <p>
                 Vector clocks grow with the number of writers and say nothing about real time, so they can’t answer “read as of 10:00”.
                 Lamport clocks are small but just as detached from real time. Kulkarni, Demirbas and co-authors (2014) combined a
@@ -473,7 +473,7 @@ export default function GossipHeartbeatsClocksPage() {
             />
           </Section>
 
-          <Section id="sources" title="Sources">
+          <Section id="sources" title="Sources" collapsible>
             <BulletList
               spacing="tight"
               items={[

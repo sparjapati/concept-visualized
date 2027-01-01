@@ -242,7 +242,7 @@ export default function MessageQueuePage() {
             <DataTable columns={["", "Event bus"]} rows={EVENT_BUS} />
           </Section>
 
-          <Section id="spring" title="Spring Boot: ApplicationEventPublisher vs JMS">
+          <Section id="spring" title="Spring Boot: ApplicationEventPublisher vs JMS" collapsible>
             <BulletList
               spacing="relaxed"
               items={[

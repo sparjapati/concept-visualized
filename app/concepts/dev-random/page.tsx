@@ -141,7 +141,7 @@ export default function DevRandomPage() {
               </p>
             </Section>
 
-            <Section id="jvm-and-clones" title="From the JVM, and the cloned-VM trap">
+            <Section id="jvm-and-clones" title="From the JVM, and the cloned-VM trap" collapsible>
               <DataTable columns={["Java API", "Provider", "Reads"]} rows={JVM_APIS} />
               <p>
                 Hence the classic incident: <strong>a service hangs for seconds or minutes at startup</strong> on a freshly-booted VM because

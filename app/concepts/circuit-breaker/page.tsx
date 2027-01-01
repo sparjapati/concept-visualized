@@ -248,7 +248,7 @@ export default function CircuitBreakerPage() {
         </div>
 
         <div className="max-w-3xl space-y-14">
-          <Section id="defaults" title="Resilience4j’s defaults">
+          <Section id="defaults" title="Resilience4j’s defaults" collapsible>
             <p>
               Checked against <code>CircuitBreakerConfig</code>’s <code>DEFAULT_</code> constants on GitHub. The sim uses much smaller
               numbers so you can watch it happen; they are illustrative, not recommendations.
@@ -361,7 +361,7 @@ export default function CircuitBreakerPage() {
             <CodeBlock language="kotlin" caption="Decorators: the last one added is the outermost" code={DECORATORS_CODE} />
           </Section>
 
-          <Section id="history" title="From Hystrix to Resilience4j">
+          <Section id="history" title="From Hystrix to Resilience4j" collapsible>
             <p>
               Netflix’s Hystrix made the pattern mainstream on the JVM. Since November 2018 its{" "}
               <a href="https://github.com/Netflix/Hystrix" {...ext}>
@@ -395,7 +395,7 @@ export default function CircuitBreakerPage() {
         </Section>
 
         <div className="max-w-3xl space-y-14">
-          <Section id="code" title="Code">
+          <Section id="code" title="Code" collapsible>
             <SubHeading>Plain Resilience4j, in Kotlin</SubHeading>
             <CodeBlock language="kotlin" caption="A configured breaker with a cache fallback" code={KOTLIN_CONFIG} />
             <SubHeading>Spring Boot</SubHeading>

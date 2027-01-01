@@ -215,7 +215,7 @@ export default function HowGpsWorksPage() {
               </p>
             </Section>
 
-            <Section id="relativity" title="Relativity, engineered in">
+            <Section id="relativity" title="Relativity, engineered in" collapsible>
               <p>
                 The satellite clocks don’t tick at the same rate as identical clocks on the ground, for two opposite reasons.{" "}
                 <strong>Special relativity:</strong> a satellite moves at about 3.9 km/s, and moving clocks run slow, by about 7 µs a day.{" "}
@@ -232,7 +232,7 @@ export default function HowGpsWorksPage() {
               </p>
             </Section>
 
-            <Section id="constellations" title="GPS is one of several GNSS">
+            <Section id="constellations" title="GPS is one of several GNSS" collapsible>
               <p>
                 GPS is the US system. Four global navigation satellite systems (GNSS) and two regional ones now broadcast, and a modern phone
                 chip listens to most of them:
@@ -263,7 +263,7 @@ export default function HowGpsWorksPage() {
         </Section>
 
         <div className="max-w-3xl space-y-14">
-          <Section id="time-source" title="GPS as a clock: PTP grandmasters and TrueTime">
+          <Section id="time-source" title="GPS as a clock: PTP grandmasters and TrueTime" collapsible>
             <p>
               Because the solve yields Δt, a GPS receiver is also a very good clock: the performance standard commits to a time transfer
               error of 30 ns or less (95%, signal in space only). Timing receivers output UTC and a pulse per second, and that is where much
@@ -336,7 +336,7 @@ export default function HowGpsWorksPage() {
             <Takeaways items={TAKEAWAYS} />
           </Section>
 
-          <Section id="sources" title="Sources">
+          <Section id="sources" title="Sources" collapsible>
             <BulletList
               spacing="tight"
               items={[

@@ -158,7 +158,7 @@ export default function RestPathVsQueryPage() {
         </Section>
 
         <div className="max-w-3xl space-y-14">
-          <Section id="code" title="Code shape">
+          <Section id="code" title="Code shape" collapsible>
             <SubHeading>The two requests</SubHeading>
             <CodeBlock language="http" code={PATH_REQUEST} />
             <CodeBlock language="http" code={QUERY_REQUEST} />

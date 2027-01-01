@@ -489,7 +489,7 @@ export default function KafkaDeliveryGuaranteesPage() {
             />
           </Section>
 
-          <Section id="sources" title="Sources">
+          <Section id="sources" title="Sources" collapsible>
             <BulletList
               spacing="tight"
               items={[

@@ -292,7 +292,7 @@ export default function ThreadLocalPage() {
               </p>
             </Section>
 
-            <Section id="scoped-value" title="ScopedValue: bound for a scope, then gone">
+            <Section id="scoped-value" title="ScopedValue: bound for a scope, then gone" collapsible>
               <p>
                 JEP 506 names three design flaws of thread locals: <strong>unconstrained mutability</strong> (any code can <code>set()</code> at any
                 time), <strong>unbounded lifetime</strong> (the leak above) and <strong>expensive inheritance</strong> (each child copies the map).{" "}
@@ -349,7 +349,7 @@ export default function ThreadLocalPage() {
           <DataTable columns={["", "ThreadLocal", "InheritableThreadLocal", "ScopedValue"]} rows={COMPARE_ROWS} />
         </Section>
 
-        <Section id="formatters" title="The SimpleDateFormat idiom, and why it’s obsolete">
+        <Section id="formatters" title="The SimpleDateFormat idiom, and why it’s obsolete" collapsible>
           <p>
             The classic use of a per-thread cache: <code>SimpleDateFormat</code> is mutable and its javadoc says “Date formats are not synchronized”,
             so code kept one per thread. JEP 506 points out that such code “could move to” <code>DateTimeFormatter</code>, whose javadoc says “This

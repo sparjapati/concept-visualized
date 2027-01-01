@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { bookmarks, BOOKMARK_KEY, createCompletedConcepts, NONE_COMPLETED, completedConcepts } from "@/lib/completed-concepts";
+import { solved, SOLVED_KEY, bookmarks, BOOKMARK_KEY, createCompletedConcepts, NONE_COMPLETED, completedConcepts } from "@/lib/completed-concepts";
 
 let listeningToOtherTabs = false;
 
@@ -12,6 +12,7 @@ function listenToStorage() {
       // `key` is null when another tab cleared all of storage.
       if (e.key === null || e.key === createCompletedConcepts.KEY) completedConcepts.reload();
       if (e.key === null || e.key === BOOKMARK_KEY) bookmarks.reload();
+      if (e.key === null || e.key === SOLVED_KEY) solved.reload();
     });
   }
 }
@@ -36,4 +37,13 @@ export function useBookmarks() {
  */
 export function useCompletedConcepts(): ReadonlySet<string> {
   return useSyncExternalStore(subscribe, completedConcepts.get, () => NONE_COMPLETED);
+}
+
+function subscribeSolved(update: () => void) {
+  listenToStorage();
+  return solved.subscribe(update);
+}
+
+export function useSolved() {
+  return useSyncExternalStore(subscribeSolved, solved.get, () => NONE_COMPLETED);
 }

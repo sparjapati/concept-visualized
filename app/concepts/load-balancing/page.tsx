@@ -440,7 +440,7 @@ export default function LoadBalancingPage() {
             <RetryBudget />
           </Section>
 
-          <Section id="real-world-defaults" title="Real-world defaults">
+          <Section id="real-world-defaults" title="Real-world defaults" collapsible>
             <DataTable columns={["System", "Default", "Also available"]} rows={DEFAULTS} />
             <p>
               Notice the split: <strong>general-purpose proxies default to round robin</strong> (safe, predictable, no

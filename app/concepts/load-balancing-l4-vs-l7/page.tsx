@@ -348,7 +348,7 @@ export default function L4VsL7Page() {
             </p>
           </Section>
 
-          <Section id="config" title="The same tool in both modes">
+          <Section id="config" title="The same tool in both modes" collapsible>
             <p>HAProxy can be either. The mode decides what the rest of the config can refer to:</p>
             <CodeBlock language="haproxy" caption="One L4 listener and one L7 listener" code={HAPROXY_CONFIG} />
           </Section>

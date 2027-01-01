@@ -404,7 +404,7 @@ export default function JavaConcurrentCollectionsPage() {
             </p>
           </Section>
 
-          <Section id="skip-list" title="Step 5: ConcurrentSkipListMap and ConcurrentSkipListSet">
+          <Section id="skip-list" title="Step 5: ConcurrentSkipListMap and ConcurrentSkipListSet" collapsible>
             <p>
               ConcurrentHashMap has no order, and a sorted <code>TreeMap</code> can only be shared behind one lock. The package
               summary: a <code>ConcurrentSkipListMap</code> “is normally preferable to a synchronized TreeMap”.{" "}

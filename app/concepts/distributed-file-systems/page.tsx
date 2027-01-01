@@ -223,7 +223,7 @@ export default function DistributedFileSystemsPage() {
               </p>
             </Section>
 
-            <Section id="erasure-coding" title="Erasure coding: half the disks, harder repairs">
+            <Section id="erasure-coding" title="Erasure coding: half the disks, harder repairs" collapsible>
               <p>
                 Three copies cost 200% extra storage. Since Hadoop 3.0, HDFS can instead <strong>erasure-code</strong> a directory.
                 The default policy, <code>RS-6-3-1024k</code>, cuts data into 1 MB cells, deals them round-robin across 6 data blocks
@@ -360,7 +360,7 @@ export default function DistributedFileSystemsPage() {
       </Section>
 
       <div className="max-w-3xl space-y-14">
-        <Section id="code" title="Using HDFS from code">
+        <Section id="code" title="Using HDFS from code" collapsible>
           <p>
             The Hadoop <code>FileSystem</code> API hides the NameNode and the pipeline: <code>create</code> picks DataNodes and
             streams the pipeline, <code>open</code> fetches block locations and reads from the nearest node.
@@ -373,7 +373,7 @@ export default function DistributedFileSystemsPage() {
           <PitfallList items={PITFALLS} />
         </Section>
 
-        <Section id="sources" title="Sources">
+        <Section id="sources" title="Sources" collapsible>
           <BulletList
             items={[
               <Source key="gfs" href="https://research.google/pubs/the-google-file-system/">Ghemawat, Gobioff, Leung: The Google File System (SOSP 2003)</Source>,

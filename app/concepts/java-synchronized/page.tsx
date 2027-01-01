@@ -249,7 +249,7 @@ export default function JavaSynchronizedPage() {
         </div>
 
         <div className="max-w-3xl space-y-14">
-          <Section id="bytecode" title="What the compiler emits">
+          <Section id="bytecode" title="What the compiler emits" collapsible>
             <p>
               A synchronized block compiles to a <code>monitorenter</code>, the body, and <strong>two</strong> <code>monitorexit</code>s: one
               on the normal path, and one in a catch-all exception handler that releases the monitor and rethrows. This is real{" "}
@@ -285,7 +285,7 @@ export default function JavaSynchronizedPage() {
             />
           </Section>
 
-          <Section id="hotspot" title="Underneath: what HotSpot does">
+          <Section id="hotspot" title="Underneath: what HotSpot does" collapsible>
             <Callout tone="side">
               Everything in this section is how <strong>HotSpot</strong> (the JVM in OpenJDK and most distributions) implements monitors. The
               JVMS leaves it open on purpose: a monitor “may be dynamically allocated at the time when a thread attempts to gain exclusive

@@ -264,7 +264,7 @@ export default function JavaSerializationPage() {
               <BulletList spacing="relaxed" items={HOOK_BULLETS} />
             </Section>
 
-            <Section id="override" title="Why classes override the default form">
+            <Section id="override" title="Why classes override the default form" collapsible>
               <p>{OVERRIDE_INTRO}</p>
               <SubHeading>1. It&rsquo;s inefficient, because fields aren&rsquo;t the same as content</SubHeading>
               <BulletList spacing="relaxed" items={INEFFICIENT_BULLETS} />
@@ -373,7 +373,7 @@ export default function JavaSerializationPage() {
               <BulletList spacing="relaxed" items={COLLECTION_GOTCHAS} />
             </Section>
 
-            <Section id="meet" title="Where you’ll still meet Java serialization">
+            <Section id="meet" title="Where you’ll still meet Java serialization" collapsible>
               <p>Even if you never call <code>writeObject</code> yourself:</p>
               <BulletList spacing="relaxed" items={MEET_BULLETS} />
             </Section>

@@ -1,3 +1,5 @@
+import { Challenge } from "@/components/challenge";
+import { challengeFor } from "@/lib/challenge";
 import { BookmarkButton, ProgressLink } from "@/components/bookmarks";
 import { LearningTools } from "@/components/learning";
 import { QuickQuiz } from "./quick-quiz";
@@ -15,6 +17,7 @@ import { CompletionCheck } from "./completion-check";
  * then the previous and next steps in the track's learning order.
  */
 export function ConceptPage({ slug, children }: { slug: string; children: React.ReactNode }) {
+  const lab = challengeFor(slug);
   const concept = getConcept(slug);
   const related = concept.related.filter((s) => PUBLISHED.has(s)).map(getConcept);
   const position = roadmapPosition(slug, PUBLISHED);
@@ -34,6 +37,7 @@ export function ConceptPage({ slug, children }: { slug: string; children: React.
           <BookmarkButton slug={slug} />
           <a href="#personal-note" className="inline-flex min-h-11 items-center text-sm font-medium hover:underline">My notes</a>
           <a href="#quick-quiz" className="inline-flex min-h-11 items-center text-sm font-medium hover:underline">Quick quiz</a>
+          {lab && <a href="#challenge" className="inline-flex min-h-11 items-center text-sm font-medium hover:underline">Challenge</a>}
           <ProgressLink />
         </div>
         <div className="pt-2">
@@ -43,6 +47,7 @@ export function ConceptPage({ slug, children }: { slug: string; children: React.
 
       {children}
 
+      {lab && <Challenge key={slug} slug={slug} lab={lab} />}
       <QuickQuiz key={slug} pairs={quizzes[slug]} />
       <LearningTools slug={slug} />
 

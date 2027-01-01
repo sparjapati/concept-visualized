@@ -299,7 +299,7 @@ export default function PhotoSharingPage() {
           </p>
         </Section>
 
-        <Section id="in-code" title="What it looks like in code">
+        <Section id="in-code" title="What it looks like in code" collapsible>
           <p>An opaque keyset cursor and the next-page query over a ranked, frozen candidate list.</p>
           <CodeBlock language="kotlin" caption="FeedCursor" code={KOTLIN_CURSOR} />
           <p>

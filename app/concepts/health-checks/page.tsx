@@ -251,7 +251,7 @@ export default function HealthChecksPage() {
           </p>
         </Section>
 
-        <Section id="spring-boot" title="Probes for a Spring Boot service">
+        <Section id="spring-boot" title="Probes for a Spring Boot service" collapsible>
           <p>
             Spring Boot 2.3 added availability states: <code>LivenessState</code> (<code>CORRECT</code> or{" "}
             <code>BROKEN</code>) and <code>ReadinessState</code> (<code>ACCEPTING_TRAFFIC</code> or{" "}

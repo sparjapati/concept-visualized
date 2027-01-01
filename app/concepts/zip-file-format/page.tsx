@@ -193,7 +193,7 @@ export default function ZipFileFormatPage() {
                 </Callout>
               </Section>
 
-              <Section id="crc" title="CRC-32">
+              <Section id="crc" title="CRC-32" collapsible>
                 <p>
                   The CRC-32 is computed over the uncompressed bytes and stored in both the local header and the directory. An extractor
                   recomputes it after decompressing and compares. It detects accidental corruption very well and is not a security check:

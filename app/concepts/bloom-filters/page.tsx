@@ -188,7 +188,7 @@ export default function BloomFiltersPage() {
               </p>
             </Section>
 
-            <Section id="double-hashing" title="k hashes from two">
+            <Section id="double-hashing" title="k hashes from two" collapsible>
               <p>
                 Computing k independent hash functions per key is wasteful. Kirsch and Mitzenmacher (“Less Hashing, Same Performance:
                 Building a Better Bloom Filter”, ESA 2006; journal version 2008) showed that two are enough: derive the rest as
@@ -252,7 +252,7 @@ export default function BloomFiltersPage() {
         </div>
 
         <div className="max-w-3xl space-y-14">
-          <Section id="variants" title="Variants, and what each one fixes">
+          <Section id="variants" title="Variants, and what each one fixes" collapsible>
             <p>Each variant exists because of one of the limits above, and each pays for it somewhere else.</p>
             <DataTable columns={["Variant", "Limitation it fixes", "How", "What it costs"]} rows={VARIANT_ROWS} />
             <SubHeading>Counting Bloom filters: deletes</SubHeading>
@@ -432,7 +432,7 @@ export default function BloomFiltersPage() {
             />
           </Section>
 
-          <Section id="code" title="Code">
+          <Section id="code" title="Code" collapsible>
             <SubHeading>Redis</SubHeading>
             <CodeBlock language="bash" caption="redis-cli: Bloom and cuckoo filters" code={REDIS_CODE} />
             <SubHeading>In process, with Guava (Kotlin)</SubHeading>

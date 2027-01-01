@@ -373,7 +373,7 @@ export default function VirtualThreadsPage() {
           />
         </Section>
 
-        <Section id="observability" title="Thread dumps for a million threads">
+        <Section id="observability" title="Thread dumps for a million threads" collapsible>
           <p>
             A traditional <code>jstack</code> dump is a flat list, fine for hundreds of threads and useless for a million. JEP 444 added a new dump
             through <code>jcmd</code>, in plain text or JSON, that lists virtual threads too and doesn’t pause the application; it leaves out object
@@ -404,7 +404,7 @@ export default function VirtualThreadsPage() {
       </Section>
 
       <div className="max-w-3xl space-y-14">
-        <Section id="kotlin" title="Kotlin coroutines and virtual threads">
+        <Section id="kotlin" title="Kotlin coroutines and virtual threads" collapsible>
           <p>
             They solve the same problem at different levels. Coroutines are a language and library construct (<code>suspend</code> functions,
             compiled to state machines, scheduled by kotlinx.coroutines); virtual threads are a JVM construct that makes ordinary blocking calls

@@ -264,7 +264,7 @@ export default function WriteAheadLogPage() {
             </p>
           </Section>
 
-          <Section id="redis-aof" title="Redis AOF as a write-ahead log">
+          <Section id="redis-aof" title="Redis AOF as a write-ahead log" collapsible>
             <p>
               Redis’s <strong>AOF (append-only file)</strong> is the same core idea: an append-only record of every mutation,
               replayed on restart to rebuild state. Two differences matter, and both change what you’re allowed to promise a user.
@@ -301,7 +301,7 @@ export default function WriteAheadLogPage() {
             </Callout>
           </Section>
 
-          <Section id="toy-wal" title="A toy WAL, to make the ordering concrete">
+          <Section id="toy-wal" title="A toy WAL, to make the ordering concrete" collapsible>
             <p>The whole mechanism is about the order of four lines:</p>
             <CodeBlock language="kotlin" caption="Commit" code={TOY_WAL} />
             <p>

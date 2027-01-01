@@ -456,7 +456,7 @@ Burst of 10 requests: allowed instantly (bucket had 10 tokens)
             </p>
           </Section>
 
-          <Section id="rate-limiting-policy" title="The policy is a drop percentage">
+          <Section id="rate-limiting-policy" title="The policy is a drop percentage" collapsible>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-2 rounded-xl border p-3">
                 <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Instead of sending</p>
@@ -472,7 +472,7 @@ Burst of 10 requests: allowed instantly (bucket had 10 tokens)
             </p>
           </Section>
 
-          <Section id="probabilistic-dropping" title="Probabilistic dropping">
+          <Section id="probabilistic-dropping" title="Probabilistic dropping" collapsible>
             <p>The controller turns global traffic and capacity into a drop ratio:</p>
             <CodeBlock
               language="text"
@@ -497,7 +497,7 @@ Required drop ratio = 200 / 1200 = 16.7%`}
             <ProbabilisticDropSim />
           </Section>
 
-          <Section id="why-probabilistic-dropping" title="Why probabilistic dropping?">
+          <Section id="why-probabilistic-dropping" title="Why probabilistic dropping?" collapsible>
             <ul className="grid gap-2 sm:grid-cols-2">
               {WHY_PROBABILISTIC.map((text) => (
                 <li key={text} className="flex items-start gap-2.5 rounded-lg border p-3 text-sm leading-6">
@@ -509,7 +509,7 @@ Required drop ratio = 200 / 1200 = 16.7%`}
             <p>Each request is processed independently.</p>
           </Section>
 
-          <Section id="why-not-token-bucket" title="Why not a token bucket?">
+          <Section id="why-not-token-bucket" title="Why not a token bucket?" collapsible>
             <p>
               A distributed token bucket needs every proxy to maintain the <strong>correct token refill rate</strong>.
               Whenever capacity changes:
@@ -526,7 +526,7 @@ Required drop ratio = 200 / 1200 = 16.7%`}
             <FlowChain label="A single policy: a drop percentage" steps={SINGLE_POLICY} />
           </Section>
 
-          <Section id="request-flow" title="Request flow">
+          <Section id="request-flow" title="Request flow" collapsible>
             <p>
               On the request path, the proxy reads the drop percentage it already holds, draws a random number, and
               rejects the request if the number is below the percentage. Step through it, or send more requests:
@@ -537,7 +537,7 @@ Required drop ratio = 200 / 1200 = 16.7%`}
             </p>
           </Section>
 
-          <Section id="metric-collection-flow" title="Metric collection flow">
+          <Section id="metric-collection-flow" title="Metric collection flow" collapsible>
             <p>Off the request path, metrics travel up and policies travel back down:</p>
             <FlowChain label="Metric collection flow" steps={METRIC_FLOW} />
             <p>
@@ -578,7 +578,7 @@ Required drop ratio = 200 / 1200 = 16.7%`}
             </Callout>
           </Section>
 
-          <Section id="automatic-configuration" title="Automatic configuration">
+          <Section id="automatic-configuration" title="Automatic configuration" collapsible>
             <p>Initially, rate limits were configured by hand, per caller and target:</p>
             <CodeBlock language="yaml" caption="A manually configured limit" code={MANUAL_CONFIG} />
             <p>

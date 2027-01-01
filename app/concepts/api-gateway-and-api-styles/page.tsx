@@ -218,7 +218,7 @@ export default function ApiGatewayAndApiStylesPage() {
               </p>
             </Section>
 
-            <Section id="products" title="Real gateways">
+            <Section id="products" title="Real gateways" collapsible>
               <DataTable columns={["Product", "What it is", "Worth knowing"]} rows={PRODUCTS} />
               <p>
                 AWS’s own advice: choose REST APIs if you need API keys, per-client throttling, request validation, AWS WAF or private endpoints;
@@ -463,7 +463,7 @@ export default function ApiGatewayAndApiStylesPage() {
             />
           </Section>
 
-          <Section id="sources" title="Sources">
+          <Section id="sources" title="Sources" collapsible>
             <BulletList
               items={[
                 <a key="az-gw" href={`${AZ}/microservices/design/gateway`} {...ext}>

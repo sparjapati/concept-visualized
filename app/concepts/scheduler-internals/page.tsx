@@ -138,7 +138,7 @@ export default function SchedulerPage() {
               />
             </Section>
 
-            <Section id="kernel" title="The bottom layer: hardware timers">
+            <Section id="kernel" title="The bottom layer: hardware timers" collapsible>
               <p>
                 Even “sleep until the deadline” needs the OS to wake the thread at the right instant without polling itself. CPUs have a
                 programmable timer (the APIC timer, TSC-deadline mode on x86) that fires a single interrupt at an arbitrary future instant.
@@ -152,7 +152,7 @@ export default function SchedulerPage() {
               </p>
             </Section>
 
-            <Section id="spring" title="Back to @Scheduled">
+            <Section id="spring" title="Back to @Scheduled" collapsible>
               <p>
                 Spring doesn’t test a cron expression every second. It computes the <strong>single next fire time</strong> once, schedules
                 exactly there on the delay-queue executor, and computes the next one only after that run finishes. Two consequences:

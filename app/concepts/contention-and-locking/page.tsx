@@ -308,7 +308,7 @@ export default function ContentionAndLockingPage() {
               </p>
             </Section>
 
-            <Section id="by-engine" title="What PostgreSQL and InnoDB actually do">
+            <Section id="by-engine" title="What PostgreSQL and InnoDB actually do" collapsible>
               <DataTable
                 caption="Anomalies by engine and level"
                 columns={["Level", "Dirty read", "Non-repeatable read", "Phantom", "Lost update (read, then write back)", "Write skew"]}
@@ -503,7 +503,7 @@ export default function ContentionAndLockingPage() {
             />
           </Section>
 
-          <Section id="sources" title="Sources">
+          <Section id="sources" title="Sources" collapsible>
             <BulletList
               spacing="tight"
               items={[

@@ -290,7 +290,7 @@ export default function RetriesBackoffJitterPage() {
         </Section>
 
         <div className="max-w-3xl space-y-14">
-          <Section id="code" title="Code">
+          <Section id="code" title="Code" collapsible>
             <SubHeading>Backoff with full jitter, by hand</SubHeading>
             <CodeBlock language="kotlin" caption="Capped exponential backoff with full jitter, in a coroutine" code={FULL_JITTER_CODE} />
             <SubHeading>Resilience4j Retry</SubHeading>

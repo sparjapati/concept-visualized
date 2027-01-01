@@ -61,7 +61,7 @@ export default function ScalingPage() {
                 This lab uses a simplified request-rate controller.
               </p>
             </Section>
-            <Section id="prediction" title="Can we start before the sale?">
+            <Section id="prediction" title="Can we start before the sale?" collapsible>
               <p>
                 A scheduled rule can prepare for a known launch. Predictive scaling learns recurring patterns from past demand.
                 The lab supplies an illustrative forecast and looks ahead by one startup interval.

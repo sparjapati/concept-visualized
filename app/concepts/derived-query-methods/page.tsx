@@ -113,7 +113,7 @@ export default function DerivedQueriesPage() {
               <Analogy items={FASTFOOD_ANALOGY} intro="Ordering at a fast-food counter that only accepts a template like “Large Cheeseburger, No Pickles, Extra Cheese”:" />
             </Section>
 
-            <Section id="keywords" title="Common keyword reference">
+            <Section id="keywords" title="Common keyword reference" collapsible>
               <DataTable columns={["Keyword", "Example method", "Roughly generates"]} rows={KEYWORDS} />
               <Row>
                 <Show name="findByAgeBetween">Show me: Between</Show>

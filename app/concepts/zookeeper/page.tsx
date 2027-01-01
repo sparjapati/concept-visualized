@@ -207,7 +207,7 @@ export default function ZooKeeperPage() {
             </p>
           </Section>
 
-          <Section id="used-by" title="Where it’s used, and what replaced it">
+          <Section id="used-by" title="Where it’s used, and what replaced it" collapsible>
             <DataTable columns={["System", "Use"]} rows={USED_BY} />
             <p>
               Kafka has moved <strong>off</strong> ZooKeeper to <strong>KRaft</strong>, its own built-in Raft quorum: introduced in 2.8,

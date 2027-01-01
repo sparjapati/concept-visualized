@@ -334,7 +334,7 @@ export default function SearchInvertedIndexPage() {
               <CodeBlock language="json" caption="The next page after the last hit (score, then a tiebreaker)" code={SEARCH_AFTER} />
             </Section>
 
-            <Section id="segments" title="Inside a shard: immutable segments">
+            <Section id="segments" title="Inside a shard: immutable segments" collapsible>
               <p>
                 A sorted postings list is expensive to edit in place, so Lucene never does. New documents collect in memory and are
                 written out as a new <strong>segment</strong>, a small, complete, <strong>immutable</strong> inverted index. Searches read
@@ -379,7 +379,7 @@ export default function SearchInvertedIndexPage() {
               <CodeBlock language="json" caption="Zero-downtime mapping change: reindex, then move the alias" code={ALIAS_REINDEX} />
             </Section>
 
-            <Section id="postgres" title="You may not need Elasticsearch: PostgreSQL full-text search">
+            <Section id="postgres" title="You may not need Elasticsearch: PostgreSQL full-text search" collapsible>
               <p>
                 PostgreSQL has an inverted index built in. <code>to_tsvector</code> analyzes text into lexemes with positions using a
                 text search configuration (<code>english</code> lowercases, drops stop words and applies a Snowball stemmer), a{" "}
@@ -476,7 +476,7 @@ export default function SearchInvertedIndexPage() {
             />
           </Section>
 
-          <Section id="sources" title="Sources">
+          <Section id="sources" title="Sources" collapsible>
             <BulletList
               spacing="tight"
               items={[

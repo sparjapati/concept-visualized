@@ -285,7 +285,7 @@ export default function TcpVsUdpPage() {
         </Section>
 
         <div className="max-w-3xl space-y-14">
-          <Section id="in-code" title="In code">
+          <Section id="in-code" title="In code" collapsible>
             <CodeBlock language="kotlin" caption="TCP vs UDP sockets on the JVM (illustrative)" code={KOTLIN_SOCKETS} />
             <SubHeading>What to notice</SubHeading>
             <BulletList

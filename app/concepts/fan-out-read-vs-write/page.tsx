@@ -185,7 +185,7 @@ export default function FanOutPage() {
           </p>
         </Section>
 
-        <Section id="hybrid-worker" title="A hybrid fan-out worker">
+        <Section id="hybrid-worker" title="A hybrid fan-out worker" collapsible>
           <p>
             The worker consumes post events from a durable queue (see{" "}
             <ConceptLink slug="message-queue-vs-pubsub" className={link}>message queues vs pub/sub</ConceptLink>), skips

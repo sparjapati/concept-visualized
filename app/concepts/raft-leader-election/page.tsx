@@ -239,7 +239,7 @@ export default function RaftLeaderElectionPage() {
               </p>
             </Section>
 
-            <Section id="figure-8" title="Figure 8: why counting copies isn’t enough">
+            <Section id="figure-8" title="Figure 8: why counting copies isn’t enough" collapsible>
               <p>
                 The rule “commit once a majority has it” sounds complete. Figure 8 of the Raft paper shows it isn’t, for entries from an
                 earlier term. Five servers, played in the sim exactly as in the paper:
@@ -294,7 +294,7 @@ export default function RaftLeaderElectionPage() {
         </div>
 
         <div className="max-w-3xl space-y-14">
-          <Section id="production" title="What production Raft adds">
+          <Section id="production" title="What production Raft adds" collapsible>
             <SubHeading>Pre-vote and check-quorum</SubHeading>
             <p>
               Basic Raft has a weak spot. A follower cut off on its own keeps timing out and incrementing its term: 5, 6, 7… When it
@@ -369,7 +369,7 @@ export default function RaftLeaderElectionPage() {
             </InfoCardGrid>
           </Section>
 
-          <Section id="who-uses-it" title="Who runs Raft, and who doesn’t">
+          <Section id="who-uses-it" title="Who runs Raft, and who doesn’t" collapsible>
             <DataTable columns={["System", "How it uses consensus", "Notes"]} rows={USERS} />
             <p>
               <P href="/concepts/zookeeper/">ZooKeeper</P> covers its own election recipe (ephemeral sequential znodes), which is an
@@ -484,7 +484,7 @@ export default function RaftLeaderElectionPage() {
             />
           </Section>
 
-          <Section id="sources" title="Sources">
+          <Section id="sources" title="Sources" collapsible>
             <BulletList
               spacing="tight"
               items={[

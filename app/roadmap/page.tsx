@@ -1,3 +1,4 @@
+import { GuidedPaths } from "@/components/guided-paths";
 import type { Metadata } from "next";
 import { ProgressLink } from "@/components/bookmarks";
 import Link from "next/link";
@@ -71,6 +72,7 @@ export default function RoadmapPage() {
           </>
         )}
       </header>
+      <GuidedPaths />
 
       {TRACK_ROADMAPS.map(({ track, stages, firstNumber, live, total, liveSlugs }) => (
         <section key={track.id} id={track.id} aria-labelledby={`${track.id}-heading`} className="scroll-mt-20 space-y-8">

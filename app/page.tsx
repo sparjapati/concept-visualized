@@ -48,7 +48,7 @@ export default function Home() {
           New here? Follow the roadmap: every topic in a learning order
           <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
         </Link>
-        <div><ProgressLink /></div>
+        <div className="flex flex-wrap items-center gap-4"><ProgressLink /><Link href="/roadmap/#paths" className="py-3 text-sm font-medium hover:underline">Guided paths &amp; challenges →</Link></div>
         <nav aria-label="Tracks" className="flex flex-wrap gap-2">
           {tracks.map(({ track, concepts }) => (
             <a

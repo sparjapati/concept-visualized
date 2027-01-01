@@ -227,7 +227,7 @@ export default function JavaHotReloadPage() {
               </Row>
             </Section>
 
-            <Section id="lambdas" title="Lambdas and inner classes">
+            <Section id="lambdas" title="Lambdas and inner classes" collapsible>
               <p>
                 Source and bytecode don’t line up one to one. A lambda body becomes a <strong>synthetic method</strong> in the
                 enclosing class (Java’s <code>invokedynamic</code> lambdas, and Kotlin’s since 2.0 by default); an anonymous
@@ -247,7 +247,7 @@ export default function JavaHotReloadPage() {
               </p>
             </Section>
 
-            <Section id="jit" title="Redefinition and the JIT">
+            <Section id="jit" title="Redefinition and the JIT" collapsible>
               <p>
                 By the time you debug, hot methods may already be compiled to machine code, sometimes inlined into their callers (see{" "}
                 <Link href="/concepts/java-program-execution/" className={link}>
@@ -262,7 +262,7 @@ export default function JavaHotReloadPage() {
         </div>
 
         <div className="max-w-3xl space-y-14">
-          <Section id="successors" title="From restarts to HotSwap, and past it">
+          <Section id="successors" title="From restarts to HotSwap, and past it" collapsible>
             <FlowChain steps={SUCCESSORS} label="Each step fixes the previous one's limitation and adds a cost" />
             <SubHeading>1. Stop and restart the JVM</SubHeading>
             <p>
@@ -315,7 +315,7 @@ export default function JavaHotReloadPage() {
             </p>
           </Section>
 
-          <Section id="devtools" title="Spring Boot DevTools">
+          <Section id="devtools" title="Spring Boot DevTools" collapsible>
             <p>
               Described here as of Spring Boot 4.2 (the current docs; the restart mechanism is the same in 3.x). DevTools is a
               dependency, off in production by design: “If your application is launched from <code>java -jar</code> or if it is
@@ -399,7 +399,7 @@ export default function JavaHotReloadPage() {
         </Section>
 
         <div className="max-w-3xl space-y-14">
-          <Section id="code" title="Code">
+          <Section id="code" title="Code" collapsible>
             <SubHeading>JVM flags</SubHeading>
             <CodeBlock language="shell" caption="Debug agent, and the JetBrains Runtime's enhanced redefinition" code={FLAGS_CODE} />
             <SubHeading>Adding DevTools</SubHeading>

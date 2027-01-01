@@ -282,7 +282,7 @@ export default function ConsistencyAndQuorumsPage() {
               </p>
             </Section>
 
-            <Section id="real-systems" title="What real systems offer">
+            <Section id="real-systems" title="What real systems offer" collapsible>
               <SubHeading>Cassandra and ScyllaDB consistency levels</SubHeading>
               <p>
                 Cassandra calls its consistency levels “a version of Dynamo’s R + W &gt; N”. The level is chosen per request; the

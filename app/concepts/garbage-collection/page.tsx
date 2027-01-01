@@ -90,7 +90,7 @@ export default function GarbageCollectionPage() {
               </Row>
             </Section>
 
-            <Section id="cpp" title="How C++ manages memory">
+            <Section id="cpp" title="How C++ manages memory" collapsible>
               <BulletList
                 spacing="relaxed"
                 items={[
@@ -360,7 +360,7 @@ export default function GarbageCollectionPage() {
             </Callout>
           </Section>
 
-          <Section id="philosophy" title="Why the difference: design philosophy, not capability">
+          <Section id="philosophy" title="Why the difference: design philosophy, not capability" collapsible>
             <BulletList
               spacing="relaxed"
               items={[

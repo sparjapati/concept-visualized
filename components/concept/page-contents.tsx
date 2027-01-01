@@ -29,6 +29,31 @@ export function PageContents() {
     if (article) setEntries(nestContents(readHeadings(article)));
   }, []);
 
+  useEffect(() => {
+    function reveal(hash: string) {
+      const target = document.getElementById(hash.slice(1));
+      const panel = target?.querySelector<HTMLDetailsElement>(":scope > details[data-deep-dive]") ??
+        target?.closest<HTMLDetailsElement>("details[data-deep-dive]");
+      if (panel && !panel.open) {
+        panel.open = true;
+        target?.scrollIntoView();
+      }
+    }
+    const onHash = () => reveal(location.hash);
+    function onClick(event: MouseEvent) {
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href]") : null;
+      if (link && link.origin === location.origin && link.pathname === location.pathname) reveal(link.hash);
+    }
+    onHash();
+    window.addEventListener("hashchange", onHash);
+    document.addEventListener("click", onClick);
+    return () => {
+      window.removeEventListener("hashchange", onHash);
+      document.removeEventListener("click", onClick);
+    };
+  }, []);
+
   const link =
     "rounded-sm text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring/50";
 

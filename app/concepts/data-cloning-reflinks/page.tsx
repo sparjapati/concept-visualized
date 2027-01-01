@@ -124,7 +124,7 @@ export default function DataCloningPage() {
               />
             </Section>
 
-            <Section id="fleet" title="Seeding a fleet">
+            <Section id="fleet" title="Seeding a fleet" collapsible>
               <p>
                 One masked snapshot is built centrally; each environment clones it in seconds. The saving is everything nobody rewrites: raise
                 the divergence up and watch the gap close.
@@ -147,7 +147,7 @@ export default function DataCloningPage() {
               <CodeBlock language="bash" code={CLONE_CODE} />
             </Section>
 
-            <Section id="support" title="File system support">
+            <Section id="support" title="File system support" collapsible>
               <DataTable columns={["File system", "Reflink", "Notes"]} rows={FS_SUPPORT} />
               <p>
                 LVM thin snapshots, ZFS snapshots, Btrfs subvolume snapshots and cloud disk snapshots (AWS EBS) apply the same block-sharing

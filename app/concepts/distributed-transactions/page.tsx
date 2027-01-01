@@ -731,7 +731,7 @@ export default function DistributedTransactionsPage() {
                     </ShowMeClaiming>
                   </Section>
 
-                  <Section level={3} id="skip-locked" title="SKIP LOCKED">
+                  <Section level={3} id="skip-locked" title="SKIP LOCKED" collapsible>
                     <CodeBlock language="sql" caption="Take some work nobody else holds" code={SKIP_LOCKED_SQL} />
                     <p>
                       <code>SKIP LOCKED</code> changes “row is locked by someone else → wait” into{" "}
@@ -772,7 +772,7 @@ export default function DistributedTransactionsPage() {
                     <Analogy items={CLERKS} />
                   </Section>
 
-                  <Section level={3} id="atomic-claiming" title="Atomic claiming">
+                  <Section level={3} id="atomic-claiming" title="Atomic claiming" collapsible>
                     <p>
                       The claim pattern is a short transaction that does five things at once: it <strong>selects</strong>{" "}
                       eligible rows, <strong>locks</strong> them (skipping rows others hold), <strong>updates</strong>{" "}
@@ -802,7 +802,7 @@ export default function DistributedTransactionsPage() {
                 </div>
 
                 <div className="space-y-14 lg:order-1">
-                  <Section level={3} id="leases" title="Leases">
+                  <Section level={3} id="leases" title="Leases" collapsible>
                     <p>
                       A <code>PROCESSING</code> status alone has a fatal flaw. If <code>publisher-pod-3</code> is killed
                       after claiming, its 100 rows stay <code>PROCESSING</code> <strong>forever</strong>, because nobody
@@ -815,7 +815,7 @@ export default function DistributedTransactionsPage() {
                     <IconCards cards={LEASE_RULES} />
                   </Section>
 
-                  <Section level={3} id="fencing-tokens" title="Stale publishers and fencing tokens">
+                  <Section level={3} id="fencing-tokens" title="Stale publishers and fencing tokens" collapsible>
                     <p>
                       The dangerous case isn’t a publisher that crashes. It’s one that <strong>pauses</strong> (a 40 s GC
                       pause, a network partition) and then wakes up still believing it holds the claim. Meanwhile its lease
@@ -844,7 +844,7 @@ export default function DistributedTransactionsPage() {
                     </p>
                   </Section>
 
-                  <Section level={3} id="leases-not-exactly-once" title="Why leases can’t give exactly-once side effects">
+                  <Section level={3} id="leases-not-exactly-once" title="Why leases can’t give exactly-once side effects" collapsible>
                     <p>
                       Notice what the fencing <em>didn’t</em> stop: <strong>A’s duplicate publish to Kafka.</strong> Kafka
                       doesn’t know about <code>claim_token</code> and accepts both sends. In general, a lease guarantees

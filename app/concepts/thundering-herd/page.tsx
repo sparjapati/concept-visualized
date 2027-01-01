@@ -156,7 +156,7 @@ export default function ThunderingHerdPage() {
                 </p>
               </Section>
 
-              <Section id="spring" title="Does Spring’s @Cacheable protect against this?">
+              <Section id="spring" title="Does Spring’s @Cacheable protect against this?" collapsible>
                 <p>
                   Not by default. Plain <code>@Cacheable</code> has no per-key locking: on expiry, every concurrent caller misses
                   independently and calls the underlying method, and therefore the database, at the same instant.
@@ -431,7 +431,7 @@ export default function ThunderingHerdPage() {
           </Section>
 
           <div className="max-w-3xl space-y-14">
-            <Section id="code" title="Code shape: a single-flight lock">
+            <Section id="code" title="Code shape: a single-flight lock" collapsible>
               <CodeBlock language="pseudocode" caption="Single-flight with a jittered TTL" code={SINGLE_FLIGHT_CODE} />
               <p>
                 A cache like Redis being hit with duplicate concurrent queries is itself a bottleneck worth avoiding, and the

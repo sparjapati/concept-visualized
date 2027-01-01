@@ -336,7 +336,7 @@ export default function RideHailingPage() {
           </p>
         </Section>
 
-        <Section id="in-code" title="What it looks like in code">
+        <Section id="in-code" title="What it looks like in code" collapsible>
           <p>The ring search over a grid index, with the stop rule that keeps it correct at cell borders.</p>
           <CodeBlock language="kotlin" caption="GridIndex.nearest (imports from kotlin.math omitted)" code={KOTLIN_RING} />
           <p>

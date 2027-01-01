@@ -227,7 +227,7 @@ export default function LatencyPercentilesPage() {
             </p>
           </Section>
 
-          <Section id="coordinated-omission" title="Coordinated omission: the trap that makes benchmarks lie">
+          <Section id="coordinated-omission" title="Coordinated omission: the trap that makes benchmarks lie" collapsible>
             <p>A load generator sends a request every 10 ms. The server stalls for 1 second. What gets recorded?</p>
             <BulletList
               spacing="relaxed"
@@ -276,7 +276,7 @@ export default function LatencyPercentilesPage() {
             />
           </Section>
 
-          <Section id="instrumenting" title="Instrumenting it">
+          <Section id="instrumenting" title="Instrumenting it" collapsible>
             <p>With Micrometer (the Spring Boot default), publish a histogram so percentiles can be computed correctly server-side:</p>
             <CodeBlock language="kotlin" caption="Histogram buckets with edges near the SLO" code={MICROMETER_CONFIG} />
             <CodeBlock language="kotlin" caption="Timing one operation" code={MICROMETER_TIMER} />

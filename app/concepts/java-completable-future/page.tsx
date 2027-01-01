@@ -241,7 +241,7 @@ export default function CompletableFuturePage() {
               </p>
             </Section>
 
-            <Section id="manual" title="Completing one yourself: bridging callback APIs">
+            <Section id="manual" title="Completing one yourself: bridging callback APIs" collapsible>
               <p>
                 Unlike a <code>Future</code>, anyone holding a <code>CompletableFuture</code> can complete it:{" "}
                 <code>complete(value)</code> and <code>completeExceptionally(ex)</code> return false if it was already completed. That

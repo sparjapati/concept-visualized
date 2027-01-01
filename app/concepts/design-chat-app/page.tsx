@@ -306,7 +306,7 @@ export default function ChatAppPage() {
           </p>
         </Section>
 
-        <Section id="in-code" title="What it looks like in code">
+        <Section id="in-code" title="What it looks like in code" collapsible>
           <p>Server-side handling of a send frame: dedupe by client id and assign the next sequence number in one transaction.</p>
           <CodeBlock language="kotlin" caption="ChatService.accept" code={KOTLIN_ACCEPT} />
           <p>

@@ -157,7 +157,7 @@ export default function CachingFundamentalsPage() {
               </p>
             </Section>
 
-            <Section id="spring" title="Which pattern does Spring’s caching use?">
+            <Section id="spring" title="Which pattern does Spring’s caching use?" collapsible>
               <p>
                 Spring’s <code>org.springframework.cache</code> abstraction doesn’t pick one pattern. It’s a generic AOP proxy
                 wrapped around your method, and the pattern you get depends on which annotation you put where.
@@ -195,7 +195,7 @@ export default function CachingFundamentalsPage() {
         </div>
 
         <div className="max-w-3xl space-y-14">
-          <Section id="spring-implementations" title="Each pattern in Spring">
+          <Section id="spring-implementations" title="Each pattern in Spring" collapsible>
             <p>Shared setup for every example below:</p>
             <CodeBlock language="kotlin" caption="Setup" code={SPRING_SETUP} />
 

@@ -225,7 +225,7 @@ export default function MultiRegionPage() {
       </MultiRegionProvider>
 
       <div className="max-w-3xl space-y-14">
-        <Section id="in-code" title="What it looks like in code and config">
+        <Section id="in-code" title="What it looks like in code and config" collapsible>
           <p>Route 53 health check configuration (the body passed to <code>aws route53 create-health-check --caller-reference … --health-check-config file://check.json</code>), with the defaults written out:</p>
           <CodeBlock language="json" caption="check.json" code={HEALTH_CHECK_JSON} />
           <p>A latency record for one region, tied to its health check (the change batch for <code>aws route53 change-resource-record-sets</code>); add one per region with the same name:</p>

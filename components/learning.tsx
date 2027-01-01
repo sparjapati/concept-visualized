@@ -5,8 +5,8 @@ import { useEffect, useSyncExternalStore } from "react";
 import { ArrowRight, NotebookPen, History } from "lucide-react";
 import { CONCEPT_INDEX, indexedConcept } from "@/lib/site-index";
 
-const recentKey = "sdv:last-concept";
-const noteKey = (slug: string) => "sdv:note:" + slug;
+import { recentKey, noteKey, type Backup } from "@/lib/backup";
+import { bookmarks, completedConcepts, solved } from "@/lib/completed-concepts";
 const unsaved = new Map<string, string>();
 const changed = "sdv:learning-change";
 
@@ -115,4 +115,17 @@ function NoteRow({ slug }: { slug: string }) {
       </Link>
     </li>
   );
+}
+
+export function learningBackup(): Backup {
+  const notes = Object.fromEntries(CONCEPT_INDEX.map(({slug}) => [slug, read(noteKey(slug))]).filter(([,value]) => value));
+  return { version: 1, completed: [...completedConcepts.get()], bookmarks: [...bookmarks.get()],
+    solved: [...solved.get()], notes, recent: lastConcept() || null };
+}
+
+export function refreshLearning() {
+  completedConcepts.reload();
+  bookmarks.reload();
+  solved.reload();
+  window.dispatchEvent(new Event(changed));
 }

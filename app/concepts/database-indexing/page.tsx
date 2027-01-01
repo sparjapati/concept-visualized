@@ -363,7 +363,7 @@ export default function DatabaseIndexingPage() {
             <DataTable columns={["Strategy", "How it merges", "Trade-off"]} rows={COMPACTION_ROWS} />
           </Section>
 
-          <Section id="systems" title="Which systems use which">
+          <Section id="systems" title="Which systems use which" collapsible>
             <DataTable columns={["System", "Main structure", "Notes"]} rows={SYSTEMS} />
             <p>
               Cassandra and ScyllaDB tables are designed around the partition key: queries look rows up by key, and a different
@@ -449,7 +449,7 @@ export default function DatabaseIndexingPage() {
             <Takeaways items={TAKEAWAYS} />
           </Section>
 
-          <Section id="sources" title="Sources">
+          <Section id="sources" title="Sources" collapsible>
             <BulletList
               spacing="tight"
               items={[

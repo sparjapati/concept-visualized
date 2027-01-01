@@ -302,7 +302,7 @@ export default function EventSourcingCqrsPage() {
               </p>
             </Section>
 
-            <Section id="gdpr" title="Deleting personal data from an immutable log">
+            <Section id="gdpr" title="Deleting personal data from an immutable log" collapsible>
               <p>
                 Regulations such as the GDPR’s right to erasure collide with “never delete”. Two designs, from Microsoft’s pattern guide:
               </p>
@@ -385,7 +385,7 @@ export default function EventSourcingCqrsPage() {
             </p>
           </Section>
 
-          <Section id="real-world" title="Where it’s used">
+          <Section id="real-world" title="Where it’s used" collapsible>
             <TermList items={REAL_USES} />
           </Section>
 
@@ -452,7 +452,7 @@ export default function EventSourcingCqrsPage() {
             />
           </Section>
 
-          <Section id="sources" title="Sources">
+          <Section id="sources" title="Sources" collapsible>
             <BulletList
               spacing="tight"
               items={[

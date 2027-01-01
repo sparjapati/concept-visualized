@@ -234,7 +234,7 @@ export default function DeploymentStrategiesPage() {
       </Section>
 
       <div className="max-w-3xl space-y-14">
-        <Section id="config" title="What it looks like in configuration">
+        <Section id="config" title="What it looks like in configuration" collapsible>
           <CodeBlock language="yaml" caption="Rolling update limits (fragment)" code={ROLLING_YAML} />
           <CodeBlock language="yaml" caption="Canary steps with background analysis (fragment)" code={CANARY_YAML} />
           <p>

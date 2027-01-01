@@ -169,7 +169,7 @@ export default function BlobsPage() {
               </Row>
             </Section>
 
-            <Section id="kotlin" title="Reading and writing them from Kotlin">
+            <Section id="kotlin" title="Reading and writing them from Kotlin" collapsible>
               <CodeBlock language="kotlin" caption="JDBC" code={JDBC_CODE} />
               <CodeBlock language="kotlin" caption="JPA" code={JPA_CODE} />
               <BulletList
@@ -206,7 +206,7 @@ export default function BlobsPage() {
               />
             </Section>
 
-            <Section id="serialized" title="A serialized object in a BLOB: think twice">
+            <Section id="serialized" title="A serialized object in a BLOB: think twice" collapsible>
               <p>
                 The classic reason Java developers meet BLOBs: run an object through <code>ObjectOutputStream</code> and store the
                 bytes. It works, and it’s almost always the wrong long-term choice:

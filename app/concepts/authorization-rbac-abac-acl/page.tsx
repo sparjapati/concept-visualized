@@ -296,7 +296,7 @@ export default function AuthorizationPage() {
       </Section>
 
       <div className="max-w-3xl space-y-14">
-        <Section id="code" title="In code: Spring Security">
+        <Section id="code" title="In code: Spring Security" collapsible>
           <p>
             A role check stops people without the job function; an object check decides about this particular document. Most endpoints
             need both.

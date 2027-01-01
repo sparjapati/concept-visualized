@@ -323,7 +323,7 @@ export default function ObservabilityPage() {
             </Row>
           </Section>
 
-          <Section id="opentelemetry" title="Instrumenting with OpenTelemetry">
+          <Section id="opentelemetry" title="Instrumenting with OpenTelemetry" collapsible>
             <p>
               OpenTelemetry is the vendor-neutral standard: an API you code against, an SDK that records and exports, and{" "}
               <strong>OTLP</strong>, the wire protocol. The <strong>Collector</strong> sits between services and backends, so you can

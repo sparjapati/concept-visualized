@@ -248,7 +248,7 @@ export default function ProximitySearchPage() {
               </p>
             </Section>
 
-            <Section id="s2-h3" title="S2 and H3: cells on the sphere">
+            <Section id="s2-h3" title="S2 and H3: cells on the sphere" collapsible>
               <p>
                 Geohash and a quadtree on raw degrees share a flaw: they cut a rectangle of latitude and longitude, which is a distorted
                 picture of a sphere. Cells shrink east-west towards the poles, the poles themselves are degenerate, and the 180° meridian
@@ -280,7 +280,7 @@ export default function ProximitySearchPage() {
               </p>
             </Section>
 
-            <Section id="r-trees" title="R-trees and GiST: spatial indexes inside the database">
+            <Section id="r-trees" title="R-trees and GiST: spatial indexes inside the database" collapsible>
               <p>
                 Cells handle points. Places are often shapes: delivery zones, parks, country borders. The <strong>R-tree</strong>{" "}
                 (Guttman, 1984) indexes shapes by their <strong>minimum bounding rectangles</strong>. Like a B-tree it is balanced and
@@ -368,7 +368,7 @@ export default function ProximitySearchPage() {
               <CodeBlock language="kotlin" caption="Spring Data Redis: record a ping, search nearby drivers" code={KOTLIN_REDIS} />
             </Section>
 
-            <Section id="distance" title="Distance: haversine, flat shortcuts and roads">
+            <Section id="distance" title="Distance: haversine, flat shortcuts and roads" collapsible>
               <p>
                 Every index above only produces <strong>candidates</strong>; the final filter is a distance. The usual choice is the{" "}
                 <strong>haversine</strong> formula: great-circle distance on a sphere of radius about 6,371 km. Treating the Earth as a
@@ -457,7 +457,7 @@ export default function ProximitySearchPage() {
             />
           </Section>
 
-          <Section id="sources" title="Sources">
+          <Section id="sources" title="Sources" collapsible>
             <BulletList
               spacing="tight"
               items={[

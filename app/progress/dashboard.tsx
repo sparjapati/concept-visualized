@@ -1,5 +1,7 @@
 "use client";
 
+import { BackupControls } from "./backup-controls";
+import { GuidedPaths } from "@/components/guided-paths";
 import { ContinueLearning, NotesList } from "@/components/learning";
 import Link from "next/link";
 import { ArrowRight, CircleCheck } from "lucide-react";
@@ -20,6 +22,7 @@ export function Dashboard({ order }: { order: string[] }) {
       <header className="space-y-2">
         <h1 className="text-4xl font-semibold tracking-tight">My progress</h1>
         <p className="text-sm text-muted-foreground">Mark a concept complete at the end of its page. Progress and bookmarks stay in this browser.</p>
+        <BackupControls />
       </header>
       <ContinueLearning />
       <section aria-label="Overall progress" className="rounded-2xl border bg-flow-primary/5 p-5 sm:p-7">
@@ -37,6 +40,7 @@ export function Dashboard({ order }: { order: string[] }) {
           <Link className="inline-flex min-h-11 items-center gap-2 hover:underline" href="/roadmap/" prefetch={false}>Roadmap <ArrowRight aria-hidden className="size-4" /></Link>
         </div>
       </section>
+      <GuidedPaths />
       <section aria-labelledby="tracks">
         <h2 id="tracks" className="mb-4 text-xl font-semibold">Next in each track</h2>
         <div className="grid gap-4 sm:grid-cols-2">

@@ -1,5 +1,6 @@
 "use client";
 
+import { PathNext } from "@/components/guided-paths";
 import { usePathname } from "next/navigation";
 import { CircleCheck } from "lucide-react";
 import { fireConfetti } from "@/components/confetti";
@@ -52,6 +53,7 @@ export function CompletionCheck({ placement }: { placement: "section" | "end" })
       <p aria-live="polite" className="mt-1 pl-8 text-sm text-muted-foreground">
         {done ? "Completed. It’s ticked off on the roadmap." : "Ticks it off on the roadmap, saved on this device only."}
       </p>
+      <PathNext slug={slug} />
     </div>
   );
 }

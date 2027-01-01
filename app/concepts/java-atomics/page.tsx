@@ -383,7 +383,7 @@ export default function JavaAtomicsPage() {
             </p>
           </Section>
 
-          <Section id="varhandle" title="Step 5: VarHandle, CAS on any field">
+          <Section id="varhandle" title="Step 5: VarHandle, CAS on any field" collapsible>
             <p>
               Field updaters are reflective and weaker, and an Atomic object per field costs memory. So libraries reached for{" "}
               <code>sun.misc.Unsafe.compareAndSwapInt</code>, which is unsupported and can crash the JVM if misused.{" "}

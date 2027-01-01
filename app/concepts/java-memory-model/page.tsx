@@ -330,7 +330,7 @@ export default function JavaMemoryModelPage() {
         </Section>
 
         <div className="max-w-3xl space-y-14">
-          <Section id="verifying" title="Verifying, since testing barely helps">
+          <Section id="verifying" title="Verifying, since testing barely helps" collapsible>
             <BulletList spacing="relaxed" items={VERIFYING} />
           </Section>
 

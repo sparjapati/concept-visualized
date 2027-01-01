@@ -81,7 +81,7 @@ export default function QrCodesPage() {
               </p>
             </Section>
 
-            <Section id="codewords" title="From text to codewords">
+            <Section id="codewords" title="From text to codewords" collapsible>
               <p>
                 Text becomes bytes (UTF-8), the bytes get a 4-bit <strong>mode</strong> indicator (numeric, alphanumeric, byte or Kanji, each
                 packing bits at a different efficiency; this sim uses byte) and a length, then a terminator and padding up to the
@@ -160,7 +160,7 @@ export default function QrCodesPage() {
               <p>Click the dark modules on a finder’s middle rows and watch the verdict change with nothing else touched.</p>
             </Section>
 
-            <Section id="masking" title="Masking">
+            <Section id="masking" title="Masking" collapsible>
               <p>
                 Before printing, the encoder XORs the data and ECC modules with one of <strong>8 fixed patterns</strong>, so the code
                 has no big blank areas, long stripes, or accidental finder-like shapes that would confuse a scanner. It tries all eight,

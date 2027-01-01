@@ -96,7 +96,7 @@ export default function ClockSynchronizationPage() {
               </Row>
             </Section>
 
-            <Section id="berkeley" title="Berkeley: agree with each other instead">
+            <Section id="berkeley" title="Berkeley: agree with each other instead" collapsible>
               <p>
                 Gusella and Zatti’s TEMPO, the time daemon of Berkeley UNIX 4.3BSD (IEEE Transactions on Software Engineering, 1989), dropped
                 the idea of one authoritative server. A <strong>master</strong> polls every machine, estimates each clock’s offset from its own
@@ -174,7 +174,7 @@ export default function ClockSynchronizationPage() {
               </p>
             </Section>
 
-            <Section id="ptp" title="PTP: stamp the packet in hardware">
+            <Section id="ptp" title="PTP: stamp the packet in hardware" collapsible>
               <p>
                 The Precision Time Protocol (IEEE 1588; v2 in 2008, v2.1 in 2019) attacks NTP’s software jitter. A <strong>grandmaster</strong>{" "}
                 (chosen by the Best Master Clock Algorithm) sends Sync messages; with hardware timestamping the network card records the instant
@@ -234,11 +234,11 @@ export default function ClockSynchronizationPage() {
         </div>
 
         <div className="max-w-3xl space-y-14">
-          <Section id="the-chain" title="The chain of successors at a glance">
+          <Section id="the-chain" title="The chain of successors at a glance" collapsible>
             <DataTable columns={["Approach", "What it does", "The limit that motivated the next"]} rows={SUCCESSOR_ROWS} />
           </Section>
 
-          <Section id="leap-seconds" title="Leap seconds: step or smear">
+          <Section id="leap-seconds" title="Leap seconds: step or smear" collapsible>
             <p>
               UTC follows the Earth’s rotation, which is irregular, so since 1972 the IERS has inserted 27 leap seconds, the last at the end of
               31 December 2016. An inserted second is written 23:59:60. POSIX time has no such second, so the kernel <strong>steps</strong>:
@@ -328,7 +328,7 @@ export default function ClockSynchronizationPage() {
             <Takeaways items={TAKEAWAYS} />
           </Section>
 
-          <Section id="sources" title="Sources">
+          <Section id="sources" title="Sources" collapsible>
             <BulletList
               spacing="tight"
               items={[

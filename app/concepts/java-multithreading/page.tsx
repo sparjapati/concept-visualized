@@ -334,7 +334,7 @@ export default function JavaMultithreadingPage() {
               <GoDeeper slug="java-virtual-threads">Virtual threads and structured concurrency</GoDeeper>
             </Section>
 
-            <Section id="structured-concurrency" title="Step 7: structured concurrency and scoped values">
+            <Section id="structured-concurrency" title="Step 7: structured concurrency and scoped values" collapsible>
               <p>
                 <strong>Fixes:</strong> unstructured subtasks. <code>StructuredTaskScope</code> ties subtasks to a block: they finish or are cancelled
                 before it ends, a failure cancels the siblings, and a thread dump shows them under their scope. <code>ScopedValue</code> replaces{" "}

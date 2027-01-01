@@ -352,7 +352,7 @@ export default function JavaLocksPage() {
             />
           </Section>
 
-          <Section id="aqs" title="Underneath: AbstractQueuedSynchronizer">
+          <Section id="aqs" title="Underneath: AbstractQueuedSynchronizer" collapsible>
             <p>
               <code>ReentrantLock</code>, <code>Semaphore</code> and <code>CountDownLatch</code> are all thin classes around an inner{" "}
               <code>Sync</code> that extends{" "}

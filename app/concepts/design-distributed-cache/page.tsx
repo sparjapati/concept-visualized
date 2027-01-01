@@ -345,7 +345,7 @@ export default function DistributedCachePage() {
           </p>
         </Section>
 
-        <Section id="in-code" title="What it looks like in code">
+        <Section id="in-code" title="What it looks like in code" collapsible>
           <p>Client-side routing with virtual nodes: a sorted map from hash to node, and a ceiling lookup.</p>
           <CodeBlock language="kotlin" caption="CacheRing.nodeFor" code={KOTLIN_RING} />
           <p>

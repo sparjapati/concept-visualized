@@ -303,7 +303,7 @@ export default function TomcatThreadingPage() {
         </Section>
 
         <div className="max-w-3xl space-y-14">
-          <Section id="vocabulary" title="Vocabulary that is easy to conflate">
+          <Section id="vocabulary" title="Vocabulary that is easy to conflate" collapsible>
             <DataTable columns={VOCAB_COLUMNS} rows={VOCAB} caption="Connection, socket, stream, frame, poller and worker" />
           </Section>
 

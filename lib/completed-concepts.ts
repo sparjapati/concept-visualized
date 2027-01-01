@@ -98,3 +98,6 @@ export function countCompleted(slugs: readonly string[], completed: ReadonlySet<
 const browserStorage = () => typeof window === "undefined" ? undefined : window.localStorage;
 export const completedConcepts = createCompletedConcepts(browserStorage);
 export const bookmarks = createConceptSet(browserStorage, BOOKMARK_KEY);
+
+export const SOLVED_KEY = "sdv:solved-challenges";
+export const solved = createConceptSet(browserStorage, SOLVED_KEY);

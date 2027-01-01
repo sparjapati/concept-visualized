@@ -275,7 +275,7 @@ export default function DatabaseScalingPage() {
               </p>
             </Section>
 
-            <Section level={3} id="shipping" title="How the data actually ships">
+            <Section level={3} id="shipping" title="How the data actually ships" collapsible>
               <p>Worth knowing, because it explains several odd restrictions:</p>
               <DataTable columns={["Method", "What’s shipped", "Gotcha"]} rows={SHIPPING} />
               <p>
@@ -527,7 +527,7 @@ export default function DatabaseScalingPage() {
       </ShardKeyProvider>
 
       <div className="max-w-3xl space-y-14">
-        <Section level={3} id="techniques" title="The full menu of sharding techniques">
+        <Section level={3} id="techniques" title="The full menu of sharding techniques" collapsible>
           <p>
             Range and hash are the two <em>mechanisms</em>. In practice you choose from six named strategies, and the last three are
             what large SaaS products actually run.
@@ -733,7 +733,7 @@ export default function DatabaseScalingPage() {
       </Section>
 
       <div className="max-w-3xl space-y-14">
-        <Section id="real-systems" title="Real systems, for reference">
+        <Section id="real-systems" title="Real systems, for reference" collapsible>
           <DataTable columns={["System", "Sharding", "Replication"]} rows={REAL_SYSTEMS} />
           <p>
             The pattern worth noticing: <strong>the fixed-partition-count model shows up everywhere</strong> (Elasticsearch shards,

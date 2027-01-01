@@ -240,7 +240,7 @@ export default function BatchVsStreamProcessingPage() {
       </StreamProvider>
 
       <div className="max-w-3xl space-y-14">
-        <Section id="engines" title="Spark, Flink and Kafka Streams">
+        <Section id="engines" title="Spark, Flink and Kafka Streams" collapsible>
           <p>All three answer the same questions about event time, lateness and failure. They differ in execution model and defaults:</p>
           <DataTable caption="Stream engines compared" columns={["Engine", "Execution", "Event time and lateness", "Fault tolerance"]} rows={ENGINE_ROWS} />
           <p>
@@ -251,7 +251,7 @@ export default function BatchVsStreamProcessingPage() {
           </p>
         </Section>
 
-        <Section id="code" title="The sim’s settings in code">
+        <Section id="code" title="The sim’s settings in code" collapsible>
           <p>
             The sim’s defaults written against Flink’s DataStream API from Kotlin: a 5s bounded-out-of-orderness watermark, 20s tumbling
             event-time windows, 30s allowed lateness, a side output for anything later, and a 10s checkpoint interval.{" "}
@@ -292,7 +292,7 @@ export default function BatchVsStreamProcessingPage() {
         <Section id="key-takeaways" title="Key takeaways">
           <Takeaways items={TAKEAWAYS} />
         </Section>
-        <Section id="further-reading" title="Further reading">
+        <Section id="further-reading" title="Further reading" collapsible>
           <p>
             Related pages: <L slug="message-queue-vs-pubsub">message queue vs pub/sub</L>,{" "}
             <L slug="event-sourcing-cqrs">event sourcing and CQRS</L>,{" "}

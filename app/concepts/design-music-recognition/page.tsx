@@ -398,7 +398,7 @@ export default function DesignMusicRecognitionPage() {
             />
           </Section>
 
-          <Section id="code" title="Code">
+          <Section id="code" title="Code" collapsible>
             <CodeBlock language="kotlin" caption="Packing a hash and scoring by offset histogram" code={KOTLIN_CODE} />
             <p>
               The bin key packs (trackId, offset) into one <code>Long</code> so one hash map holds every track’s histogram; a shard sharded by

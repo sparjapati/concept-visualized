@@ -171,7 +171,7 @@ export default function JavaMemoryManagementPage() {
                 </Callout>
               </Section>
 
-              <Section id="compressed-oops" title="Compressed oops: why a 64-bit JVM stores 32-bit references">
+              <Section id="compressed-oops" title="Compressed oops: why a 64-bit JVM stores 32-bit references" collapsible>
                 <p>
                   An <strong>oop</strong> is HotSpot’s name for an <em>ordinary object pointer</em>: a reference to a heap object. Every
                   reference field, every element of a reference array and the class pointer in each object header is one. On a 64-bit JVM a

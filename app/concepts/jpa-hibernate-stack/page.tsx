@@ -141,7 +141,7 @@ export default function JpaStackPage() {
               </p>
             </Section>
 
-            <Section id="swap" title="Why each layer is independently swappable">
+            <Section id="swap" title="Why each layer is independently swappable" collapsible>
               <BulletList spacing="relaxed" items={SWAP_POINTS} />
             </Section>
           </div>

@@ -291,7 +291,7 @@ export default function SpringExecutionContextsPage() {
               <CodeBlock language="kotlin" code={REQUEST_CONTEXT_CODE} />
             </Section>
 
-            <Section id="hooks" title="The full list of hook points">
+            <Section id="hooks" title="The full list of hook points" collapsible>
               <SubHeading>Bean lifecycle: once per bean, not per request</SubHeading>
               <DataTable columns={["Hook", "Fires", "Notes"]} rows={BEAN_HOOK_ROWS} />
               <CodeBlock language="kotlin" code={BEAN_CODE} />

@@ -124,7 +124,7 @@ export default function DnsPage() {
             Both the alias and the target have their own TTLs. A name can also have several addresses of the same type.
           </p>
         </Section>
-        <Section id="debug" title="Inspect a real lookup">
+        <Section id="debug" title="Inspect a real lookup" collapsible>
           <CodeBlock language="shell" caption="Run with dig installed" code={`dig example.com A +noall +answer
 dig example.com NS +short
 dig +trace example.com A`} />
