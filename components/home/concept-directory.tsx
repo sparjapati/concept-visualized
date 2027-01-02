@@ -1,5 +1,7 @@
 "use client";
 
+import { useConceptPrefetch } from "@/hooks/use-concept-prefetch";
+
 import { BookmarkButton } from "@/components/bookmarks";
 import Link from "@/components/navigation-link";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
@@ -34,6 +36,9 @@ export function ConceptDirectory() {
   const inputId = useId();
   const filtering = query.trim() !== "";
   const matches = useMemo(() => (filtering ? new Set(search(query, CONCEPT_ENTRIES).map((e) => e.id)) : null), [filtering, query]);
+
+  const firstMatch = matches?.values().next().value;
+  useConceptPrefetch(firstMatch && query.trim().length >= 3 ? `/concepts/${firstMatch}/` : null);
 
   return (
     <div className="space-y-10 sm:space-y-14">

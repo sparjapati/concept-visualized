@@ -70,7 +70,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/_next/static/")) {
-    event.respondWith(cacheFirst(request));
+    event.respondWith(cacheFirst(event));
     return;
   }
   event.respondWith(networkFirst(event));
@@ -97,11 +97,13 @@ async function prunePages() {
   for (const key of await cache.keys()) if (!new URL(key.url).pathname.endsWith("/")) await cache.delete(key);
 }
 
-async function cacheFirst(request) {
+async function cacheFirst(event) {
+  const request = event.request;
   const cached = await caches.match(request);
   if (cached) return cached;
   const response = await fetch(request);
-  if (response.ok) await store(ASSETS, request, response.clone(), MAX_ASSETS);
+  // Return the stream immediately. Disk writes and eviction must not delay script execution.
+  if (response.ok) event.waitUntil(store(ASSETS, request, response.clone(), MAX_ASSETS).catch(() => {}));
   return response;
 }
 

@@ -1,5 +1,7 @@
 "use client";
 
+import { useConceptPrefetch } from "@/hooks/use-concept-prefetch";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useId, useMemo, useRef, useState, useTransition, type Ref } from "react";
@@ -81,6 +83,8 @@ export function SearchList({
   const [active, setActive] = useState(Math.max(currentIndex, 0));
   const optionRefs = useRef<(HTMLLIElement | null)[]>([]);
   const activeIndex = Math.min(active, Math.max(results.length - 1, 0));
+
+  useConceptPrefetch(query.trim().length >= 3 ? results[activeIndex]?.href ?? null : null);
 
   useEffect(() => {
     optionRefs.current[activeIndex]?.scrollIntoView({ block: "nearest" });

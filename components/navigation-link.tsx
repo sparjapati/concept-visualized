@@ -2,7 +2,9 @@
 
 import Link, { useLinkStatus } from "next/link";
 import { LoaderCircle } from "lucide-react";
-import type { ComponentProps } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, type ComponentProps } from "react";
+import { canPrefetchConcept } from "@/hooks/use-concept-prefetch";
 import { createPortal } from "react-dom";
 
 // Follow the router's actual transition, including cancellations and rapid clicks.
@@ -24,8 +26,27 @@ function NavigationStatus() {
 }
 
 export default function NavigationLink({ children, ...props }: ComponentProps<typeof Link>) {
+  const router = useRouter();
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), [props.href]);
+
+  // Large directories disable viewport prefetching. Warm only the link under consideration.
+  function warm() {
+    const { href } = props;
+    if (props.prefetch !== false || typeof href !== "string" || !canPrefetchConcept(href)) return;
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => router.prefetch(href), 80);
+  }
+
   return (
-    <Link {...props}>
+    <Link
+      {...props}
+      onMouseEnter={event => { props.onMouseEnter?.(event); warm(); }}
+      onMouseLeave={event => { props.onMouseLeave?.(event); window.clearTimeout(timer.current); }}
+      onFocus={event => { props.onFocus?.(event); if (event.currentTarget.matches(":focus-visible")) warm(); }}
+      onBlur={event => { props.onBlur?.(event); window.clearTimeout(timer.current); }}
+      onClick={event => { window.clearTimeout(timer.current); props.onClick?.(event); }}
+    >
       {children}
       <NavigationStatus />
     </Link>

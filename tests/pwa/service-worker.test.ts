@@ -257,7 +257,10 @@ describe("service worker", () => {
     expect(w.caches.stores.get("cv-pages-v1")?.size ?? 0).toBe(0);
   });
 
-  it("hands the page its response without waiting for the copy to be saved", async () => {
+  it.each([
+    ["/concepts/cdn/", "cv-pages-v1"],
+    ["/_next/static/chunks/app.js", "cv-assets-v1"],
+  ])("serves %s before the offline copy finishes saving", async (url, cacheName) => {
     const w = loadWorker(online);
     const open = w.caches.api.open;
     let release = () => {};
@@ -266,12 +269,12 @@ describe("service worker", () => {
       const cache = await open(name);
       return { ...cache, put: async (r: Request | string, res: Response) => (await gate, cache.put(r, res)) };
     };
-    const res = await (await w.request("/concepts/cdn/", { mode: "navigate" }, false))!;
-    expect(await res.text()).toBe("fresh /concepts/cdn/");
-    expect(w.caches.stores.get("cv-pages-v1")?.has(`${ORIGIN}/concepts/cdn/`) ?? false).toBe(false);
+    const res = await w.request(url, cacheName === "cv-pages-v1" ? { mode: "navigate" } : {}, false);
+    expect(await res!.text()).toBe("fresh " + url);
+    expect(w.caches.stores.get(cacheName)?.has(ORIGIN + url) ?? false).toBe(false);
     release();
     await w.settled();
-    expect(w.caches.stores.get("cv-pages-v1")!.has(`${ORIGIN}/concepts/cdn/`)).toBe(true);
+    expect(w.caches.stores.get(cacheName)!.has(ORIGIN + url)).toBe(true);
   });
 
   describe("on a slow connection", () => {
