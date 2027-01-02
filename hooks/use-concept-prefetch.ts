@@ -5,9 +5,10 @@ import { useEffect } from "react";
 
 type Connection = { saveData?: boolean; effectiveType?: string };
 
-export function canPrefetchConcept(href: string) {
+export function canPrefetchConcept(href: string, viewport = false) {
   const { connection } = navigator as Navigator & { connection?: Connection };
   return href.startsWith("/concepts/") && navigator.onLine && !connection?.saveData &&
+    !(viewport && connection?.effectiveType === "3g") &&
     !["slow-2g", "2g"].includes(connection?.effectiveType ?? "");
 }
 

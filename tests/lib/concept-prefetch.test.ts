@@ -18,3 +18,9 @@ it.each([
   vi.stubGlobal("navigator", network);
   expect(canPrefetchConcept("/concepts/dns/")).toBe(false);
 });
+
+it("reserves 3G prefetching for explicit intent", () => {
+  vi.stubGlobal("navigator", { onLine: true, connection: { effectiveType: "3g" } });
+  expect(canPrefetchConcept("/concepts/dns/", true)).toBe(false);
+  expect(canPrefetchConcept("/concepts/dns/")).toBe(true);
+});

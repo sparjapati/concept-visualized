@@ -1,3 +1,4 @@
+import { MobileConceptPrefetch } from "@/components/mobile-concept-prefetch";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
@@ -52,6 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 scroll-mt-4 px-4 py-8 outline-none">
               {children}
             </main>
+            <MobileConceptPrefetch />
             <RegisterServiceWorker />
             <BackToTop />
             <BackToText />

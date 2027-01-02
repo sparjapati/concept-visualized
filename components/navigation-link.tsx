@@ -41,6 +41,7 @@ export default function NavigationLink({ children, ...props }: ComponentProps<ty
   return (
     <Link
       {...props}
+      data-concept-card={props.prefetch === false && typeof props.href === "string" && props.href.startsWith("/concepts/") ? "" : undefined}
       onMouseEnter={event => { props.onMouseEnter?.(event); warm(); }}
       onMouseLeave={event => { props.onMouseLeave?.(event); window.clearTimeout(timer.current); }}
       onFocus={event => { props.onFocus?.(event); if (event.currentTarget.matches(":focus-visible")) warm(); }}
