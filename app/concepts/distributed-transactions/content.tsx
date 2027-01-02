@@ -1,5 +1,5 @@
 /** Text and data for the distributed transactions page, kept apart from its layout in page.tsx. */
-import Link from "next/link";
+import Link from "@/components/navigation-link";
 import {
   Ban,
   Building2,

@@ -4,7 +4,7 @@ import { BookmarkButton, ProgressLink } from "@/components/bookmarks";
 import { LearningTools } from "@/components/learning";
 import { QuickQuiz } from "./quick-quiz";
 import { quizzes } from "@/lib/quizzes";
-import Link from "next/link";
+import Link from "@/components/navigation-link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { getConcept, PUBLISHED, trackTitle } from "@/lib/concepts";
 import { roadmapPosition } from "@/lib/roadmap";

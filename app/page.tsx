@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ContinueLearning } from "@/components/learning";
 import { ProgressLink } from "@/components/bookmarks";
-import Link from "next/link";
+import Link from "@/components/navigation-link";
 import { ArrowRight } from "lucide-react";
 import { ConceptDirectory } from "@/components/home/concept-directory";
 import { Legend } from "@/components/viz/legend";

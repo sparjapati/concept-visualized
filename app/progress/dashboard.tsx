@@ -3,7 +3,7 @@
 import { BackupControls } from "./backup-controls";
 import { GuidedPaths } from "@/components/guided-paths";
 import { ContinueLearning, NotesList } from "@/components/learning";
-import Link from "next/link";
+import Link from "@/components/navigation-link";
 import { ArrowRight, CircleCheck } from "lucide-react";
 import { BookmarkButton } from "@/components/bookmarks";
 import { useBookmarks, useCompletedConcepts } from "@/hooks/use-completed-concepts";

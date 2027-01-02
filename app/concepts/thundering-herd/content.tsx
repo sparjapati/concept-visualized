@@ -1,5 +1,5 @@
 /** Text and data for the thundering herd page, kept apart from its layout in page.tsx. */
-import Link from "next/link";
+import Link from "@/components/navigation-link";
 import type { AnalogyItem } from "@/components/concept/analogy";
 import type { DataTableRow } from "@/components/concept/data-table";
 import type { DecisionRow } from "@/components/concept/decision-table";

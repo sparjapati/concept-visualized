@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/navigation-link";
 import { Analogy } from "@/components/concept/analogy";
 import { BulletList } from "@/components/concept/bullet-list";
 import { Callout } from "@/components/concept/callout";

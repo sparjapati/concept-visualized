@@ -1,5 +1,5 @@
 /** Text and data for the saga pattern page, kept apart from its layout in page.tsx. */
-import Link from "next/link";
+import Link from "@/components/navigation-link";
 import { Ban, Lock, RefreshCw, RotateCw, Siren, Sigma } from "lucide-react";
 import type { AnalogyItem } from "@/components/concept/analogy";
 import type { DecisionRow } from "@/components/concept/decision-table";

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/navigation-link";
 import { Bookmark, ChartNoAxesColumn } from "lucide-react";
 import { useBookmarks } from "@/hooks/use-completed-concepts";
 import { bookmarks } from "@/lib/completed-concepts";

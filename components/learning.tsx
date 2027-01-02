@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/navigation-link";
 import { useEffect, useSyncExternalStore } from "react";
 import { ArrowRight, NotebookPen, History } from "lucide-react";
 import { CONCEPT_INDEX, indexedConcept } from "@/lib/site-index";

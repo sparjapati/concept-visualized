@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/navigation-link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Home, Map } from "lucide-react";
 import { Button } from "@/components/ui/button";

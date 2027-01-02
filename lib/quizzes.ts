@@ -3,6 +3,11 @@ type Pair = [answer: string, prompt: string];
 export type Quiz = [Pair, Pair, Pair];
 
 export const quizzes: Record<string, Quiz> = {
+  "autoscaling": [
+    ["6 workers", "At 10 jobs per minute per worker, how many workers keep up with 60 new jobs per minute?"],
+    ["8 workers", "With the same arrivals and throughput, how many workers also clear 40 queued jobs in two minutes?"],
+    ["Startup delay", "Why can the requested worker count rise before processing capacity increases?"],
+  ],
   "rest-path-vs-query": [
     ["Path parameter", "Which part identifies order 42 in /orders/42?"],
     ["Query parameter", "Where does the filter in /orders?state=open live?"],

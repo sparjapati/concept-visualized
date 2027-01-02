@@ -68,6 +68,7 @@ export const ROADMAP: RoadmapStage[] = [
       { slug: "health-checks", why: "Balancers and orchestrators route and restart on health checks; a check that asks the wrong question takes healthy instances down." },
       { slug: "load-balancing", why: "Which backend gets each request, and the machinery around the choice." },
       { slug: "horizontal-vertical-auto-scaling", why: "Choose how much capacity to add and how early to start it before traffic peaks." },
+      { slug: "autoscaling", why: "Size a worker pool to handle new jobs while clearing a backlog." },
       { slug: "deployment-strategies", why: "Every change reaches users through a rollout; the strategy decides who sees a bad release and how fast you can take it back." },
       { slug: "backpressure-and-load-shedding", why: "Protect a slow consumer when incoming work exceeds its capacity." },
       { slug: "rate-limiters", why: "Capping how fast clients can call you." },

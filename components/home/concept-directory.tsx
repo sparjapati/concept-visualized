@@ -1,7 +1,7 @@
 "use client";
 
 import { BookmarkButton } from "@/components/bookmarks";
-import Link from "next/link";
+import Link from "@/components/navigation-link";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ArrowRight, ChevronDown, MousePointerClick, SearchIcon, XIcon } from "lucide-react";
 import type { ConceptArea, Track } from "@/lib/concepts";

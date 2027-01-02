@@ -1,7 +1,7 @@
 import { GuidedPaths } from "@/components/guided-paths";
 import type { Metadata } from "next";
 import { ProgressLink } from "@/components/bookmarks";
-import Link from "next/link";
+import Link from "@/components/navigation-link";
 import { ArrowRight, Clock } from "lucide-react";
 import { PUBLISHED, TRACKS, getConcept } from "@/lib/concepts";
 import { pageMetadata } from "@/lib/metadata";

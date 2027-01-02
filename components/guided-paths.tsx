@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/navigation-link";
 import { useCompletedConcepts, useSolved } from "@/hooks/use-completed-concepts";
 import { challenges, paths, pathProgress } from "@/lib/paths";
 import { indexedConcept } from "@/lib/site-index";

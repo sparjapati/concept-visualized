@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/navigation-link";
 import { Globe, Network, Server, Waypoints } from "lucide-react";
 import { Analogy } from "@/components/concept/analogy";
 import { BulletList } from "@/components/concept/bullet-list";
